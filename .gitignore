@@ -46,3 +46,6 @@ graphify-out/.graphify_*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# iOS derleme deposu (ayri depo: dsco-studio/dedemindeposu-ios)
+ios-ci/
