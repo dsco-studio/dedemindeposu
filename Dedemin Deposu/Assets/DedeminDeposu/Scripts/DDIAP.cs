@@ -52,6 +52,7 @@ public static class DDIAP
 
     public static string Price(Item it)
     {
+        if (Application.isEditor) return it.fallbackPrice;   // editorde sahte magaza $0.01 gosterir; ekran goruntusu icin gercek fiyat
 #if DD_IAP
         var p = controller?.GetProductById(it.id);
         if (p != null && p.metadata != null && !string.IsNullOrEmpty(p.metadata.localizedPriceString)) return p.metadata.localizedPriceString;
