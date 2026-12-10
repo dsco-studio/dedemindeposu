@@ -1,0 +1,9 @@
+Bu klasore iki yazi tipi dosyasi koy (ucretsiz, Google Fonts):
+
+1) Baloo 2  ->  fonts.google.com/specimen/Baloo+2
+   Indirilen zip'in icindeki "static" klasorunden:  Baloo2-ExtraBold.ttf
+
+2) Nunito   ->  fonts.google.com/specimen/Nunito
+   Indirilen zip'in icindeki "static" klasorunden:  Nunito-Bold.ttf
+
+Dosya adlari tam olarak boyle olmali. Koymazsan oyun Unity'nin varsayilan yazi tipiyle calisir.

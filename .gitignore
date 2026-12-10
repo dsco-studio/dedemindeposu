@@ -1,0 +1,48 @@
+# Dedemin Deposu arşiv deposu — GİZLİ ANAHTARLAR ASLA YÜKLENMEZ
+gizli/
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+keystore.txt
+
+# Unity'nin yeniden ürettikleri
+Dedemin Deposu/Library/
+Dedemin Deposu/Temp/
+Dedemin Deposu/Logs/
+Dedemin Deposu/obj/
+Dedemin Deposu/UserSettings/
+Dedemin Deposu/MemoryCaptures/
+Dedemin Deposu/.vs/
+Dedemin Deposu/.utmp/
+Dedemin Deposu/*.csproj
+Dedemin Deposu/*.sln
+Dedemin Deposu/*.slnx
+Dedemin Deposu/*.vsconfig
+
+# Derleme çıktıları (yeniden üretilebilir)
+Build/
+Builds/
+Dedemin Deposu/Build/
+Dedemin Deposu/Builds/
+Dedemin Deposu/build/
+Dedemin Deposu/Data/
+*.apk
+*.aab
+*.ipa
+*.tgz
+*.unitypackage
+
+# Unity Version Control (Plastic) artıkları
+.plastic/
+ignore.conf
+
+# Graphify önbelleği (rapor ve grafik depoda kalır)
+graphify-out/cache/
+graphify-out/.graphify_*
+
+# Sistem
+.DS_Store
+Thumbs.db
+Desktop.ini

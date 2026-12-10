@@ -1,0 +1,99 @@
+# Dedemin Deposu — Proje Durumu
+
+> Bir sonraki Claude: önce bu dosyayı oku. Kullanıcıyla her zaman Türkçe konuş.
+> Kullanıcı: Serkan Karahan, D&S Co. (bireysel geliştirici, yayıncı yok).
+
+## Çalışma kuralları
+- Ücret, mağazaya gönderim ya da büyük karar gerektiren adımlar: önce kullanıcıya sor.
+- Git commit'lerini Claude hazırlar; push'u kullanıcı kendi terminalinde yapar (komutu ona söyle).
+- İmzalama anahtarları ve şifreler `gizli\` klasöründe durur, asla GitHub'a gönderilmez, `.gitignore`'a eklenir.
+- Unity'de dosya değiştirmeden önce Play modu kapalı olmalı. Değişiklikten sonra Ctrl+R ile derle, Console'da 0 hata olduğunu kontrol et (derleme 45–60 sn).
+- Bilgisayarın sesini açma.
+- Diskte yer az: gereksiz derleme çıktısı ve yedek biriktirme.
+- Her değişiklikten sonra aşağıdaki "Değişiklik günlüğü"nün EN ÜSTÜNE tarih-saat, ne yapıldığı ve değişen dosyalar yazılır.
+
+## Klasör yapısı
+- `C:\Dedemin Deposu\` — dış klasör (bu dosya burada)
+- `C:\Dedemin Deposu\` — **git deposu kökü** (GitHub: `dsco-studio/dedemindeposu`, gizli). `.gitignore` gizli/, anahtarlar, Library/Temp/Logs/UserSettings, Build/ vb. dışarıda tutar.
+- `C:\Dedemin Deposu\gizli\` — keystore + şifreler (GİT'E GİRMEZ, ayrıca yedekle)
+- `C:\Dedemin Deposu\Dedemin Deposu\` — Unity projesi (Plastic/UVCS kaldırıldı; Version Control modu: Visible Meta Files)
+- Oyun kodu: `Assets/DedeminDeposu/Scripts/` (26 dosya, `DD*.cs`), editör kodu: `Assets/DedeminDeposu/Editor/`
+- Görseller/sesler: `Assets/DedeminDeposu/Resources/` (Art, Audio, Fonts)
+- Tek sahne: `Assets/Scenes/SampleScene.unity` — `DDApp` her şeyi koddan kurar.
+- `Screenshots/` (TR+EN mağaza görüntüleri, 14 adet, ~28 MB), `Builds/Web/` (eski WebGL derlemesi, ~44 MB)
+
+## Graphify (kod haritası)
+- Kodun bilgi grafiği: `Dedemin Deposu\graphify-out\` (`GRAPH_REPORT.md`, `graph.json`, `graph.html`). Kodu tek tek okumadan önce `GRAPH_REPORT.md`'ye bak.
+- Yeniden üretmek için (LLM gerekmez, ücretsiz): `pip install graphifyy` → `Assets/DedeminDeposu` içeren klasörde `graphify update .`
+- Sorgu örnekleri: `graphify query "reklam ne zaman gösteriliyor"`, `graphify callers DDAds.ShowRewarded`, `graphify outline Assets/DedeminDeposu/Scripts/DDWash.cs`
+- Kod değiştikçe grafik eskir; büyük değişikliklerden sonra yeniden üret.
+- Kullanıcının kendi bilgisayarındaki Claude Code için kurulum (Windows terminalinde, kullanıcı yapar): `pip install graphifyy` sonra `graphify install`
+
+## Teknik bilgiler
+- Unity 6000.6.12f1 (Unity 6.6), URP, Input System, uGUI
+- Şirket: D&S Co. · Ürün adı: Dedemin Deposu · Sürüm: 1.0.0 (iOS build 1, Android versionCode 1)
+- iOS Bundle ID: `com.dsco.dedemindeposu` · Apple Team ID: `CCC3VNUUXP` · iOS en az 15.0
+- Android paket adı: `com.dsco.dedemindeposu`
+- Android: minSdk 26, targetSdk otomatik (Auto), yalnız ARM64, AAB. Keystore `C:\Dedemin Deposu\gizli\dsco.keystore`, alias `dedemindeposu`; şifreler `gizli\keystore.txt` (kullanıcı doldurur)
+- Scripting Define Symbols: Android ve iOS'ta `DD_ADMOB;DD_IAP`
+- Paketler: Google Mobile Ads 11.7.0 (OpenUPM), Unity IAP `com.unity.purchasing` 5.0.4 (+ services.core). Unity Gaming Services (bulut kaydı/analitik, `DD_UGS`) KURULU DEĞİL — bilinçli: kalıcı satın almalar IAP geri yükleme ile döner.
+- EDM (`ProjectSettings/GvhProjectSettings.xml`): AutoResolveOnBuild=True, PromptBeforeAutoResolution=False, PatchAndroidManifest=False. Android Resolver'ı elle ÇAĞIRMA (Çay Ocağı'nda kilitlendi).
+
+## Derleme (DDBuild.cs)
+- Menü **Dedemin Deposu**: Derleme desteğini kontrol et / Android AAB üret / iOS Xcode projesi üret / Reklam kimliklerini uygula.
+- Menü tıklamadan: `Dedemin Deposu\Build\istek.txt` içine `kontrol`, `android` ya da `ios` yaz → editör 2 sn içinde alır, sonuç `Build\durum.txt`.
+- Çıktılar: AAB `C:\Dedemin Deposu\Build\DedeminDeposu-<sürüm>-<kod>.aab`, Xcode `C:\Dedemin Deposu\Build\iOS` (~1,3 GB, işi bitince sil — disk az).
+- Sürüm kodları: `Dedemin Deposu\Build\android_build.txt` ve `ios_build.txt` (her mağaza yüklemesinde +1).
+- iOS ilk sürüm yalnız iPhone (`iPhoneOnly`), Çay Ocağı gibi.
+- AdMob/Unity 6.6 düzeltmesi: `Editor/DDAdsSetup.cs` → `DDAndroidManifest` (her Android derlemesinden önce `Assets/Plugins/Android/DedeminDeposuAyar.androidlib` yazar) + `DDAdMobGradleFix` (Gradle'daki APPLICATION_ID'leri eşitler). Kimlikler `DDAds.AndroidAppId / IosAppId`.
+
+## Oyun
+Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâye sahneleri, final, atölye (çırak, kurutma ipi, otomatik hat), dükkân, albüm (8 halı türü), ayarlar, eğitim. Türkçe + İngilizce (`DDLoc`). Kurallar/denge tek yerde: `DDRules.cs`. Editörde test kısayolları: F1 (+1000 coin), F2 (halıyı bitir), F5 (atölye +10 dk).
+
+## Mağaza / hesaplar
+- App Store Connect: "Dedemin Deposu: Halı Yıkama", iOS 1.0.0, Prepare for Submission
+- AdMob yayıncı: `pub-3947173934640302`
+  - iOS uygulama: `ca-app-pub-3947173934640302~4142705117` (ödüllü `/3599779631`, ara `/6862743934`)
+  - Android uygulama: `ca-app-pub-3947173934640302~9360914762` (ödüllü `/1526656771`, ara `/6778983450`)
+  - Editör ve Development Build'de Google test kimlikleri kullanılır (`DDAds.cs`).
+- Gizlilik ve tanıtım sayfası: `C:\Users\Serkan\Desktop\DSCo_Site\dsco-studio.github.io` (`privacy.html`, `index.html`)
+- Google Play: henüz uygulama oluşturulmadı (bilinen bir kayıt yok)
+
+## Önceki proje (Çay Ocağı) — örnek
+- GitHub: `dsco-studio/cayocagi` (gizli; `PROJE_DURUMU.md` mağaza adımlarını anlatır — mağaza işlerinden önce OKU), `dsco-studio/cayocagi-ios` (GitHub Actions `macos-15` ile iOS derleme + TestFlight; ASC API anahtarı secrets'ta)
+- Unity 6.6 AdMob manifest sorunu çözümü: Çay Ocağı'ndaki `COAdsSetup.cs` (`COAndroidManifest` + `COAdMobGradleFix`)
+- Google Play kişisel hesap 12 testçi/14 gün şartı için Testers Community kullanıldı
+- `C:\Cay Ocagi\` yerelde yalnızca `gizli\` klasörünü içeriyor.
+- Claude bulut ortamından GitHub'a erişim için kullanıcının GitHub hesabını Claude'a bağlaması gerekiyor (10.12.2026 itibarıyla bağlı değil).
+
+## Yapılanlar
+- Oyunun tüm ekranları ve sistemleri kodda hazır (TR/EN)
+- AdMob entegrasyonu (UMP onayı dahil) ve uygulama kimlikleri ayarlı
+- Uygulama ikonları (`AppIcons/`), mağaza ekran görüntüleri (`Screenshots/`)
+- iOS: Info.plist'e şifreleme beyanı ekleyen `DDiOSPostBuild.cs`
+- App Store Connect kaydı, AdMob uygulamaları
+
+## Yarım kalanlar / açık işler
+(1, 2, 3, 4, 6'nın Unity kısmı, 9: 10.12.2026'da yapıldı — günlüğe bak)
+1. Android paket adı şablon değerde → `com.dsco.dedemindeposu` yapılmalı.
+2. Yazı tipleri yok: `Resources/Fonts/` içine `Baloo2-ExtraBold.ttf` ve `Nunito-Bold.ttf` konmalı (bkz. `BENI_OKU.txt`).
+3. Unity 6.6 AdMob manifest/gradle düzeltmesi (Çay Ocağı `COAdsSetup.cs`) bu projede yok; `Plugins/Android` altında gradle şablonları var ama Player Settings'te kullanımları kapalı görünüyor — kontrol edilmeli.
+4. IAP (`DD_IAP`) kurulu değil → telefonda satın almalar gizli. Mağaza ürün kimlikleri `DDIAP.cs`'de: `dd_remove_ads`, `dd_master_pack`, `dd_coins_small/medium/large`. Karar gerekli: ilk sürümde IAP olsun mu?
+5. Bulut kaydı/analitik (`DD_UGS`) kurulu değil (oyun yerel kayıtla çalışıyor).
+6. iOS derleme yolu: projede Unity Build Automation'a göre hazırlanmış `DDCloudBuild.cs` ve `upload_testflight.sh` var; kullanıcı Çay Ocağı'ndaki GitHub Actions yolunu istiyor → `dedemindeposu-ios` deposu + iş akışı kurulmalı.
+7. `gizli\` klasörü ve git deposu (+ `.gitignore`) henüz yok. Keystore şu an `C:/DSCo/` altında.
+8. Google Play Console'da uygulama + kapalı test (12 testçi/14 gün) başlatılmalı.
+9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
+
+## Değişiklik günlüğü
+- **2026-12-10 22:02** — Adım 2 (git) — yerel depo hazır, ilk commit yapıldı; **push kullanıcıda** (GitHub'da `dsco-studio/dedemindeposu` deposunu kullanıcı açacak: bu oturum yeni depo açamıyor). Git, Claude'un Linux VM'inden kuruldu: `core.autocrlf=false`, `core.filemode=false`, yazar "Serkan Karahan <dsco.studio@icloud.com>". Plastic kaldırıldı: `.plastic/`, `ignore.conf` silindi, `com.unity.collab-proxy` paketi `Packages/manifest.json`'dan çıkarıldı, Version Control modu Visible Meta Files. Ctrl+R → Console 0 hata. Yeni: `.gitignore`, `README.md`. Not: Unity Cloud'daki eski UVCS deposu sunucuda duruyor (kullanıcı isterse Unity Dashboard'dan siler).
+- **2026-12-10 21:57** — Adım 1 (Unity düzeltmeleri) TAMAM. Unity açıldı, derlendi: Console **0 hata**, 1 uyarı (DDAds.cs:67 `RaiseAdEventsOnUnityMainThread` eskimiş — zararsız). `istek.txt=kontrol` doğrulandı.
+  - Android paket adı `com.dsco.dedemindeposu`; Define `DD_ADMOB;DD_IAP` (Android+iOS) — `ProjectSettings/ProjectSettings.asset` (Unity kapalıyken düzenlendi).
+  - IAP 5.0.4 eklendi — `Packages/manifest.json`. Kod zaten IAP 5'e göre yazılıydı (`DDIAP.cs`), derlendi.
+  - Yazı tipleri eklendi (Google Fonts değişken dosyalarından üretildi, OFL): `Resources/Fonts/Baloo2-ExtraBold.ttf`, `Nunito-Bold.ttf`, `LISANS_YAZI_TIPLERI.txt`.
+  - Yeni: `Editor/DDAdsSetup.cs` (AdMob ayarları + iOS ATT metni + Unity 6.6 manifest/Gradle düzeltmesi), `Editor/DDBuild.cs` (AAB/Xcode derleme, istek dosyası). `Scripts/DDAds.cs`: `AndroidAppId`/`IosAppId` sabitleri eklendi. `ProjectSettings/GvhProjectSettings.xml`: AutoResolveOnBuild=True.
+  - Silindi: `Editor/DDCloudBuild.cs`, `BuildScripts/upload_testflight.sh` (Unity Build Automation kullanılmıyor), `Builds/Web` (44 MB WebGL; site kullanmıyor).
+  - Keystore taşındı: `C:\DSCo\dsco.keystore` → `C:\Dedemin Deposu\gizli\dsco.keystore` (aynı olduğu doğrulandı, orijinal silindi). `gizli\keystore.txt` oluşturuldu — **storepass/keypass boş, kullanıcı dolduracak**. (ProjectSettings'teki eski keystore yolu önemsiz: DDBuild derlemede `gizli`'den okur.)
+  - Çay Ocağı depoları buluta indirildi, gereken 13 dosya alındı, depolar silindi (kullanıcının diskine inmedi).
+- **2026-12-10 21:47** — Graphify kuruldu (bulut oturumu), oyun kodunun grafiği çıkarıldı: 30 dosya, 602 düğüm, 1792 bağlantı, 0 API maliyeti. Eklenen: `Dedemin Deposu\graphify-out\GRAPH_REPORT.md`, `graph.json`, `graph.html`, `manifest.json`. Değişen: `PROJE_DURUMU.md`. Unity kodu değişmedi.
+- **2026-12-10 21:40** — Proje incelendi, bu dosya oluşturuldu. Değişen dosya: `C:\Dedemin Deposu\PROJE_DURUMU.md` (yeni). Unity dosyalarına dokunulmadı.
