@@ -24,7 +24,7 @@ istedi ve bunların **App Review Information > Notes** alanına da yazılmasın�
 
 ## 3) App Review Notes / yanıt metni (İngilizce — Notes alanına yapıştır)
 ```
-1. Screen recording: attached (recorded on a physical iPhone running the latest iOS). It starts with launching the app and shows the story intro, the home screen, cleaning a complete rug with several tools, the reward screen, an optional rewarded ad, the Shop and Bazaar, an in-app purchase made with a sandbox account ("Remove Ads"), Settings with "Restore purchases" and the privacy policy, the language switch (Turkish/English) and the Album. The recording was made with the previous test build; the submitted build additionally shows the App Tracking Transparency prompt at first launch, before the story intro. Everything else is identical.
+1. Screen recording: attached (recorded on a physical iPhone running the latest iOS). It starts with launching the app and shows the story intro, cleaning two complete rugs, the reward screen, the Shop and Bazaar, in-app purchases made with a sandbox account ("Remove Ads" and a coin pack), Settings with "Restore purchases" and the privacy policy, the language switch (Turkish/English) and the Album. The recording was made with the previous test build; the submitted build additionally shows the App Tracking Transparency prompt at first launch, right after the Unity splash screen. Everything else is identical.
 
 2. Purpose and audience: Dedemin Deposu ("Grandpa's Depot") is a relaxing, offline rug-washing game for a general audience. The player inherits their grandfather's rug shop and cleans 250 muddy rugs (dust, mud and stains) with their finger and simple tools, following a short story to find the most precious rug at the bottom of the pile. It offers a calm, satisfying cleaning experience with a light story, tool upgrades in the Shop and an album of rug types.
 
@@ -34,7 +34,7 @@ istedi ve bunların **App Review Information > Notes** alanına da yazılmasın�
 
 5. Regional differences: The app works identically in all regions. The only difference is the ad consent message shown in the EEA/UK/Switzerland as required by law.
 
-6. Regulated industry / third-party material: Not applicable. All artwork, music and story content are original and owned by the developer (D&S Co.).
+6. Regulated industry / third-party material: Not a regulated industry. All artwork, music and story content are original and owned by the developer (D&S Co.). The only third-party content is the ads served by Google AdMob.
 
 7. In-App Purchases (all optional; the full game can be played without paying):
 - Remove Ads (dd_remove_ads, non-consumable): permanently removes interstitial ads. Optional rewarded ads stay available.
