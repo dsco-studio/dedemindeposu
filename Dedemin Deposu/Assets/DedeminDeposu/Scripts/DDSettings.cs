@@ -57,6 +57,11 @@ public class DDSettings : DDScreen
         analyticsBtn = Toggle(arow, () => { DDSave.analyticsOn = !DDSave.analyticsOn; DDSave.Save(); DDAnalytics.ApplyConsent(); Refresh(); });
         analyticsHint = DDUI.Txt(list, "AnalitikAciklama", "", 28, DDUI.InkSoft, false, TextAnchor.UpperLeft);
         analyticsHint.gameObject.AddComponent<LayoutElement>().preferredHeight = 70;
+#if !DD_UGS
+        // Analitik paketi (UGS) kurulu degil: calismayan bir anahtar gostermeyelim (App Review 2.1 / yaniltici ozellik)
+        arow.gameObject.SetActive(false);
+        analyticsHint.gameObject.SetActive(false);
+#endif
 
         // dugmeler
         restoreBtn = ListButton(DDUI.WalnutPanel, DDUI.DarkPill, DDUI.Cream, () => DDIAP.Restore());

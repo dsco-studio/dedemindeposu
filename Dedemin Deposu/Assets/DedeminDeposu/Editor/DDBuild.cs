@@ -178,6 +178,14 @@ public static class DDBuild
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.iOS, BuildTarget.iOS);
             return;
         }
+#if !UNITY_IOS
+        // Hedef iOS ama editor kodu henuz iOS icin derlenmedi: #if UNITY_IOS post-build'ler (AdMob PListProcessor,
+        // EDM Podfile, DDiOSPostBuild) CALISMAZ ve Info.plist/Podfile eksik kalir (11 Ara build 3 hatasi). Derleme bitince tekrar dene.
+        Status("iOS icin betik derlemesi bekleniyor, istek yeniden yazildi...");
+        File.WriteAllText(ReqPath, "ios");
+        UnityEditor.Compilation.CompilationPipeline.RequestScriptCompilation();
+        return;
+#else
         Status("iOS (Xcode) derlemesi basladi...");
         var nt = NamedBuildTarget.iOS;
         PlayerSettings.SetScriptingBackend(nt, ScriptingImplementation.IL2CPP);
@@ -201,6 +209,26 @@ public static class DDBuild
         BuildReport rep;
         try { rep = BuildPipeline.BuildPlayer(opts); }
         catch (Exception e) { Status("HATA (istisna): " + e.Message); return; }
-        Status(Report(rep, () => "KLASOR: " + IosOut + "  surum " + PlayerSettings.bundleVersion + " (" + PlayerSettings.iOS.buildNumber + ")"));
+        string check = rep.summary.result == BuildResult.Succeeded ? CheckXcode() : "";
+        Status(Report(rep, () => "KLASOR: " + IosOut + "  surum " + PlayerSettings.bundleVersion + " (" + PlayerSettings.iOS.buildNumber + ")") + check);
+#endif
+    }
+
+    // Xcode cikti denetimi: post-build'ler calismis mi? Eksik varsa TestFlight'a GONDERME.
+    static string CheckXcode()
+    {
+        var sb = new StringBuilder("\nXCODE DENETIMI:\n");
+        string plist = File.Exists(IosOut + "/Info.plist") ? File.ReadAllText(IosOut + "/Info.plist") : "";
+        string pod = File.Exists(IosOut + "/Podfile") ? File.ReadAllText(IosOut + "/Podfile") : "";
+        bool ok = true;
+        void C(string name, bool v) { sb.AppendLine((v ? "  TAMAM  " : "  EKSIK  ") + name); ok &= v; }
+        C("GADApplicationIdentifier (AdMob iOS kimligi)", plist.Contains("GADApplicationIdentifier") && plist.Contains(DDAds.IosAppId));
+        C("ITSAppUsesNonExemptEncryption (sifreleme beyani)", plist.Contains("ITSAppUsesNonExemptEncryption"));
+        C("NSUserTrackingUsageDescription (ATT metni)", plist.Contains("NSUserTrackingUsageDescription"));
+        C("SKAdNetworkItems", plist.Contains("SKAdNetworkItems"));
+        string pbx = File.Exists(IosOut + "/Unity-iPhone.xcodeproj/project.pbxproj") ? File.ReadAllText(IosOut + "/Unity-iPhone.xcodeproj/project.pbxproj") : "";
+        C("AdMob iOS SDK (Swift paketi ya da pod)", pbx.Contains("swift-package-manager-google-mobile-ads") || pod.Contains("Google-Mobile-Ads-SDK"));
+        sb.AppendLine(ok ? "SONUC: Xcode projesi gonderilebilir." : "HATA: Xcode projesi EKSIK — paketleyip gonderme!");
+        return sb.ToString();
     }
 }
