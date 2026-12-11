@@ -99,7 +99,7 @@ public class DDApp : MonoBehaviour
         if (DDSave.introSeen && offline.x > 0) StartCoroutine(ShowWelcomeLater(offline, 0.9f));
 
         // servisler: reklam izni + reklamlar, bulut kaydi + analitik + satin alma
-        DDAds.Init();
+        StartCoroutine(DDAds.InitRoutine());
         DDCloud.Init();
         DDAnalytics.Event("session_start", "carpet", DDSave.carpetsCleaned);
     }

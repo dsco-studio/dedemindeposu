@@ -5,6 +5,7 @@ using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
 
 // iOS derlemesinden sonra Xcode projesine kucuk ayarlar ekler.
+// - AppTrackingTransparency.framework (ATT izni icin, zayif bagli).
 // - ITSAppUsesNonExemptEncryption = false: Oyun ozel sifreleme kullanmiyor (sadece standart HTTPS).
 //   Bu satir olmadan App Store Connect her yuklemede "sifreleme" sorusunu sorar ve TestFlight bekler.
 public static class DDiOSPostBuild
@@ -19,6 +20,13 @@ public static class DDiOSPostBuild
         var root = plist.root;
         root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
         plist.WriteToFile(plistPath);
+
+        // ATT izni (Plugins/iOS/DDTracking.mm) icin AppTrackingTransparency cercevesi
+        string projPath = PBXProject.GetPBXProjectPath(path);
+        var proj = new PBXProject();
+        proj.ReadFromFile(projPath);
+        proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "AppTrackingTransparency.framework", true);
+        proj.WriteToFile(projPath);
     }
 }
 #endif

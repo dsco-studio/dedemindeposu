@@ -227,6 +227,7 @@ public static class DDBuild
         C("NSUserTrackingUsageDescription (ATT metni)", plist.Contains("NSUserTrackingUsageDescription"));
         C("SKAdNetworkItems", plist.Contains("SKAdNetworkItems"));
         string pbx = File.Exists(IosOut + "/Unity-iPhone.xcodeproj/project.pbxproj") ? File.ReadAllText(IosOut + "/Unity-iPhone.xcodeproj/project.pbxproj") : "";
+        C("AppTrackingTransparency.framework (ATT izni)", pbx.Contains("AppTrackingTransparency.framework"));
         C("AdMob iOS SDK (Swift paketi ya da pod)", pbx.Contains("swift-package-manager-google-mobile-ads") || pod.Contains("Google-Mobile-Ads-SDK"));
         sb.AppendLine(ok ? "SONUC: Xcode projesi gonderilebilir." : "HATA: Xcode projesi EKSIK — paketleyip gonderme!");
         return sb.ToString();

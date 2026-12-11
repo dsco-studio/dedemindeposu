@@ -24,13 +24,13 @@ istedi ve bunların **App Review Information > Notes** alanına da yazılmasın�
 
 ## 3) App Review Notes / yanıt metni (İngilizce — Notes alanına yapıştır)
 ```
-1. Screen recording: attached (recorded on a physical iPhone running the latest iOS). It starts with launching the app and shows the story intro, the home screen, cleaning a complete rug with several tools, the reward screen, an optional rewarded ad, the Shop and Bazaar, an in-app purchase made with a sandbox account ("Remove Ads"), Settings with "Restore purchases", the Workshop and the Album.
+1. Screen recording: attached (recorded on a physical iPhone running the latest iOS). It starts with launching the app and shows the story intro, the home screen, cleaning a complete rug with several tools, the reward screen, an optional rewarded ad, the Shop and Bazaar, an in-app purchase made with a sandbox account ("Remove Ads"), Settings with "Restore purchases" and the privacy policy, the language switch (Turkish/English) and the Album. The recording was made with the previous test build; the submitted build additionally shows the App Tracking Transparency prompt at first launch, before the story intro. Everything else is identical.
 
-2. Purpose and audience: Dedemin Deposu ("Grandpa's Depot") is a relaxing, offline rug-washing game for a general audience. The player inherits their grandfather's rug shop and cleans 250 muddy rugs (dust, mud and stains) with their finger and simple tools, following a short story to find the most precious rug at the bottom of the pile. It offers a calm, satisfying cleaning experience with a light story, a workshop to upgrade and an album of rug types.
+2. Purpose and audience: Dedemin Deposu ("Grandpa's Depot") is a relaxing, offline rug-washing game for a general audience. The player inherits their grandfather's rug shop and cleans 250 muddy rugs (dust, mud and stains) with their finger and simple tools, following a short story to find the most precious rug at the bottom of the pile. It offers a calm, satisfying cleaning experience with a light story, tool upgrades in the Shop and an album of rug types.
 
 3. Setup and access: No account, login or setup is required. Launch the app, skip or read the short intro, then tap "Oyna" (Play) to start the next rug. Swipe on the rug to clean it; tools are at the bottom. The language can be switched between Turkish and English in Settings ("Ayarlar" > "Dil"/Language). The Shop ("Dükkân") has tool upgrades and the "Çarşı" (Bazaar) tab with the in-app purchases. Restore purchases: Settings > "Restore purchases".
 
-4. External services: Google AdMob (Google Mobile Ads SDK) for optional rewarded ads and interstitial ads (interstitials only after the first chapter, at most once every few rugs), with Google UMP for consent and Apple App Tracking Transparency; Apple StoreKit for in-app purchases. Progress is stored only on the device. No login, account, server, data provider, other payment processor or AI services are used.
+4. External services: Google AdMob (Google Mobile Ads SDK) for optional rewarded ads and interstitial ads (interstitials only after the first chapter, at most once every few rugs), with Google UMP for consent; the app asks for Apple App Tracking Transparency permission at first launch, before any ad is requested; Apple StoreKit for in-app purchases. Progress is stored only on the device. No login, account, server, data provider, other payment processor or AI services are used.
 
 5. Regional differences: The app works identically in all regions. The only difference is the ad consent message shown in the EEA/UK/Switzerland as required by law.
 
@@ -39,7 +39,7 @@ istedi ve bunların **App Review Information > Notes** alanına da yazılmasın�
 7. In-App Purchases (all optional; the full game can be played without paying):
 - Remove Ads (dd_remove_ads, non-consumable): permanently removes interstitial ads. Optional rewarded ads stay available.
 - Master Bundle (dd_master_pack, non-consumable): removes interstitial ads and gives 10,000 in-game coins once.
-- Pouch of Coins / Chest of Coins / Grandpa's Treasure (dd_coins_small / dd_coins_medium / dd_coins_large, consumable): 2,500 / 8,000 / 20,000 in-game coins used for tool upgrades and the workshop.
+- Pouch of Coins / Chest of Coins / Grandpa's Treasure (dd_coins_small / dd_coins_medium / dd_coins_large, consumable): 2,500 / 8,000 / 20,000 in-game coins used for tool upgrades.
 Purchases are made in Shop > "Çarşı" (Bazaar) and non-consumables can be restored in Settings > "Restore purchases".
 ```
 

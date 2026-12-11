@@ -60,6 +60,33 @@ public static class DDAds
     public static bool RemoveAds => DDSave.noAds || DDSave.masterPack;
     static float sessionStart;
 
+#if UNITY_IOS && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern int DD_ATTStatus();
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern void DD_ATTRequest();
+#endif
+
+    // iOS: once Apple izleme izni (ATT) sorulur, yanit gelince reklam izni + SDK baslar.
+    // Diger platformlarda dogrudan Init().
+    public static IEnumerator InitRoutine()
+    {
+#if UNITY_IOS && !UNITY_EDITOR
+        // uygulama tam acilip etkin olsun (iOS etkin olmayan uygulamada pencereyi gostermez)
+        yield return new WaitForSecondsRealtime(1.5f);
+        if (DD_ATTStatus() == 0)
+        {
+            DD_ATTRequest();
+            float waited = 0f;
+            while (DD_ATTStatus() == 0 && waited < 120f)
+            {
+                waited += 0.25f;
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+        }
+#endif
+        Init();
+        yield break;
+    }
+
     public static void Init()
     {
         sessionStart = Time.realtimeSinceStartup;
