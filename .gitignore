@@ -8,26 +8,26 @@ gizli/
 keystore.txt
 
 # Unity'nin yeniden ürettikleri
-Dedemin Deposu/Library/
-Dedemin Deposu/Temp/
-Dedemin Deposu/Logs/
-Dedemin Deposu/obj/
-Dedemin Deposu/UserSettings/
-Dedemin Deposu/MemoryCaptures/
-Dedemin Deposu/.vs/
-Dedemin Deposu/.utmp/
-Dedemin Deposu/*.csproj
-Dedemin Deposu/*.sln
-Dedemin Deposu/*.slnx
-Dedemin Deposu/*.vsconfig
+PirilHali/Library/
+PirilHali/Temp/
+PirilHali/Logs/
+PirilHali/obj/
+PirilHali/UserSettings/
+PirilHali/MemoryCaptures/
+PirilHali/.vs/
+PirilHali/.utmp/
+PirilHali/*.csproj
+PirilHali/*.sln
+PirilHali/*.slnx
+PirilHali/*.vsconfig
 
 # Derleme çıktıları (yeniden üretilebilir)
 Build/
 Builds/
-Dedemin Deposu/Build/
-Dedemin Deposu/Builds/
-Dedemin Deposu/build/
-Dedemin Deposu/Data/
+PirilHali/Build/
+PirilHali/Builds/
+PirilHali/build/
+PirilHali/Data/
 *.apk
 *.aab
 *.ipa
@@ -49,3 +49,5 @@ Desktop.ini
 
 # iOS derleme deposu (ayri depo: dsco-studio/dedemindeposu-ios)
 ios-ci/
+
+build/
