@@ -1,0 +1,998 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PirilHali
+{
+    // Tum modal pencereler icin ortak taban: karartma + kart + acilis/kapanis animasyonu
+    public abstract class PHModal : MonoBehaviour
+    {
+        protected RectTransform card;
+        protected Image cardBg;
+        protected CanvasGroup group;
+        bool closing;
+
+        // geri tusuyla kapatilabilir mi (arka plana dokununca kapanan pencereler)
+        public bool BackClosable { get; private set; }
+
+        protected void BuildBase(Vector2 size, bool dimClose)
+        {
+            BackClosable = dimClose;
+            var rt = (RectTransform)transform;
+            PHUI.Stretch(rt);
+            PHUI.Dim(rt, 0.72f, dimClose ? (Action)(() => Close()) : () => { });
+            cardBg = PHUI.Panel(rt, "Kart", size);
+            card = (RectTransform)cardBg.transform.parent;
+            PHUI.Place(card, new Vector2(0.5f, 0.5f), new Vector2(0, 20), size);
+            group = PHUI.Group(gameObject);
+            PHApp.I.Board.InputLocked = true;
+            PHApp.Wake();
+            StartCoroutine(PHUI.ShowModal(card, group));
+        }
+
+        protected Text Title(string s, float y, int size = 58)
+        {
+            var t = PHUI.Txt(cardBg.transform, s, size, PHColors.Ink, true);
+            PHUI.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(card.sizeDelta.x - 80, 80));
+            return t;
+        }
+
+        protected Text Body(string s, float y, float h, int size = 36)
+        {
+            var t = PHUI.Txt(cardBg.transform, s, size, PHColors.InkSoft);
+            PHUI.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(card.sizeDelta.x - 110, h), new Vector2(0.5f, 1));
+            return t;
+        }
+
+        protected Button MainButton(string label, Color c, Color tc, float y, float w, Action a)
+        {
+            var b = PHUI.Btn(cardBg.transform, "Buton", new Vector2(w, 128), c, a);
+            if (y < 100) y += 14;   // alt cerceveye binmesin
+            PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0, y), new Vector2(w, 128));
+            PHUI.Label(b, label, 44, tc);
+            return b;
+        }
+
+        public virtual void Close(Action after = null)
+        {
+            if (closing) return;
+            closing = true;
+            StartCoroutine(PHUI.HideModal(card, group, () =>
+            {
+                if (PHApp.I.ModalCount() <= 1) PHApp.I.Board.InputLocked = PHApp.I.HomeOpen;
+                Destroy(gameObject);
+                after?.Invoke();
+            }));
+        }
+
+        protected static T Spawn<T>(string name) where T : PHModal
+        {
+            var rt = PHUI.Rect(PHApp.I.ModalRoot, name);
+            return rt.gameObject.AddComponent<T>();
+        }
+    }
+
+    // Seker harcama onayi
+    public class PHConfirm : PHModal
+    {
+        // onAd verilirse "Reklam izle, ucretsiz al" secenegi de cikar (v1.3)
+        public static void Show(string title, string body, string icon, int price, Action onBuy, Action onAd = null)
+        {
+            var m = Spawn<PHConfirm>("Onay");
+            bool hasBody = !string.IsNullOrEmpty(body);
+            bool afford = PHSave.coins >= price;
+            float extra = onAd != null ? 150 : 0;
+            m.BuildBase(new Vector2(820, (hasBody ? 700 : 620) + (afford ? 0 : 60) + extra), true);
+            var circle = PHUI.Img(m.cardBg.transform, "IkonZemin", PHArt.Circle, PHColors.CreamDark);
+            PHUI.Place(circle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(170, 170));
+            var ic = PHUI.Icon(circle.transform, icon, new Vector2(96, 96), PHColors.Ink);
+            ic.rectTransform.anchoredPosition = Vector2.zero;
+            m.Title(title, -270);
+            if (hasBody) m.Body(body, -320, 90, 32);
+
+            var buy = m.MainButton("", afford ? PHColors.Green : PHColors.CreamDark, PHColors.Cream, 190 + extra, 560, () =>
+            {
+                if (PHSave.coins < price) { PHToast.Show(PHLoc.T("buy.short")); PHAudio.Error(); return; }
+                m.Close(onBuy);
+            });
+            var face = buy.transform.Find("Yuz");
+            var sg = PHUI.Icon(face, "sugar", new Vector2(70, 70), Color.white);
+            PHUI.Place(sg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-70, 2), new Vector2(70, 70));
+            var pt = PHUI.Txt(face, price.ToString(), 50, afford ? PHColors.Cream : PHColors.InkSoft, true, TextAnchor.MiddleLeft);
+            PHUI.Place(pt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(60, 2), new Vector2(160, 80));
+
+            if (onAd != null)
+            {
+                var ad = m.MainButton("", PHColors.Gold, PHColors.Ink, 190, 560, () => m.Close(onAd));
+                AdLabel(ad.transform.Find("Yuz"), PHLoc.T("ad.free"));
+            }
+
+            var cancel = PHUI.Btn(m.cardBg.transform, "Vazgec", new Vector2(360, 80), new Color(0, 0, 0, 0), () => m.Close(), null, false);
+            PHUI.Place((RectTransform)cancel.transform, new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(360, 80));
+            PHUI.Label(cancel, PHLoc.T("buy.cancel"), 36, PHColors.InkSoft, false);
+            if (!afford)
+            {
+                var s = PHUI.Txt(m.cardBg.transform, PHLoc.T("buy.short"), 32, PHColors.TeaDark, true);
+                PHUI.Place(s.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 290 + extra), new Vector2(700, 50));
+            }
+        }
+
+        // video simgesi + yazi (odullu reklam butonlari)
+        public static void AdLabel(Transform face, string text, int size = 40)
+        {
+            // reklam: klaket ikonu (yazi yerine gorsel) + kisa yazi
+            var vi = PHUI.Icon(face, "adfilm", new Vector2(78, 78), Color.white);
+            PHUI.Place(vi.rectTransform, new Vector2(0, 0.5f), new Vector2(66, 6), new Vector2(78, 78));
+            var t = PHUI.Txt(face, text, size, PHColors.Ink, true, TextAnchor.MiddleLeft);
+            PHUI.Stretch(t.rectTransform, 118, 12, 20, 0);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 22; t.resizeTextMaxSize = size;
+        }
+    }
+
+    // Bolum sonu
+    public class PHWin : PHModal
+    {
+        protected Text rewardText;
+        protected RectTransform rewardIcon;
+
+        public static void Show(int level, bool hard, int baseReward, int bonus, int streak, int stars, Action onNext)
+        {
+            var m = Spawn<PHWin>("Kazandin");
+            m.Build(level, hard, baseReward, bonus, streak, stars, onNext);
+        }
+
+        void Build(int level, bool hard, int baseReward, int bonus, int streak, int stars, Action onNext)
+        {
+            BuildBase(new Vector2(860, 1230), false);
+            Badge(hard ? PHColors.TeaDark : PHColors.Night, null, 230);
+
+            var title = Title(PHLoc.T(hard ? "win.hard" : "win.title"), -178, 64);
+            PHUI.Ribbon(cardBg.transform, title, !hard);
+            var sub = Body(PHLevels.Title(null, level), -268, 50, 36);
+            sub.alignment = TextAnchor.MiddleCenter;
+
+            StarRow(-385, stars);
+            RewardRow(-510, -620);
+
+            // v1.2: Caycı Usta'nin bir sozu
+            PHUsta.Mood mood; string say;
+            if (hard) { mood = PHUsta.Mood.Proud; say = "usta.hard"; }
+            else if (stars >= 3) { mood = PHUsta.Mood.Proud; say = "usta.win2"; }
+            else
+            {
+                int r = UnityEngine.Random.Range(0, 3);
+                mood = r == 1 ? PHUsta.Mood.Wink : PHUsta.Mood.Smile;
+                say = r == 0 ? "usta.win1" : r == 1 ? "usta.win3" : "usta.win4";
+            }
+            UstaSays(-765, mood, PHLoc.T(say));
+
+            float y = -870;
+            if (bonus > 0)
+            {
+                var b = Body(PHLoc2.F("win.moves", bonus), y, 46, 32);
+                b.alignment = TextAnchor.MiddleCenter;
+                b.color = PHColors.GreenDark;
+                y -= 50;
+            }
+            if (streak >= 3)
+            {
+                var s = Body(PHLoc.F("win.streak", streak), y, 46, 30);
+                s.alignment = TextAnchor.MiddleCenter;
+            }
+
+            Button next = null;
+            next = MainButton(PHLoc.T("win.next"), PHColors.Green, PHColors.Cream, 90, 600, () =>
+            {
+                next.interactable = false;
+                StartCoroutine(FlyCoins(() => Close(onNext)));
+            });
+            StartCoroutine(CountUp(baseReward + bonus));
+            AdDouble(-620, baseReward + bonus);
+        }
+
+        // v1.3: odul satirinin saginda "2× (reklam)" butonu: izlenirse ayni odul bir kez daha eklenir
+        protected void AdDouble(float rowY, int amount)
+        {
+            if (amount <= 0 || !PHAds.RewardedReady) return;
+            var row = cardBg.transform.Find("OdulSatiri") as RectTransform;
+            if (row != null) row.anchoredPosition = new Vector2(-110, rowY);
+            Button b = null;
+            b = PHUI.Btn(cardBg.transform, "ReklamIkiKat", new Vector2(220, 110), PHColors.Gold, () =>
+            {
+                b.interactable = false;
+                PHAds.ShowRewarded(ok =>
+                {
+                    if (!ok) { b.interactable = true; return; }
+                    PHSave.coins += amount;
+                    PHSave.Save();
+                    rewardText.text = "+" + (amount * 2);
+                    StartCoroutine(PHAnim.Punch(rewardText.transform.parent, 0.18f, 0.35f));
+                    PHAudio.Play("sfx_buy", 0.8f);
+                    b.gameObject.SetActive(false);
+                    if (row != null) row.anchoredPosition = new Vector2(0, rowY);
+                });
+            });
+            PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 1), new Vector2(200, rowY), new Vector2(220, 110));
+            PHConfirm.AdLabel(b.transform.Find("Yuz"), "2×", 46);
+        }
+
+        // Caycı Usta portresi + konusma balonu (tek satir)
+        protected void UstaSays(float y, PHUsta.Mood mood, string text)
+        {
+            var row = PHUI.Rect(cardBg.transform, "UstaSatiri");
+            PHUI.Place(row, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(720, 124));
+            // konusma balonu: ince ceviz cerceveli parsomen + Ustaya bakan kuyruk
+            var tail = PHUI.Img(row, "Kuyruk", PHArt.Px, new Color(0.45f, 0.22f, 0.14f, 1f));
+            PHUI.Place(tail.rectTransform, new Vector2(0, 0.5f), new Vector2(140, -6), new Vector2(30, 30));
+            tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            var bub = PHUI.Img(row, "Balon", PHArt.Panel, Color.white);
+            bub.pixelsPerUnitMultiplier = 2.4f;
+            PHUI.Place(bub.rectTransform, new Vector2(0, 0.5f), new Vector2(140, 0), new Vector2(580, 118), new Vector2(0, 0.5f));
+            var tailIn = PHUI.Img(row, "KuyrukIc", PHArt.Px, new Color(0.95f, 0.84f, 0.68f, 1f));
+            PHUI.Place(tailIn.rectTransform, new Vector2(0, 0.5f), new Vector2(144, -6), new Vector2(20, 20));
+            tailIn.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            var t = PHUI.Txt(bub.transform, text, 32, PHColors.Ink, true, TextAnchor.MiddleCenter);
+            PHUI.Stretch(t.rectTransform, 28, 12, 24, 10);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 22; t.resizeTextMaxSize = 32;
+            t.lineSpacing = 0.92f;
+            var p = PHUsta.Portrait(row, mood, 124);
+            PHUI.Place(p, new Vector2(0, 0.5f), new Vector2(62, 0), new Vector2(124, 124));
+            if (!PHSave.reduceMotion) StartCoroutine(PHAnim.Pop(p, 0.45f, 0.5f));
+        }
+
+        // uc yildiz: ortadaki buyuk ve yukarida; kazanilanlar sirayla parlayarak dolar
+        void StarRow(float y, int stars)
+        {
+            var row = PHUI.Rect(cardBg.transform, "Yildizlar");
+            PHUI.Place(row, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(520, 160));
+            for (int i = 0; i < 3; i++)
+            {
+                float sz = i == 1 ? 150 : 118;
+                var pos = new Vector2((i - 1) * 150, i == 1 ? 14 : -6);
+                var empty = PHUI.Icon(row, "star", new Vector2(sz, sz), PHColors.A(PHColors.InkSoft, 0.18f));
+                PHUI.Place(empty.rectTransform, new Vector2(0.5f, 0.5f), pos, new Vector2(sz, sz));
+                empty.transform.localRotation = Quaternion.Euler(0, 0, (i - 1) * -10f);
+                if (i < stars) StartCoroutine(FillStar(row, pos, sz, (i - 1) * -10f, 0.45f + i * 0.28f, i));
+            }
+        }
+
+        IEnumerator FillStar(RectTransform row, Vector2 pos, float sz, float rot, float delay, int i)
+        {
+            var glow = PHUI.Img(row, "Isik", PHArt.Get("fx_glow"), new Color(1f, 0.8f, 0.35f, 0f));
+            PHUI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), pos, new Vector2(sz * 2.4f, sz * 2.4f));
+            var sh = PHUI.Icon(row, "star", new Vector2(sz, sz), PHColors.A(PHColors.GoldDark, 0.9f));
+            PHUI.Place(sh.rectTransform, new Vector2(0.5f, 0.5f), pos + new Vector2(0, -6), new Vector2(sz, sz));
+            var st = PHUI.Icon(row, "star", new Vector2(sz, sz), PHColors.Gold);
+            PHUI.Place(st.rectTransform, new Vector2(0.5f, 0.5f), pos, new Vector2(sz, sz));
+            var hi = PHUI.Icon(st.transform, "star", new Vector2(sz * 0.55f, sz * 0.55f), new Color(1f, 0.93f, 0.7f, 0.85f));
+            hi.rectTransform.anchoredPosition = new Vector2(-sz * 0.04f, sz * 0.05f);
+            sh.transform.localRotation = st.transform.localRotation = Quaternion.Euler(0, 0, rot);
+            sh.transform.localScale = st.transform.localScale = Vector3.zero;
+            yield return new WaitForSecondsRealtime(delay);
+            PHAudio.Play("sfx_star", 0.8f, 0f, 1f + 0.12f * i);
+            PHHaptics.Play(PHHaptics.Kind.Light);
+            yield return PHAnim.Run(0.42f, t =>
+            {
+                float s = Mathf.LerpUnclamped(1.7f, 1f, PHAnim.OutBack(t, 2.2f));
+                if (t < 0.15f) s = Mathf.Lerp(0f, 1.7f, t / 0.15f);
+                st.transform.localScale = sh.transform.localScale = Vector3.one * s;
+                glow.color = new Color(1f, 0.8f, 0.35f, Mathf.Sin(t * Mathf.PI) * 0.9f);
+            });
+            st.transform.localScale = sh.transform.localScale = Vector3.one;
+            Destroy(glow.gameObject);
+        }
+
+        // ust: koyu daire, altin halka, icinde gorsel (karttan tasar)
+        protected Image Badge(Color bg, Sprite icon, float iconSize, Color? iconColor = null)
+        {
+            // arkada yavasca donen altin isinlar (kutlama hissi)
+            var rays = PHUI.Img(cardBg.transform, "Isinlar", PHArt.Get("fx_rays"), new Color(1f, 0.85f, 0.45f, 0.55f));
+            PHUI.Place(rays.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(640, 640));
+            if (!PHSave.reduceMotion) rays.gameObject.AddComponent<PHSpin>();
+            var badge = PHUI.Img(cardBg.transform, "Rozet", PHArt.Circle, bg);
+            PHUI.Place(badge.rectTransform, new Vector2(0.5f, 1), new Vector2(0, 10), new Vector2(240, 240));
+            PHUI.GoldRing(badge.transform);
+            if (icon == null)
+            {
+                // secili koleksiyon bardagi + tabagi + buhar
+                var tc = PHUI.TeaCup(badge.transform, "win_cup", PHUI.WinSaucer);
+                PHUI.Place(tc, new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(iconSize, iconSize));
+            }
+            else
+            {
+                var cup = PHUI.Img(badge.transform, "Gorsel", icon, iconColor ?? Color.white);
+                cup.preserveAspect = true;
+                PHUI.Place(cup.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(iconSize, iconSize));
+            }
+            StartCoroutine(PHAnim.Pop(badge.transform, 0.5f, 0.3f));
+            return badge;
+        }
+
+        protected void RewardRow(float labelY, float rowY)
+        {
+            var lbl = Body(PHLoc.T("win.reward"), labelY, 46, 32);
+            lbl.alignment = TextAnchor.MiddleCenter;
+            var row = PHUI.Img(cardBg.transform, "OdulSatiri", PHArt.Get("ui_plaque", 56f), Color.white, true);
+            PHUI.Place(row.rectTransform, new Vector2(0.5f, 1), new Vector2(0, rowY), new Vector2(400, 136));
+            var sg = PHUI.Icon(row.transform, "sugar", new Vector2(96, 96), Color.white);
+            PHUI.Place(sg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-92, 4), new Vector2(96, 96));
+            rewardIcon = sg.rectTransform;
+            rewardText = PHUI.Txt(row.transform, "+0", 60, PHColors.Cream, true, TextAnchor.MiddleLeft);
+            PHUI.Place(rewardText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 4), new Vector2(200, 90));
+            var rto = rewardText.gameObject.AddComponent<Shadow>();
+            rto.effectColor = new Color(0, 0, 0, 0.55f); rto.effectDistance = new Vector2(0, -3);
+        }
+
+        protected IEnumerator CountUp(int total)
+        {
+            yield return new WaitForSecondsRealtime(0.35f);
+            int last = 0;
+            yield return PHAnim.Run(0.6f, t =>
+            {
+                int v = Mathf.RoundToInt(total * PHAnim.OutCubic(t));
+                if (v != last && v % 3 == 0) PHAudio.Coin();
+                last = v;
+                rewardText.text = "+" + v;
+            });
+            StartCoroutine(PHAnim.Punch(rewardText.transform.parent, 0.12f, 0.3f));
+        }
+
+        // seker ikonlari sayaca ucar
+        protected IEnumerator FlyCoins(Action done)
+        {
+            var target = PHApp.I.Hud.CoinTarget;
+            int n = 8;
+            for (int i = 0; i < n; i++)
+            {
+                var c = PHUI.Icon(PHApp.I.ModalRoot, "sugar", new Vector2(80, 80), Color.white);
+                c.transform.position = rewardIcon.position;
+                PHApp.I.StartCoroutine(Fly(c.rectTransform, target, i == n - 1));
+                yield return new WaitForSecondsRealtime(0.04f);
+            }
+            PHApp.I.Hud.AnimateCoinsTo(PHSave.coins, 0.4f);
+            yield return new WaitForSecondsRealtime(0.25f);
+            done?.Invoke();
+        }
+
+        static IEnumerator Fly(RectTransform c, RectTransform target, bool last)
+        {
+            Vector3 a = c.position;
+            Vector3 mid = Vector3.Lerp(a, target.position, 0.5f) + new Vector3(UnityEngine.Random.Range(-220f, 220f), UnityEngine.Random.Range(60f, 220f), 0) * (Screen.height / 1920f);
+            yield return PHAnim.Run(0.55f, t =>
+            {
+                float e = PHAnim.InCubic(t) * 0.6f + t * 0.4f;
+                Vector3 p1 = Vector3.Lerp(a, mid, e);
+                Vector3 p2 = Vector3.Lerp(mid, target.position, e);
+                c.position = Vector3.Lerp(p1, p2, e);
+                c.localScale = Vector3.one * Mathf.Lerp(1.1f, 0.6f, t);
+            });
+            Destroy(c.gameObject);
+            PHApp.I.Hud.PunchCoins();
+        }
+    }
+
+    // 50 / 100 / 150. bolum kutlamasi: hediye seker + konfeti; 150'de Usta modu duyurusu
+    public class PHMilestone : PHWin
+    {
+        public static void Show(int n, Action onDone)
+        {
+            var m = Spawn<PHMilestone>("KilometreTasi");
+            m.Build(n, onDone);
+        }
+
+        void Build(int n, Action onDone)
+        {
+            int reward = PHApp.MileReward(n);
+            PHSave.coins += reward;
+            PHSave.milestones |= PHApp.MileBit(n);
+            PHSave.Save();
+            BuildBase(new Vector2(860, n >= 150 ? 980 : 900), false);
+            Badge(PHColors.TeaDark, PHArt.Icon("trophy"), 130, PHColors.Gold);
+            var title = Title(PHLoc2.T("mile.t" + n), -178, 60);
+            PHUI.Ribbon(cardBg.transform, title);
+            Body(PHLoc2.T("mile.b" + n), -270, n >= 150 ? 180 : 110, 32).alignment = TextAnchor.UpperCenter;
+            float y0 = n >= 150 ? -460 : -390;
+            var row = PHUI.Img(cardBg.transform, "OdulSatiri", PHArt.Pill, PHColors.CreamDark);
+            PHUI.Place(row.rectTransform, new Vector2(0.5f, 1), new Vector2(0, y0 - 60), new Vector2(360, 120));
+            var sg = PHUI.Icon(row.transform, "sugar", new Vector2(96, 96), Color.white);
+            PHUI.Place(sg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-82, 2), new Vector2(96, 96));
+            rewardIcon = sg.rectTransform;
+            rewardText = PHUI.Txt(row.transform, "+0", 60, PHColors.Ink, true, TextAnchor.MiddleLeft);
+            PHUI.Place(rewardText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(64, 2), new Vector2(190, 90));
+            StartCoroutine(CountUp(reward));
+            PHAudio.Win();
+            PHHaptics.Play(PHHaptics.Kind.Success);
+            var b = PHApp.I.Board;
+            PHFx.I.Confetti(new Vector3(0, b.ViewTop - b.ViewH * 0.95f, 0), b.ViewW, 140);
+            Button btn = null;
+            btn = MainButton(PHLoc.T("mile.take"), PHColors.Green, PHColors.Cream, 90, 560, () =>
+            {
+                btn.interactable = false;
+                StartCoroutine(FlyCoins(() => Close(onDone)));
+            });
+        }
+    }
+
+    // Gunun cayi: seri gostergesi (7 bardak). Dolu olanlar cay kirmizisi, 7. gun altin.
+    public static class PHStreakRow
+    {
+        public const int Slots = 7;
+
+        // returns: son dolan yuva (yoksa null)
+        public static RectTransform Build(Transform parent, float y, int streak)
+        {
+            var row = PHUI.Rect(parent, "Seri");
+            PHUI.Place(row, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(Slots * 100, 96));
+            int filled = streak <= 0 ? 0 : ((streak - 1) % Slots) + 1;
+            RectTransform last = null;
+            for (int i = 0; i < Slots; i++)
+            {
+                bool on = i < filled;
+                bool gold = i == Slots - 1;
+                var c = PHUI.Img(row, "Gun" + (i + 1), PHArt.Circle, on ? (gold ? PHColors.Gold : PHColors.Tea) : PHColors.CreamDark);
+                PHUI.Place(c.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((i - (Slots - 1) * 0.5f) * 100, 0), new Vector2(84, 84));
+                var ic = PHUI.Icon(c.transform, "tea", new Vector2(56, 56), on ? PHColors.Cream : PHColors.A(PHColors.InkSoft, 0.35f));
+                ic.rectTransform.anchoredPosition = new Vector2(0, 2);
+                if (on && gold) PHUI.Img(c.transform, "Halka", PHArt.Ring, PHColors.GoldDark).rectTransform.sizeDelta = new Vector2(84, 84);
+                if (on) last = c.rectTransform;
+            }
+            return last;
+        }
+
+        // son kazanilan gunu vurgula: buyuyerek gelir, arkasinda altin isik
+        public static IEnumerator Celebrate(RectTransform slot, float delay)
+        {
+            if (slot == null) yield break;
+            slot.localScale = Vector3.zero;
+            var glow = PHUI.Img(slot.parent, "Isik", PHArt.Get("fx_glow"), new Color(1f, 0.8f, 0.4f, 0f));
+            glow.rectTransform.anchoredPosition = slot.anchoredPosition;
+            glow.rectTransform.sizeDelta = new Vector2(220, 220);
+            glow.transform.SetSiblingIndex(slot.GetSiblingIndex());
+            yield return new WaitForSecondsRealtime(delay);
+            PHAudio.Play("sfx_reveal", 0.7f, 0f, 1.2f);
+            PHHaptics.Play(PHHaptics.Kind.Light);
+            yield return PHAnim.Run(0.45f, t =>
+            {
+                if (slot == null) return;
+                slot.localScale = Vector3.one * PHAnim.OutBack(t, 2.4f);
+                if (glow) glow.color = new Color(1f, 0.8f, 0.4f, Mathf.Sin(t * Mathf.PI) * 0.9f);
+            });
+            if (glow) UnityEngine.Object.Destroy(glow.gameObject);
+        }
+    }
+
+    // Ana sayfadan acilan "Gunun Cayi" karti: seri, odul, Demle (ya da yeni caya kalan sure)
+    public class PHDailyCard : PHModal
+    {
+        Text countdown;
+
+        public static void Show()
+        {
+            var m = Spawn<PHDailyCard>("GununCayi");
+            m.Build();
+        }
+
+        void Build()
+        {
+            BuildBase(new Vector2(860, 960), true);
+            // v1.2: Caycı Usta gunun cayini sunar
+            var usta = PHUsta.Portrait(cardBg.transform, PHSave.DailyDoneToday ? PHUsta.Mood.Smile : PHUsta.Mood.Talk, 240);
+            PHUI.Place(usta, new Vector2(0.5f, 1), new Vector2(0, 10), new Vector2(240, 240));
+            StartCoroutine(PHAnim.Pop(usta, 0.5f, 0.3f));
+
+            var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 92, PHColors.CreamDark, PHColors.Ink, () => Close());
+            PHUI.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-70, -70), new Vector2(92, 92));
+
+            Title(PHLoc.T("daily.title"), -170, 62);
+            Body(PHLoc.Date(DateTime.Now), -222, 50, 34).alignment = TextAnchor.MiddleCenter;
+            var say = Body("\u201C" + PHLoc.T(PHSave.DailyDoneToday ? "usta.dailyDone" : "usta.daily") + "\u201D", -290, 110, 32);
+            say.alignment = TextAnchor.UpperCenter;
+
+            int streak = PHSave.DailyStreakNow;
+            PHStreakRow.Build(cardBg.transform, -470, streak);
+            string st = streak > 0 ? PHLoc.F("daily.streak", streak) : PHLoc.T("daily.streak0");
+            if (PHSave.dailyBest > 1) st += "   ·   " + PHLoc.F("daily.best", PHSave.dailyBest);
+            var stt = Body(st, -540, 50, 32);
+            stt.alignment = TextAnchor.MiddleCenter;
+            stt.color = PHColors.Ink;
+
+            // odul: 25 + seri bonusu (yarin/bugun kazanilacak)
+            bool done = PHSave.DailyDoneToday;
+            int bonus = PHApp.DailyBonus(streak + 1);          // bir sonraki demlemenin bonusu
+            var row = PHUI.Img(cardBg.transform, "Odul", PHArt.Pill, PHColors.CreamDark);
+            PHUI.Place(row.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -650), new Vector2(540, 104));
+            var lbl = PHUI.Txt(row.transform, PHLoc.T("daily.reward"), 32, PHColors.InkSoft, true);
+            var sg = PHUI.Icon(row.transform, "sugar", new Vector2(76, 76), Color.white);
+            var val = PHUI.Txt(row.transform, PHApp.DailyBase + (bonus > 0 ? "  +" + bonus : ""), 46, PHColors.Ink, true);
+            // "Odul  [seker] 25 +5" tek grup halinde ortada
+            PHUI.CenterRow(sg, val, 10);
+            lbl.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float lw = Mathf.Min(lbl.preferredWidth, 170);
+            if (lbl.preferredWidth > 170) lbl.fontSize = Mathf.FloorToInt(lbl.fontSize * 170f / lbl.preferredWidth);
+            float shift = (lw + 18) / 2f;
+            sg.rectTransform.anchoredPosition += new Vector2(shift, 0);
+            val.rectTransform.anchoredPosition += new Vector2(shift, 0);
+            PHUI.Place(lbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(sg.rectTransform.anchoredPosition.x - 38 - 18 - lw / 2f, 2), new Vector2(lw + 6, 60));
+
+            if (!done)
+            {
+                MainButton(PHLoc.T("daily.play"), PHColors.Green, PHColors.Cream, 90, 560, () => Close(() => PHApp.I.PlayDaily()));
+            }
+            else
+            {
+                var b = MainButton("", PHColors.CreamDark, PHColors.InkSoft, 90, 600, () => PHAudio.Error());
+                var face = b.transform.Find("Yuz");
+                var ck = PHUI.Icon(face, "check", new Vector2(56, 56), PHColors.GreenDark);
+                PHUI.Place(ck.rectTransform, new Vector2(0, 0.5f), new Vector2(70, 6), new Vector2(56, 56));
+                countdown = PHUI.Txt(face, "", 40, PHColors.Ink, true);
+                PHUI.Stretch(countdown.rectTransform, 90, 12, 24, 0);
+                UpdateCountdown();
+            }
+        }
+
+        float tick;
+        void Update()
+        {
+            if (countdown == null) return;
+            tick -= Time.unscaledDeltaTime;
+            if (tick <= 0f) { tick = 0.5f; UpdateCountdown(); }
+        }
+
+        void UpdateCountdown()
+        {
+            var left = DateTime.Now.Date.AddDays(1) - DateTime.Now;
+            if (left.TotalSeconds < 0) left = TimeSpan.Zero;
+            countdown.text = PHLoc.F("daily.next", string.Format("{0:00}:{1:00}:{2:00}", (int)left.TotalHours, left.Minutes, left.Seconds));
+        }
+    }
+
+    // Gunun cayi kazanma penceresi
+    public class PHDailyWin : PHWin
+    {
+        public static void Show(int baseReward, int bonus, int streak, Action onNext)
+        {
+            var m = Spawn<PHDailyWin>("GununCayiKazandin");
+            m.Build(baseReward, bonus, streak, onNext);
+        }
+
+        void Build(int baseReward, int bonus, int streak, Action onNext)
+        {
+            BuildBase(new Vector2(860, 940), false);
+            var usta = PHUsta.Portrait(cardBg.transform, PHUsta.Mood.Proud, 240);
+            PHUI.Place(usta, new Vector2(0.5f, 1), new Vector2(0, 10), new Vector2(240, 240));
+            StartCoroutine(PHAnim.Pop(usta, 0.5f, 0.3f));
+            var title = Title(PHLoc.T("daily.win"), -170, 58);
+            title.color = PHColors.TeaDark;
+            Body(PHLoc.Date(DateTime.Now), -222, 50, 34).alignment = TextAnchor.MiddleCenter;
+
+            RewardRow(-310, -420);
+            if (bonus > 0)
+            {
+                var b = Body(PHLoc.F("daily.bonus", bonus), -500, 46, 32);
+                b.alignment = TextAnchor.MiddleCenter;
+                b.color = PHColors.GreenDark;
+            }
+            var last = PHStreakRow.Build(cardBg.transform, -620, streak);
+            var stt = Body(PHLoc.F("daily.streak", streak), -690, 50, 34);
+            stt.alignment = TextAnchor.MiddleCenter;
+            stt.color = PHColors.Ink;
+            StartCoroutine(PHStreakRow.Celebrate(last, 1.1f));
+
+            Button next = null;
+            next = MainButton(PHLoc.T("win.continue"), PHColors.Green, PHColors.Cream, 90, 450, () =>
+            {
+                next.interactable = false;
+                StartCoroutine(FlyCoins(() => Close(onNext)));
+            });
+            ((RectTransform)next.transform).anchoredPosition = new Vector2(-105, 90);
+
+            // v1.2: Gunun Cayi sonucunu paylas (ekran goruntusu + kisa metin)
+            var bd = PHApp.I.Board;
+            int stars = bd.Def.par > 0 ? PHLevels.StarsFor(bd.Def.par, bd.Moves, bd.Assisted) : 0;
+            string text = PHShare.DailyText(stars, bd.Moves, streak);
+            var share = PHUI.Btn(cardBg.transform, "Paylas", new Vector2(240, 128), PHColors.CreamDark, null);
+            PHUI.Place((RectTransform)share.transform, new Vector2(0.5f, 0), new Vector2(270, 90), new Vector2(240, 128));
+            var sf = share.transform.Find("Yuz");
+            var sic = PHUI.Icon(sf, "share", new Vector2(54, 54), PHColors.TeaDark);
+            PHUI.Place(sic.rectTransform, new Vector2(0, 0.5f), new Vector2(50, 8), new Vector2(50, 50));
+            var stx = PHUI.Txt(sf, PHLoc.T("share.btn"), 34, PHColors.TeaDark, true, TextAnchor.MiddleLeft);
+            PHUI.Place(stx.rectTransform, new Vector2(0, 0.5f), new Vector2(86, 8), new Vector2(140, 56), new Vector2(0, 0.5f));
+            stx.resizeTextForBestFit = true; stx.resizeTextMinSize = 22; stx.resizeTextMaxSize = 34;
+            share.onClick.AddListener(() => PHApp.I.StartCoroutine(PHShare.ShareScreen(text)));
+            StartCoroutine(CountUp(baseReward + bonus));
+            AdDouble(-420, baseReward + bonus);
+        }
+    }
+
+    // Ayarlar
+    public class PHSettings : PHModal
+    {
+        bool fromGame;
+
+        public static void Show(bool fromGame)
+        {
+            var m = Spawn<PHSettings>("Ayarlar");
+            m.fromGame = fromGame;
+            m.Build();
+        }
+
+        RectTransform rows;     // kaydirilabilir satir listesi
+
+        void Build()
+        {
+            float h = fromGame ? 1620 : 1470;
+            // uzun ekranli telefonlarda tum satirlar kaydirmadan sigsin
+            float refH = Screen.width > 0 && (float)Screen.width / Screen.height <= 0.6f ? 1080f * Screen.height / Screen.width : 1920f;
+            h += Mathf.Clamp(refH - 300 - h, 0, 260);
+            BuildBase(new Vector2(880, h), true);
+            Title(PHLoc.T("set.title"), -80, 60);
+            var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 92, PHColors.CreamDark, PHColors.Ink, () => Close());
+            PHUI.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-70, -70), new Vector2(92, 92));
+
+            // alt sabit alan: (oyundaysa) ana sayfa, sifirla, surum
+            float bottom = fromGame ? 330 : 180;
+            var view = PHUI.Img(cardBg.transform, "Gorunum", PHArt.Px, new Color(0, 0, 0, 0), true);
+            var vrt = view.rectTransform;
+            vrt.anchorMin = Vector2.zero; vrt.anchorMax = Vector2.one;
+            vrt.offsetMin = new Vector2(0, bottom); vrt.offsetMax = new Vector2(0, -150);
+            view.gameObject.AddComponent<RectMask2D>();
+            rows = PHUI.Rect(vrt, "Satirlar");
+            rows.anchorMin = new Vector2(0, 1); rows.anchorMax = new Vector2(1, 1);
+            rows.pivot = new Vector2(0.5f, 1);
+            rows.anchoredPosition = Vector2.zero;
+            var sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.content = rows; sr.viewport = vrt; sr.horizontal = false;
+            sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 30;
+
+            const float step = 120;
+            float y = -60;
+            Toggle(PHLoc.T("set.sfx"), "sound_on", y, () => PHSave.sfx, v => { PHSave.sfx = v; });
+            y -= step;
+            Toggle(PHLoc.T("set.music"), "music", y, () => PHSave.music, v => { PHSave.music = v; PHAudio.ApplyAmbience(); });
+            y -= step;
+            Toggle(PHLoc.T("set.haptics"), "vibrate", y, () => PHSave.haptics, v => { PHSave.haptics = v; if (v) PHHaptics.Play(PHHaptics.Kind.Medium); });
+            y -= step;
+            Toggle(PHLoc.T("set.cb"), "eye", y, () => PHSave.colorblind, v => { PHSave.colorblind = v; PHApp.I.Board.RefreshAll(); });
+            y -= step;
+            Toggle(PHLoc.T("set.motion"), "motion", y, () => PHSave.reduceMotion, v => { PHSave.reduceMotion = v; });
+            y -= step;
+            Toggle(PHLoc.T("set.remind"), "daily", y, () => PHSave.remind, v => { PHSave.remind = v; PHPush.OnSettingChanged(v); });
+            y -= step;
+            Row(PHLoc.T("set.lang"), "globe", y, PHLoc.T("set.langName"), () =>
+            {
+                PHSave.lang = PHLoc.NextLang(PHSave.lang);
+                PHSave.Save();
+                PHApp.I.OnLanguageChanged();
+                Close(() => Show(fromGame));
+            });
+            y -= step;
+            Row(PHLoc.T("set.stats"), "stats", y, "›", () => Close(() => PHStatsPanel.Show()));
+            y -= step;
+            if (PHGameCenter.Supported)
+            {
+                Row(PHLoc.T("set.gc"), "trophy", y, "›", () => PHGameCenter.Show(0));
+                y -= step;
+            }
+            Row(PHLoc.T("set.howto"), "question", y, "›", () => Close(() => PHHowTo.Show()));
+            y -= step;
+            // v1.3: reklamlar ve satin alma
+            // v2.0: satin almalar (reklamsiz, geri yukleme, paketler) Carsi'da toplandi
+            Row(PHLoc2.T("shop.title"), "shop", y, "›", () => Close(() => PHShop.Show()));
+            y -= step;
+            if (PHAds.PrivacyOptionsRequired)
+            {
+                Row(PHLoc.T("set.adPrivacy"), "eye", y, "›", () => PHAds.ShowPrivacyOptions());
+                y -= step;
+            }
+            Row(PHLoc.T("set.privacy"), "lock", y, "›", () => Application.OpenURL(PHApp.PrivacyUrl));
+            y -= 70;
+            rows.sizeDelta = new Vector2(0, -y);
+
+            float by = -(h - bottom) - 20;
+            if (fromGame)
+            {
+                var home = PHUI.Btn(cardBg.transform, "AnaSayfa", new Vector2(560, 120), PHColors.Tea, () => Close(() => PHApp.I.ShowHome()));
+                PHUI.Place((RectTransform)home.transform, new Vector2(0.5f, 1), new Vector2(0, by - 60), new Vector2(560, 120));
+                PHUI.Label(home, PHLoc.T("set.home"), 42, PHColors.Cream);
+                by -= 150;
+            }
+
+            var reset = PHUI.Btn(cardBg.transform, "Sifirla", new Vector2(520, 76), new Color(0, 0, 0, 0), ConfirmReset, null, false);
+            PHUI.Place((RectTransform)reset.transform, new Vector2(0.5f, 1), new Vector2(0, by - 40), new Vector2(520, 76));
+            PHUI.Label(reset, PHLoc.T("set.reset"), 30, PHColors.TeaDark, false);
+
+            var ver = PHUI.Txt(cardBg.transform, PHLoc.F("set.version", Application.version), 26, PHColors.InkSoft);
+            PHUI.Place(ver.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 64), new Vector2(700, 40));
+        }
+
+        RectTransform RowBase(string label, string icon, float y, float labelW = 330)
+        {
+            var row = PHUI.Img(rows, "Satir", PHArt.Round, PHColors.A(PHColors.CreamDark, 0.6f));
+            PHUI.Place(row.rectTransform, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(760, 110));
+            var ic = PHUI.Icon(row.transform, icon, new Vector2(58, 58), PHColors.InkSoft);
+            PHUI.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(60, 0), new Vector2(58, 58));
+            var t = PHUI.Fit(PHUI.Txt(row.transform, label, 36, PHColors.Ink, true, TextAnchor.MiddleLeft), 24);
+            PHUI.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(110, 2), new Vector2(labelW, 70), new Vector2(0, 0.5f));
+            // uzun etiket (DE/AZ): tek satirda kalsin, gerekirse yazi kuculsun
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float pw = t.preferredWidth;
+            if (pw > labelW) t.fontSize = Mathf.Max(22, Mathf.FloorToInt(36 * labelW / pw));
+            return row.rectTransform;
+        }
+
+        void Toggle(string label, string icon, float y, Func<bool> get, Action<bool> set)
+        {
+            var row = RowBase(label, icon, y);
+            Image track = null, knob = null;
+            Text state = null;
+            Button b = null;
+            b = PHUI.Btn(row, "Anahtar", new Vector2(150, 76), PHColors.Green, () =>
+            {
+                bool v = !get();
+                set(v);
+                PHSave.Save();
+                Apply(v, track, knob, state, true);
+            }, null, false);
+            PHUI.Place((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(-100, 0), new Vector2(150, 76));
+            track = b.transform.Find("Yuz").GetComponent<Image>();
+            knob = PHUI.Img(track.transform, "Topuz", PHArt.Circle, Color.white);
+            knob.rectTransform.sizeDelta = new Vector2(62, 62);
+            state = PHUI.Txt(row, "", 26, PHColors.InkSoft, true, TextAnchor.MiddleRight);
+            PHUI.Place(state.rectTransform, new Vector2(1, 0.5f), new Vector2(-190, 0), new Vector2(120, 50), new Vector2(1, 0.5f));
+            Apply(get(), track, knob, state, false);
+        }
+
+        void Apply(bool v, Image track, Image knob, Text state, bool animate)
+        {
+            track.color = v ? PHColors.Green : new Color(0.72f, 0.66f, 0.58f);
+            state.text = PHLoc.T(v ? "set.on" : "set.off");
+            float to = v ? 37 : -37;
+            if (!animate) { knob.rectTransform.anchoredPosition = new Vector2(to, 0); return; }
+            float from = knob.rectTransform.anchoredPosition.x;
+            StartCoroutine(PHAnim.Run(0.18f, t => knob.rectTransform.anchoredPosition = new Vector2(Mathf.LerpUnclamped(from, to, PHAnim.OutBack(t)), 0)));
+        }
+
+        void Row(string label, string icon, float y, string value, Action onClick)
+        {
+            var row = RowBase(label, icon, y, 270);
+            var b = PHUI.Btn(row, "Deger", new Vector2(230, 76), PHColors.Cream, onClick, null, false);
+            PHUI.Place((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(-140, 0), new Vector2(230, 76));
+            PHUI.Label(b, value, value.Length <= 2 ? 52 : value.Length > 10 ? 26 : 32, PHColors.Ink);
+        }
+
+        void ConfirmReset()
+        {
+            Close(() => PHAsk.Show(PHLoc.T("set.reset"), PHLoc.T("set.resetQ"), PHLoc.T("set.resetYes"), () => PHApp.I.ResetProgress()));
+        }
+    }
+
+    // Evet/hayir sorusu
+    public class PHAsk : PHModal
+    {
+        public static void Show(string title, string body, string yes, Action onYes, bool info = false)
+        {
+            var m = Spawn<PHAsk>("Soru");
+            m.BuildBase(new Vector2(820, info ? 560 : 620), true);
+            m.Title(title, -90);
+            m.Body(body, -150, 200, 34).alignment = TextAnchor.UpperCenter;
+            m.MainButton(yes, PHColors.Tea, PHColors.Cream, info ? 120 : 190, 560, () => m.Close(onYes));
+            if (info) return;                                    // v2.0: bilgi karti (vazgec yok)
+            var cancel = PHUI.Btn(m.cardBg.transform, "Vazgec", new Vector2(360, 80), new Color(0, 0, 0, 0), () => m.Close(), null, false);
+            PHUI.Place((RectTransform)cancel.transform, new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(360, 80));
+            PHUI.Label(cancel, PHLoc.T("buy.cancel"), 36, PHColors.InkSoft, false);
+        }
+    }
+
+    // Yeni mekanik tanitimi: 0 bugu, 1 demleme, 2 seker kupu, 3 kapakli bardak, 4 temel dokme
+    public class PHIntroCard : PHModal
+    {
+        public const int Hidden = 0, Mix = 1, Sugar = 2, Lid = 3, Basic = 4, Timer = 5;
+        public static readonly string[] Keys = { "intro.hidden", "intro.mix", "intro.sugar", "intro.lid", "intro.basic", "intro.timer" };
+
+        public static void Show(bool mix, Action done) => Show(mix ? Mix : Hidden, done);
+
+        public static void Show(int kind, Action done)
+        {
+            var m = Spawn<PHIntroCard>("Tanitim");
+            m.BuildBase(new Vector2(860, 860), false);
+            m.Title(PHLoc.T(Keys[kind] + ".t"), -90, 62);
+            var usta = PHUsta.Portrait(m.cardBg.transform, PHUsta.Mood.Talk, 130);
+            PHUI.Place(usta, new Vector2(0, 1), new Vector2(36, 6), new Vector2(130, 130));   // kartin sol ust kosesinden tasar
+            var stage = PHUI.Rect(m.cardBg.transform, "Gorsel");
+            PHUI.Place(stage, new Vector2(0.5f, 1), new Vector2(0, -280), new Vector2(700, 220));
+            BuildStage(stage, kind);
+            m.Body(PHLoc.T(Keys[kind] + ".b"), -420, 220, 34).alignment = TextAnchor.UpperCenter;
+            m.MainButton(PHLoc.T("intro.ok"), PHColors.Green, PHColors.Cream, 80, 520, () => m.Close(done));
+        }
+
+        // mekanigin kucuk gorsel anlatimi (tanitim karti ve "Nasil oynanir" sayfalari):
+        // kodla cizilmis daireler yerine tabakli minik ince belli bardaklar
+        public static void BuildStage(RectTransform stage, int kind)
+        {
+            if (kind == Mix)
+            {
+                Chip(stage, -240, Liquid.Demli, false);
+                Sign(stage, -120, "+");
+                Chip(stage, 0, Liquid.Su, false);
+                Sign(stage, 120, "=");
+                Done(Chip(stage, 240, Liquid.Tavsan, false)).gameObject.AddComponent<PHBob>();
+            }
+            else if (kind == Sugar)
+            {
+                Chip(stage, -240, Liquid.Tavsan, false, 0.45f);
+                Sign(stage, -120, "+");
+                var cube = PHUI.Icon(stage, "sugar", new Vector2(150, 150), Color.white);
+                cube.rectTransform.anchoredPosition = new Vector2(0, 0);
+                cube.gameObject.AddComponent<PHBob>();
+                Sign(stage, 120, "=");
+                Done(Chip(stage, 240, Liquid.Tavsan, false)).gameObject.AddComponent<PHBob>();
+            }
+            else if (kind == Lid || kind == Timer)
+            {
+                int liq = kind == Lid ? Liquid.Elma : Liquid.Adacayi;
+                var g = Chip(stage, -170, liq, false, 0.5f);
+                var lid = PHUI.Img(g, "Kapak", PHArt.Get("lid"), Color.white);
+                lid.preserveAspect = true;
+                PHUI.Place(lid.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 176), new Vector2(120, 72), new Vector2(0.5f, 0));
+                var knob = PHUI.Img(lid.transform, "Boncuk", PHArt.Get("lid_knob"), kind == Lid ? Liquid.ColorOf(Liquid.Elma) : new Color(1f, 0.86f, 0.45f));
+                PHUI.Place(knob.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 54), new Vector2(kind == Lid ? 40 : 58, kind == Lid ? 40 : 58));
+                if (kind == Timer)
+                {
+                    var num = PHUI.Txt(knob.transform, "3", 36, new Color(0.25f, 0.12f, 0.04f), true);
+                    PHUI.Stretch(num.rectTransform, 0, 2, 0, 0);
+                }
+                g.gameObject.AddComponent<PHBob>();
+                Arrow(stage);
+                Done(Chip(stage, 170, liq, false));
+            }
+            else if (kind == Basic)
+            {
+                Chip(stage, -170, Liquid.Tavsan, false, 0.4f).gameObject.AddComponent<PHBob>();
+                Arrow(stage);
+                Done(Chip(stage, 170, Liquid.Tavsan, false));
+            }
+            else
+            {
+                Chip(stage, -170, Liquid.Elma, true).gameObject.AddComponent<PHBob>();
+                Arrow(stage);
+                Chip(stage, 170, Liquid.Elma, false);
+            }
+        }
+
+        static void Arrow(RectTransform stage)
+        {
+            var arrow = PHUI.Icon(stage, "play", new Vector2(72, 72), PHColors.InkSoft);
+            arrow.rectTransform.anchoredPosition = new Vector2(0, 10);
+        }
+
+        // tamamlanmis bardak: sag ustte yesil onay rozeti
+        static RectTransform Done(RectTransform glass)
+        {
+            var b = PHUI.Img(glass, "Onay", PHArt.Circle, PHColors.Green);
+            PHUI.Place(b.rectTransform, new Vector2(1, 0), new Vector2(6, 180), new Vector2(56, 56));
+            PHUI.Stretch(PHUI.Img(b.transform, "H", PHArt.Ring, PHColors.Cream).rectTransform);
+            var ck = PHUI.Icon(b.transform, "check", new Vector2(38, 38), PHColors.Cream);
+            ck.rectTransform.anchoredPosition = Vector2.zero;
+            return glass;
+        }
+
+        // tabak + bardak + renkli sivi (dolu orani 'fill'); bugulu ise gri sis ve "?"
+        static RectTransform Chip(RectTransform parent, float x, int liquid, bool steamy, float fill = 0.82f)
+        {
+            var root = PHUI.Rect(parent, "Bardak");
+            PHUI.Place(root, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(110, 220));
+            var saucer = PHUI.Img(root, "Tabak", PHArt.Get("saucer"), Color.white);
+            saucer.preserveAspect = true;
+            PHUI.Place(saucer.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(160, 48), new Vector2(0.5f, 0));
+            const float GW = 90, GH = 180;
+            var liq = PHUI.Img(root, "Sivi", PHArt.Get("glass_mask"), steamy ? new Color(0.62f, 0.66f, 0.72f) : Liquid.ColorOf(liquid));
+            liq.type = Image.Type.Filled;
+            liq.fillMethod = Image.FillMethod.Vertical;
+            liq.fillOrigin = (int)Image.OriginVertical.Bottom;
+            liq.fillAmount = fill;
+            PHUI.Place(liq.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(GW, GH), new Vector2(0.5f, 0));
+            var glass = PHUI.Img(root, "Cam", PHArt.Get("glass"), Color.white);
+            PHUI.Place(glass.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(GW, GH), new Vector2(0.5f, 0));
+            if (steamy)
+            {
+                var q = PHUI.Icon(root, "question", new Vector2(64, 64), new Color(1, 1, 1, 0.95f));
+                PHUI.Place(q.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(64, 64), new Vector2(0.5f, 0));
+            }
+            return root;
+        }
+
+        static void Sign(RectTransform parent, float x, string s)
+        {
+            var t = PHUI.Txt(parent, s, 80, PHColors.InkSoft, true);
+            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 4), new Vector2(90, 120));
+        }
+    }
+
+    // Ayarlar -> "Nasil oynanir": tum mekanikler sayfa sayfa (onceki / sonraki, sayfa noktalari)
+    public class PHHowTo : PHModal
+    {
+        static readonly int[] Pages = { PHIntroCard.Basic, PHIntroCard.Hidden, PHIntroCard.Mix, PHIntroCard.Sugar, PHIntroCard.Lid, PHIntroCard.Timer };
+        int page;
+        Text title, body;
+        RectTransform stage;
+        Image[] dots;
+        CanvasGroup content;
+
+        public static void Show()
+        {
+            var m = Spawn<PHHowTo>("NasilOynanir");
+            m.Build();
+        }
+
+        void Build()
+        {
+            BuildBase(new Vector2(880, 980), true);
+            var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 92, PHColors.CreamDark, PHColors.Ink, () => Close());
+            PHUI.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-70, -70), new Vector2(92, 92));
+            var head = Body(PHLoc.T("howto.title"), -56, 44, 30);
+            head.alignment = TextAnchor.MiddleCenter;
+            var holder = PHUI.Rect(cardBg.transform, "Icerik");
+            PHUI.Stretch(holder);
+            content = PHUI.Group(holder.gameObject);
+            title = PHUI.Txt(holder, "", 58, PHColors.Ink, true);
+            PHUI.Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -140), new Vector2(760, 80));
+            stage = PHUI.Rect(holder, "Gorsel");
+            PHUI.Place(stage, new Vector2(0.5f, 1), new Vector2(0, -320), new Vector2(700, 220));
+            body = PHUI.Txt(holder, "", 34, PHColors.InkSoft);
+            PHUI.Place(body.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -450), new Vector2(760, 220), new Vector2(0.5f, 1));
+            body.alignment = TextAnchor.UpperCenter;
+
+            var prev = PHUI.RoundButton(cardBg.transform, "Onceki", "play", 104, PHColors.Cream, PHColors.TeaDark, () => Go(-1));
+            PHUI.Place((RectTransform)prev.transform, new Vector2(0.5f, 0), new Vector2(-300, 110), new Vector2(104, 104));
+            prev.transform.Find("Yuz/Ikon").localScale = new Vector3(-1, 1, 1);
+            var next = PHUI.RoundButton(cardBg.transform, "Sonraki", "play", 104, PHColors.Green, PHColors.Cream, () => Go(1));
+            PHUI.Place((RectTransform)next.transform, new Vector2(0.5f, 0), new Vector2(300, 110), new Vector2(104, 104));
+            dots = new Image[Pages.Length];
+            for (int i = 0; i < Pages.Length; i++)
+            {
+                dots[i] = PHUI.Img(cardBg.transform, "Nokta", PHArt.Circle, PHColors.CreamDark);
+                PHUI.Place(dots[i].rectTransform, new Vector2(0.5f, 0), new Vector2((i - (Pages.Length - 1) * 0.5f) * 44, 110), new Vector2(24, 24));
+            }
+            Fill();
+        }
+
+        void Go(int d)
+        {
+            page = (page + d + Pages.Length) % Pages.Length;
+            StopAllCoroutines();
+            StartCoroutine(Swap(d));
+        }
+
+        IEnumerator Swap(int d)
+        {
+            yield return PHAnim.Run(0.12f, t => { content.alpha = 1f - t; ((RectTransform)content.transform).anchoredPosition = new Vector2(-60f * d * t, 0); });
+            Fill();
+            yield return PHAnim.Run(0.18f, t => { content.alpha = t; ((RectTransform)content.transform).anchoredPosition = new Vector2(60f * d * (1f - PHAnim.OutCubic(t)), 0); });
+        }
+
+        void Fill()
+        {
+            int kind = Pages[page];
+            title.text = PHLoc.T(PHIntroCard.Keys[kind] + ".t");
+            body.text = PHLoc.T(PHIntroCard.Keys[kind] + ".b");
+            foreach (Transform c in stage) Destroy(c.gameObject);
+            PHIntroCard.BuildStage(stage, kind);
+            for (int i = 0; i < dots.Length; i++)
+            {
+                dots[i].color = i == page ? PHColors.Tea : PHColors.CreamDark;
+                dots[i].rectTransform.sizeDelta = i == page ? new Vector2(30, 30) : new Vector2(22, 22);
+            }
+        }
+    }
+
+    // hafif yukari asagi sallanma
+    public class PHBob : MonoBehaviour
+    {
+        public float Amp = 10f, Speed = 2.2f;
+        RectTransform rt;
+        Vector2 basePos;
+        void Start() { rt = (RectTransform)transform; basePos = rt.anchoredPosition; }
+        void Update() { if (rt) rt.anchoredPosition = basePos + new Vector2(0, Mathf.Sin(Time.unscaledTime * Speed) * Amp); }
+    }
+}

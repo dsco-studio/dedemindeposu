@@ -1,0 +1,296 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PirilHali
+{
+    // v2.0 test: yazi tasmasi turu. Yalnizca WebGL adresinde "tasma=1" varsa (ya da editorde) calisir.
+    // 4 dilde her ekrani acar, her Text'in sigdigi satir sayisini olcer, tasanlari konsola yazar:
+    //   TASMA|dil|ekran|yol|satir/kapasite|punto|kutu|metin
+    // Sonunda "TASMA_BITTI|adet" yazar. Oyuncu bu modu hic gormez.
+    public static class PHDebugTour
+    {
+        // ekran turu (CI, Linux oyuncusu): -ekranTuru <klasor>  -> her dil/ekran icin PNG
+        public static string ShotDir
+        {
+            get
+            {
+                var a = Environment.GetCommandLineArgs();
+                for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-ekranTuru") return a[i + 1];
+                return null;
+            }
+        }
+
+        public static bool Wanted
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return false;
+#else
+                if (ShotDir != null) return true;
+                string u = Application.absoluteURL ?? "";
+                return u.Contains("tasma=1");
+#endif
+            }
+        }
+
+        // WebGL ekran turu: ?ekran=1 -> her ekranda konsola EKRAN_CEK yazar, disaridaki Chrome goruntuyu alir
+        static bool WebShots => (Application.absoluteURL ?? "").Contains("ekran=1");
+
+        static int count;
+        static readonly HashSet<string> seen = new HashSet<string>();
+
+        public static IEnumerator Heartbeat()
+        {
+            while (true)
+            {
+                Debug.Log("EKRAN_TURU: kalp " + Time.frameCount + " kare, " + Mathf.RoundToInt(Time.realtimeSinceStartup) + " sn");
+                yield return new WaitForSecondsRealtime(5f);
+            }
+        }
+
+        public static IEnumerator Run()
+        {
+            yield return new WaitForSecondsRealtime(3f);
+            var app = PHApp.I;
+            string oldLang = PHSave.lang;
+            var steps = new List<KeyValuePair<string, Action>>
+            {
+                Step("ana_sayfa", () => { }),
+                Step("yolculuk", () => PHJourneyMap.Show()),
+                Step("durak_karti", () => PHStopCard.Show(2, null)),
+                Step("bolum_haritasi", () => PHLevelMap.Show(1, 40, "Rize")),
+                Step("carsi", () => PHShop.Show()),
+                Step("hediye", () => PHGift.Show()),
+                Step("ayarlar", () => PHSettings.Show(false)),
+                Step("istatistik", () => PHStatsPanel.Show()),
+                Step("rozetler", () => app.OpenAchievements()),
+                Step("koleksiyon", () => app.OpenCollection()),
+                Step("cay_kitabi", () => PHBookPanel.Show()),
+                Step("cay_karti", () => PHBookCard.Show(0)),
+                Step("nasil_oynanir", () => PHHowTo.Show()),
+                Step("tanitim0", () => PHIntroCard.Show(0, null)),
+                Step("tanitim1", () => PHIntroCard.Show(1, null)),
+                Step("tanitim2", () => PHIntroCard.Show(2, null)),
+                Step("tanitim3", () => PHIntroCard.Show(3, null)),
+                Step("tanitim4", () => PHIntroCard.Show(4, null)),
+                Step("tanitim5", () => PHIntroCard.Show(5, null)),
+                Step("gunun_cayi", () => PHDailyCard.Show()),
+                Step("gunun_cayi_kazan", () => PHDailyWin.Show(40, 10, 3, null)),
+                Step("kazandin", () => PHWin.Show(12, true, 40, 8, 5, 3, null)),
+                Step("kutlama", () => PHMilestone.Show(500, null)),
+                Step("oyun", () => app.PlayLevel(5)),
+                Step("oyun_zor", () => app.PlayLevel(6)),
+                Step("oyun_cokzor", () => app.PlayLevel(24)),
+                Step("oyun_bugu", () => app.PlayLevel(16)),
+                Step("oyun_seker", () => app.PlayLevel(61)),
+                Step("oyun_kapak", () => app.PlayLevel(101)),
+                Step("oyun_demleme", () => app.PlayLevel(126)),
+                Step("oyun_buyuk", () => app.PlayLevel(480)),
+                Step("hamle_bitti", () => PHOutOfMoves.Show()),
+                Step("onay", () => PHConfirm.Show(PHLoc2.T("shop.title"), PHLoc2.T("strainer.body"), "strainer", 200, () => { }, () => { })),
+                Step("ogretici", () => { PHSave.tutorialDone &= ~1; app.PlayLevel(1); }),
+                // magaza gorselleri icin temiz oyun ekranlari (tanitim kartsiz, baslangic guclendiricisiz)
+                Step("magaza_oyun1", () => { Clean(); app.PlayLevel(480); }),
+                Step("magaza_oyun2", () => { Clean(); app.PlayLevel(126); }),
+                Step("magaza_oyun3", () => { Clean(); app.PlayLevel(61); }),
+            };
+            int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bMoves3, oldSG = PHSave.bStartGlass;
+            count = 0; seen.Clear();
+            foreach (var lang in PHLoc.Langs)
+            {
+                PHSave.lang = lang;
+                app.OnLanguageChanged();
+                app.ShowHome();
+                yield return new WaitForSecondsRealtime(1.2f);
+                foreach (var st in steps)
+                {
+                    var before = Children(app.ModalRoot);
+                    try { st.Value(); } catch (Exception e) { Debug.Log("TASMA_HATA|" + lang + "|" + st.Key + "|" + e.Message); }
+                    yield return new WaitForSecondsRealtime(1.3f);
+                    Audit(lang, st.Key);
+                    if (ShotDir != null) Debug.Log("EKRAN_TURU: " + lang + " " + st.Key);
+                    if (WebShots) { Debug.Log("EKRAN_CEK|" + lang + "_" + st.Key); yield return new WaitForSecondsRealtime(2.5f); }
+                    if (ShotDir != null)
+                    {
+                        System.IO.Directory.CreateDirectory(ShotDir);
+                        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(ShotDir, lang + "_" + st.Key + ".png"));
+                        yield return new WaitForEndOfFrame();
+                        yield return new WaitForSecondsRealtime(0.4f);
+                    }
+                    foreach (Transform c in app.ModalRoot) if (!before.Contains(c)) UnityEngine.Object.Destroy(c.gameObject);
+                    yield return new WaitForSecondsRealtime(0.25f);
+                }
+                app.ShowHome();
+                yield return new WaitForSecondsRealtime(0.8f);
+            }
+            PHSave.lang = oldLang;
+            PHSave.tutorialDone = oldTut; PHSave.bMoves3 = oldM3; PHSave.bStartGlass = oldSG;
+            PHSave.Save();
+            app.OnLanguageChanged();
+            Debug.Log("TASMA_BITTI|" + count);
+            if (ShotDir != null) { yield return new WaitForSecondsRealtime(1f); Application.Quit(); }
+        }
+
+        // ---------------- v2.0 tanitim videosu ----------------
+        // ?video=1&vlang=tr : oyun 30 kare/sn sabit zamanla ilerler (Time.captureFramerate), disaridaki Chrome her kareyi alir.
+        // Sahneler: demleme -> bugu -> seker -> kisa bolum + kazandin -> yolculuk -> carsi -> ana sayfa. Sonunda VIDEO_BITTI.
+        public static bool VideoMode
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return false;
+#else
+                return (Application.absoluteURL ?? "").Contains("video=1");
+#endif
+            }
+        }
+
+        static string UrlParam(string key)
+        {
+            string u = Application.absoluteURL ?? "";
+            int i = u.IndexOf(key + "=");
+            if (i < 0) return null;
+            int j = u.IndexOfAny(new[] { '&', '#' }, i);
+            return j < 0 ? u.Substring(i + key.Length + 1) : u.Substring(i + key.Length + 1, j - i - key.Length - 1);
+        }
+
+        static void ClearModals()
+        {
+            foreach (Transform c in PHApp.I.ModalRoot) UnityEngine.Object.Destroy(c.gameObject);
+        }
+
+        public static IEnumerator VideoRun()
+        {
+            var app = PHApp.I;
+            string lang = UrlParam("vlang") ?? "en";
+            PHSave.lang = lang;
+            PHSave.sfx = true;
+            PHSave.level = 126;
+            PHSave.coins = 2300;
+            Clean();
+            app.OnLanguageChanged();
+            app.ShowHome();
+            PHAchievements.Check();                       // ilerlemeye gore rozet bildirimleri kayittan once gelip gecsin
+            yield return new WaitForSeconds(7f);          // acilis kapagi + rozet bildirimleri gecsin
+            ClearModals();
+            yield return null;
+
+            Debug.Log("VIDEO_BASLA");
+            // A: demlenen bardaklar
+            Clean(); app.PlayLevel(126);
+            yield return new WaitForSeconds(0.6f);
+            yield return app.Board.VideoPlay(4, 0.1f);
+            // B: buglu bardaklar
+            ClearModals(); yield return null; Clean(); app.PlayLevel(16);
+            yield return new WaitForSeconds(0.6f);
+            yield return app.Board.VideoPlay(3, 0.1f);
+            // C: kesme seker
+            ClearModals(); yield return null; Clean(); app.PlayLevel(61);
+            yield return new WaitForSeconds(0.6f);
+            yield return app.Board.VideoPlay(3, 0.1f);
+            // D: kisa bolum bastan sona + kazandin karti
+            ClearModals(); yield return null; Clean(); app.PlayLevel(4);
+            yield return new WaitForSeconds(0.6f);
+            yield return app.Board.VideoPlay(30, 0.1f);
+            yield return new WaitForSeconds(3.2f);
+            // E: yolculuk haritasi
+            ClearModals(); yield return null;
+            app.ShowHome();
+            yield return null;
+            ClearModals(); yield return null;
+            PHJourneyMap.Show();
+            yield return new WaitForSeconds(2.2f);
+            // F: carsi
+            ClearModals(); yield return null;
+            PHShop.Show();
+            yield return new WaitForSeconds(2.2f);
+            // G: ana sayfa
+            ClearModals(); yield return null;
+            yield return new WaitForSeconds(1.8f);
+            Debug.Log("VIDEO_BITTI");
+        }
+
+        static void Clean() { PHSave.tutorialDone = 0x7FFFFFFF; PHSave.bMoves3 = 0; PHSave.bStartGlass = 0; }
+
+        static KeyValuePair<string, Action> Step(string n, Action a) => new KeyValuePair<string, Action>(n, a);
+
+        static HashSet<Transform> Children(Transform t)
+        {
+            var h = new HashSet<Transform>();
+            foreach (Transform c in t) h.Add(c);
+            return h;
+        }
+
+        static void Audit(string lang, string screen)
+        {
+            foreach (var tx in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
+            {
+                if (!tx.isActiveAndEnabled || string.IsNullOrEmpty(tx.text) || tx.color.a < 0.05f) continue;
+                if (tx.GetComponent<PHTapThrough>() != null) continue;
+                bool hidden = false;
+                foreach (var cg in tx.GetComponentsInParent<CanvasGroup>()) if (cg.alpha < 0.05f) { hidden = true; break; }
+                if (hidden) continue;
+                var r = tx.rectTransform.rect;
+                if (r.width < 4f) continue;
+                if (tx.resizeTextForBestFit)
+                {
+                    // kucultmeli yazi: yalnizca kesilmisse (tum harfler gorunmuyorsa) tasma say
+                    var cg2 = new TextGenerator();                      // cizilmemis (kaydirma disi) yazilar icin de olc
+                    cg2.Populate(tx.text, tx.GetGenerationSettings(new Vector2(r.width, r.height)));
+                    int need = tx.text.Replace("\n", "").Replace(" ", "").Length;
+                    int vis = 0;
+                    for (int ci = 0; ci < cg2.characterCountVisible && ci < tx.text.Length; ci++) if (tx.text[ci] != ' ' && tx.text[ci] != '\n') vis++;
+                    if (vis < need)
+                    {
+                        string k2 = lang + "|" + Path(tx.transform) + "|" + tx.text;
+                        if (seen.Add(k2)) { count++; Debug.Log("TASMA|" + lang + "|" + screen + "|" + Path(tx.transform) + "|kesik " + vis + "/" + need + "|" + tx.fontSize + "|" + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + "|" + tx.text.Replace("\n", "⏎")); }
+                    }
+                    continue;
+                }
+                var set = tx.GetGenerationSettings(new Vector2(r.width, r.height));
+                set.verticalOverflow = VerticalWrapMode.Overflow;
+                set.horizontalOverflow = HorizontalWrapMode.Wrap;
+                var gen = new TextGenerator();
+                gen.Populate(tx.text, set);
+                int lines = gen.lineCount;
+                float lh = tx.fontSize * tx.lineSpacing * 1.32f;
+                int cap = Mathf.Max(1, Mathf.FloorToInt((r.height + tx.fontSize * 0.45f) / lh));
+                string why = null;
+                if (lines > cap) why = lines + "/" + cap;
+                else
+                {
+                    // tek bir kelime kutudan genis mi
+                    var one = tx.GetGenerationSettings(new Vector2(r.width, r.height));
+                    one.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    foreach (var w in tx.text.Split(' ', '\n'))
+                    {
+                        if (w.Length < 2) continue;
+                        float pw = gen.GetPreferredWidth(w, one) / Mathf.Max(0.0001f, tx.pixelsPerUnit);
+                        if (pw > r.width * 1.02f) { why = "kelime:" + w; break; }
+                    }
+                }
+                if (why == null) continue;
+                string key = lang + "|" + Path(tx.transform) + "|" + tx.text;
+                if (!seen.Add(key)) continue;
+                count++;
+                Debug.Log("TASMA|" + lang + "|" + screen + "|" + Path(tx.transform) + "|" + why + "|" + tx.fontSize + "|" +
+                          Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + "|" + tx.text.Replace("\n", "⏎"));
+            }
+        }
+
+        static string Path(Transform t)
+        {
+            string p = t.name;
+            for (int i = 0; i < 4 && t.parent != null; i++) { t = t.parent; p = t.name + "/" + p; }
+            return p;
+        }
+    }
+
+    // isaretleyici: olcumden muaf tutulacak yazilar icin (su an kullanilmiyor)
+    public class PHTapThrough : MonoBehaviour { }
+}

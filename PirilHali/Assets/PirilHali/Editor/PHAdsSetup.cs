@@ -1,0 +1,123 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace PirilHali.EditorTools
+{
+    // v1.3: Google Mobile Ads ayar dosyasina (GoogleMobileAdsSettings) uygulama kimliklerini yazar.
+    // Kimlikler PHAds.AndroidAppId / IosAppId'den gelir (simdilik Google TEST kimlikleri).
+    // Eklentinin ayar sinifi "internal" oldugu icin yansima + SerializedObject ile yapilir.
+    [InitializeOnLoad]
+    public static class PHAdsSetup
+    {
+        static PHAdsSetup()
+        {
+            EditorApplication.delayCall += () => Apply(false);
+        }
+
+        [MenuItem("Pırıl Halı/Reklam kimliklerini uygula (AdMob)")]
+        public static void ApplyMenu() => Apply(true);
+
+        static void Apply(bool verbose)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var type = TypeCache.GetTypesDerivedFrom<ScriptableObject>()
+                .FirstOrDefault(t => t.FullName == "GoogleMobileAds.Editor.GoogleMobileAdsSettings");
+            if (type == null) { if (verbose) Debug.LogWarning("Piril Hali: Google Mobile Ads paketi bulunamadi"); return; }
+            UnityEngine.Object inst = null;
+            var load = type.GetMethod("LoadInstance", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            if (load != null) inst = load.Invoke(null, null) as UnityEngine.Object;
+            if (inst == null)
+            {
+                var guid = AssetDatabase.FindAssets("t:GoogleMobileAdsSettings").FirstOrDefault();
+                if (guid != null) inst = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(AssetDatabase.GUIDToAssetPath(guid));
+            }
+            if (inst == null) { if (verbose) Debug.LogWarning("Piril Hali: GoogleMobileAdsSettings olusturulamadi"); return; }
+            var so = new SerializedObject(inst);
+            bool changed = false;
+            changed |= Set(so, "adMobAndroidAppId", PirilHali.PHAds.AndroidAppId);
+            changed |= Set(so, "adMobIOSAppId", PirilHali.PHAds.IosAppId);
+            changed |= Set(so, "userTrackingUsageDescription", "Sana daha uygun reklamlar gösterebilmek için. / To show you more relevant ads.", true);
+            if (changed)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(inst);
+                AssetDatabase.SaveAssets();
+            }
+            if (verbose || changed) Debug.Log("Piril Hali: AdMob kimlikleri uygulandi (Android " + PirilHali.PHAds.AndroidAppId + ", iOS " + PirilHali.PHAds.IosAppId + ")");
+        }
+
+        static bool Set(SerializedObject so, string field, string value, bool onlyIfEmpty = false)
+        {
+            var p = so.FindProperty(field);
+            if (p == null || p.propertyType != SerializedPropertyType.String) return false;
+            if (p.stringValue == value || (onlyIfEmpty && !string.IsNullOrEmpty(p.stringValue))) return false;
+            p.stringValue = value;
+            return true;
+        }
+    }
+
+    // v1.3 (Hesap B): Unity 6.6'da AdMob'un (IPreprocessBuild) ve Mobile Notifications'in (AndroidProjectFilesModifier)
+    // manifest eklemeleri ilk AAB'ye GIRMEDI (APPLICATION_ID yok -> uygulama acilista coker; bildirim izni/alicilari yok).
+    // Cozum: kendi androidlib'imiz. Her Android derlemesinden once manifest PHAds sabitlerinden yeniden yazilir.
+    public class PHAndroidManifest : IPreprocessBuildWithReport
+    {
+        public int callbackOrder => 10;
+        const string Dir = "Assets/Plugins/Android/PirilHaliAyar.androidlib";
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if (report.summary.platform != BuildTarget.Android) return;
+            System.IO.Directory.CreateDirectory(Dir);
+            string xml =
+"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+"<!-- Piril Hali: derleme oncesi Editor/PHAdsSetup.cs (PHAndroidManifest) tarafindan yazilir; elle degistirme. -->\n" +
+"<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.dsco.dedemindeposu.ayar\">\n" +
+"  <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n" +
+"  <uses-permission android:name=\"android.permission.RECEIVE_BOOT_COMPLETED\" />\n" +
+"  <application>\n" +
+"    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"" + PirilHali.PHAds.AndroidAppId + "\" />\n" +
+"    <receiver android:name=\"com.unity.androidnotifications.UnityNotificationManager\" android:exported=\"false\" />\n" +
+"    <receiver android:name=\"com.unity.androidnotifications.UnityNotificationRestartReceiver\" android:exported=\"false\">\n" +
+"      <intent-filter>\n" +
+"        <action android:name=\"android.intent.action.BOOT_COMPLETED\" />\n" +
+"      </intent-filter>\n" +
+"    </receiver>\n" +
+"  </application>\n" +
+"</manifest>\n";
+            string path = Dir + "/AndroidManifest.xml";
+            if (!System.IO.File.Exists(path) || System.IO.File.ReadAllText(path) != xml)
+                System.IO.File.WriteAllText(path, xml);
+            Debug.Log("Piril Hali: Android manifest eklemeleri yazildi (AdMob " + PirilHali.PHAds.AndroidAppId + ", bildirimler)");
+        }
+    }
+
+    // v1.4 (Hesap B, 10 Ara): Google eklentisinin kendi GoogleMobileAdsPlugin.androidlib'i Gradle projesine
+    // ESKI (Google TEST) kimlikle kopyalaniyor (eklenti ayar degisikligini salt okunur PackageCache'e yazamiyor)
+    // -> bizim androidlib'teki GERCEK kimlikle "Colliding Attributes" Gradle hatasi. Gradle projesi uretildikten
+    // sonra tum androidlib manifestlerindeki APPLICATION_ID degerini gercek kimlikle esitliyoruz.
+    public class PHAdMobGradleFix : UnityEditor.Android.IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 999;
+
+        public void OnPostGenerateGradleAndroidProject(string path)
+        {
+            string id = PirilHali.PHAds.AndroidAppId;
+            var rx = new System.Text.RegularExpressions.Regex(
+                "(android:name=\"com\\.google\\.android\\.gms\\.ads\\.APPLICATION_ID\"\\s+android:value=\")[^\"]*(\")");
+            int n = 0;
+            foreach (var f in System.IO.Directory.GetFiles(path, "AndroidManifest.xml", System.IO.SearchOption.AllDirectories))
+            {
+                if (f.Replace('\\', '/').Contains("/build/")) continue;
+                string t = System.IO.File.ReadAllText(f);
+                if (!t.Contains("gms.ads.APPLICATION_ID")) continue;
+                string u = rx.Replace(t, "${1}" + id + "${2}");
+                if (u != t) { System.IO.File.WriteAllText(f, u); n++; }
+            }
+            Debug.Log("Piril Hali: Gradle manifestlerinde AdMob kimligi esitlendi (" + n + " dosya) -> " + id);
+        }
+    }
+}

@@ -92,10 +92,10 @@ jobs:
           "$UNITY_EDITOR_PATH" -batchmode -nographics -quit \
             -projectPath "$GITHUB_WORKSPACE/PirilHali" \
             -buildTarget ${{ steps.h.outputs.platform }} \
-            -executeMethod DDCIBuild.Run \
+            -executeMethod PirilHali.EditorTools.PHCIBuild.Run \
             -ciHedef ${{ inputs.hedef }} \
             -logFile - 2>&1 | tee unity.log
-          grep -E "DDCIBuild: SONUC" unity.log
+          grep -E "PHCIBuild: SONUC" unity.log
 
       - name: Derleme günlüğü
         if: always()
