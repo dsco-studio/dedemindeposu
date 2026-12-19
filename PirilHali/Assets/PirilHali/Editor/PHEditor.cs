@@ -25,7 +25,7 @@ namespace PirilHali.EditorTools
             ti.npotScale = TextureImporterNPOTScale.None;
             // buyuk arka planlar ve koleksiyon onizlemeleri sikistirilir (uygulama boyutu); geri kalan her sey kayipsiz
             string file = Path.GetFileName(assetPath);
-            bool big = file.StartsWith("bg_") || file.StartsWith("thumb_") || file.StartsWith("map_") || file.StartsWith("acilis_");   // v2.0: harita duraklari
+            bool big = file.StartsWith("bg_") || file.StartsWith("thumb_") || file.StartsWith("map_") || file.StartsWith("acilis_") || file.StartsWith("hali_") || file.StartsWith("d_") || file.StartsWith("pamuk_") || file.StartsWith("logo_");   // v2.0: harita duraklari, halilar, dukkan
             ti.textureCompression = big ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             ti.filterMode = FilterMode.Bilinear;
             ti.wrapMode = TextureWrapMode.Clamp;

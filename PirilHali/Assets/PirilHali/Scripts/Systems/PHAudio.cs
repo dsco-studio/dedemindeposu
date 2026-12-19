@@ -13,9 +13,9 @@ namespace PirilHali
         // muzik: parcalar sirayla (her biri Loops kez), aralarinda capraz gecis
         readonly AudioSource[] mus = new AudioSource[2];
         readonly float[] musW = { 1f, 0f };
-        static readonly string[] Tracks = { "mus_cayocagi", "mus_rast" };
+        static readonly string[] Tracks = { "mus_menu", "mus_game" };   // v2.0 Piril Hali: menu / oyun
         const int Loops = 2;
-        const float XFade = 3f;
+        const float XFade = 1.6f;
         int cur;
         float curTime, musVol;
         bool xfading;
@@ -85,9 +85,12 @@ namespace PirilHali
         // gelistirme: siradaki parcaya gecisi hemen baslat
         public static void DebugNextTrack()
         {
-            if (I == null || I.mus[I.cur].clip == null) return;
-            I.curTime = I.mus[I.cur].clip.length * Loops;
+            if (I == null) return;
+            I.gameMode = !I.gameMode;
         }
+
+        bool gameMode;
+        public static void SetGameMusic(bool game) { if (I != null) I.gameMode = game; }
 
         public static string NowPlaying => I == null ? "" : Tracks[I.cur] + (I.xfading ? " -> " + Tracks[1 - I.cur] : "");
 
@@ -112,9 +115,9 @@ namespace PirilHali
             {
                 if (!a.isPlaying) a.Play();
                 if (xfading && !mus[nx].isPlaying) mus[nx].Play();
-                curTime += dt;
-                // parca Loops kez calinca digerine yumusak gecis
-                if (!xfading && mus[nx].clip != null && curTime >= a.clip.length * Loops - XFade)
+                // v2.0: menude menu parcasi, oyunda oyun parcasi (yumusak gecis)
+                int want = gameMode ? 1 : 0;
+                if (!xfading && want != cur && mus[nx].clip != null)
                 {
                     xfading = true;
                     mus[nx].time = 0f;
@@ -128,7 +131,6 @@ namespace PirilHali
                     {
                         a.Stop();
                         cur = nx;
-                        curTime = XFade;
                         xfading = false;
                     }
                 }
@@ -144,16 +146,35 @@ namespace PirilHali
             if (PHSave.ambience && !amb.isPlaying && amb.clip != null) amb.Play();
         }
 
-        // kisa yollar
+        // kisa yollar (v2.0 Piril Hali sesleri)
         public static void Tap() => Play("sfx_tap", 0.6f);
         public static void Select() => Play("sfx_select", 0.55f);
-        public static void Drop() => Play("sfx_drop", 0.55f);
         public static void Error() => Play("sfx_error", 0.6f, 0f);
-        public static void PourSound(int amount) => Play(amount >= 3 ? "sfx_pour" : "sfx_pour_short", 0.8f, 0.06f);
-        public static void Complete(int combo) => Play("sfx_complete", 0.85f, 0f, 1f + 0.06f * Mathf.Min(combo, 4));
         public static void Win() { Duck(3.5f); Play("sfx_win", 0.9f, 0f); }
-        public static void Mix() => Play("sfx_mix", 0.8f);
-        public static void Reveal() => Play("sfx_reveal", 0.7f);
+        public static void Fail() { Duck(2f); Play("sfx_fail", 0.85f, 0f); }
         public static void Coin() => Play("sfx_coin", 0.6f, 0.08f);
+        public static void Found() => Play("sfx_found", 0.8f, 0.05f);
+        public static void Meow() => Play("sfx_meow", 0.7f, 0.08f);
+        public static void Gum() => Play("sfx_gum", 0.8f, 0.08f);
+        public static void Bubble() => Play("sfx_bubble", 0.6f, 0.1f);
+        public static void Magnet() => Play("sfx_magnet", 0.8f, 0f);
+
+        // surtme sesi: alet hareket ettikce kisa ornegi tekrar tetikler (hiz/kaldirilan kire gore ses)
+        float nextScrub;
+        public static void Scrub(Tool t, float intensity)
+        {
+            if (I == null || intensity <= 0.02f || Time.unscaledTime < I.nextScrub) return;
+            string c; float gap;
+            switch (t)
+            {
+                case Tool.Hose: c = "sfx_spray"; gap = 0.5f; break;
+                case Tool.Spray: c = "sfx_bubble"; gap = 0.42f; break;
+                case Tool.Steam: c = "sfx_steam"; gap = 0.55f; break;
+                case Tool.Comb: case Tool.Needle: c = "sfx_brush"; gap = 0.5f; break;
+                default: c = "sfx_brush"; gap = 0.32f; break;
+            }
+            I.nextScrub = Time.unscaledTime + gap;
+            Play(c, Mathf.Lerp(0.25f, 0.75f, Mathf.Clamp01(intensity)), 0.1f, t == Tool.Roller ? 0.8f : 1f);
+        }
     }
 }
