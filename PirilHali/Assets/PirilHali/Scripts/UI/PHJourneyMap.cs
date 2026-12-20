@@ -27,7 +27,7 @@ namespace PirilHali
             PHUI.Place(book.rectTransform, new Vector2(0, 1), new Vector2(110, -88), new Vector2(110, 110));
             var t = PHUI.Txt(cardBg.transform, PHLoc2.T("map.journey"), 56, PHColors.Ink, true, TextAnchor.MiddleLeft);
             PHUI.Place(t.rectTransform, new Vector2(0, 1), new Vector2(190, -54), new Vector2(620, 70), new Vector2(0, 1));
-            var sub = PHUI.Txt(cardBg.transform, PHLoc2.F("map.journeySub", PHJourney.CompletedLevels, PHJourney.EndOf(PHJourney.Count - 1)), 30, PHColors.InkSoft, true, TextAnchor.MiddleLeft);
+            var sub = PHUI.Txt(cardBg.transform, PHLoc2.F("map.journeySub", Mathf.Min(PHJourney.CompletedLevels, PHJourney.EndOf(PHJourney.Count - 1)), PHJourney.EndOf(PHJourney.Count - 1)), 30, PHColors.InkSoft, true, TextAnchor.MiddleLeft);
             PHUI.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(192, -122), new Vector2(620, 44), new Vector2(0, 1));
 
             var view = PHUI.Img(cardBg.transform, "Gorunum", PHArt.Px, new Color(0, 0, 0, 0), true);
@@ -114,13 +114,16 @@ namespace PirilHali
             }
         }
 
+        // Turkce/Azerice buyuk harf (i -> İ)
+        public static string Upper(string s) => (PHLoc.Turkic ? s.Replace('i', 'İ').Replace('ı', 'I') : s).ToUpperInvariant();
+
         // yuvarlak murekkep damgasi
         static void Stamp(Transform parent, string text, Color c, float rot)
         {
             var s = PHUI.Img(parent, "Damga", PHArt.Ring, PHColors.A(c, 0.85f));
             PHUI.Place(s.rectTransform, new Vector2(1, 0), new Vector2(-104, 104), new Vector2(170, 170));
             s.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
-            var t = PHUI.Txt(s.transform, text.ToUpperInvariant(), 26, c, true);
+            var t = PHUI.Txt(s.transform, Upper(text), 26, c, true);
             PHUI.Stretch(t.rectTransform, 22, 0, 22, 0);
             PHUI.Fit(t, 16);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -171,7 +174,7 @@ namespace PirilHali
             var st = PHUI.Img(cardBg.transform, "Damga", PHArt.Ring, PHColors.Green);
             PHUI.Place(st.rectTransform, new Vector2(0.5f, 1), new Vector2(250, -360), new Vector2(210, 210));
             st.rectTransform.localRotation = Quaternion.Euler(0, 0, -16f);
-            var stt = PHUI.Txt(st.transform, PHLoc2.T("order.done").ToUpperInvariant(), 30, PHColors.Green, true);
+            var stt = PHUI.Txt(st.transform, PHJourneyMap.Upper(PHLoc2.T("order.done")), 30, PHColors.Green, true);
             PHUI.Stretch(stt.rectTransform, 22, 0, 22, 0); PHUI.Fit(stt, 16);
             StartCoroutine(PHAnim.Pop(st.transform, 0.45f, 0.7f));
 
