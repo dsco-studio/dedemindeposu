@@ -50,7 +50,7 @@ namespace PirilHali
         int TW, TH;
         const int PXC = 9;                              // hucre basina doku pikseli
         const float ViewHalf = 10f;                     // kamera yari yuksekligi (dunya birimi)
-        float[] grain, hairMask, speck, crack;
+        float[] grain, hairMask, speck, crack, mott;
         Color32 hairCol, paintCol;
         readonly Dictionary<CarpetObj, SpriteRenderer> objSR = new Dictionary<CarpetObj, SpriteRenderer>();
         readonly Dictionary<CarpetObj, float> objSize = new Dictionary<CarpetObj, float>();
@@ -255,7 +255,7 @@ namespace PirilHali
         {
             TW = Carpet.GW * PXC; TH = Carpet.GH * PXC;
             int n = TW * TH;
-            grain = new float[n]; hairMask = new float[n]; speck = new float[n]; crack = new float[n];
+            grain = new float[n]; hairMask = new float[n]; speck = new float[n]; crack = new float[n]; mott = new float[n];
             var r = new System.Random(12345);
             for (int i = 0; i < n; i++) grain[i] = (float)r.NextDouble() - 0.5f;
             for (int y = 0; y < TH; y++)
@@ -266,6 +266,7 @@ namespace PirilHali
                     speck[i] = sp > 0.55f ? 1f : sp > 0.45f ? (sp - 0.45f) * 10f : 0f;
                     float cr = Mathf.Abs(Noise.Value(x * 0.09f + 51f, y * 0.09f + 17f) - 0.5f);
                     crack[i] = cr < 0.035f ? 1f - cr / 0.035f : 0f;
+                    mott[i] = Noise.Fbm(x * 0.028f + 7.7f, y * 0.028f + 2.2f);   // tozun lekeli (benekli) gorunumu
                 }
             // kedi tuyu: kivrik ince teller
             int strands = n / 70;
@@ -383,8 +384,11 @@ namespace PirilHali
                     v = Sample(dust, fx, fy);
                     if (v > 1f)
                     {
-                        var c = new Color32((byte)(168 + gr * 30), (byte)(150 + gr * 26), (byte)(122 + gr * 22), 255);
-                        Over(ref r, ref g, ref b, ref a, c, S01(6f, 60f, v + gr * 22f) * 0.86f);
+                        float m = mott[i];
+                        float sh = 1f + gr * 0.22f;
+                        var c = new Color32((byte)Mathf.Clamp((178 - 62 * m) * sh, 0, 255), (byte)Mathf.Clamp((158 - 64 * m) * sh, 0, 255), (byte)Mathf.Clamp((126 - 56 * m) * sh, 0, 255), 255);
+                        if (speck[i] > 0.85f && v > 35f) c = new Color32(92, 74, 54, 255);       // kir benekleri
+                        Over(ref r, ref g, ref b, ref a, c, S01(4f, 46f, v + gr * 18f) * (0.6f + 0.32f * m));
                     }
                     v = Sample(hair, fx, fy);
                     if (v > 1f && hairMask[i] > 0)
@@ -411,10 +415,10 @@ namespace PirilHali
                 string spr; Transform parent = objRoot; int order = 20; float size = 1.6f;
                 switch (o.kind)
                 {
-                    case ObjKind.Gum: spr = o.variant == 0 ? "Obj/ob_gum_green" : "Obj/ob_gum_pink"; size = 2.2f; break;
-                    case ObjKind.Stone: spr = "Obj/ob_stones"; size = 2.6f; order = 22; break;
-                    case ObjKind.Item: spr = ItemSprite(o.variant); parent = itemRoot; order = -5; size = 1.9f; break;
-                    default: spr = "Obj/ob_knot"; size = 2.0f; order = 24; break;
+                    case ObjKind.Gum: spr = o.variant == 0 ? "Obj/ob_gum_green" : "Obj/ob_gum_pink"; size = 2.8f; break;
+                    case ObjKind.Stone: spr = "Obj/ob_stones"; size = 3.0f; order = 22; break;
+                    case ObjKind.Item: spr = ItemSprite(o.variant); parent = itemRoot; order = -5; size = 2.3f; break;
+                    default: spr = "Obj/ob_knot"; size = 3.2f; order = 24; break;
                 }
                 var sr = SR(o.kind.ToString(), order, parent);
                 sr.sprite = PHArt.Get(spr);

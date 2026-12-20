@@ -354,7 +354,7 @@ namespace PirilHali
             if (C == null || cleanText == null) return;
             int pct = Mathf.Min(100, Mathf.FloorToInt(C.CleanFrac * 100f + 0.001f));
             bool cleanDone = pct >= C.Def.cleanPct;
-            cleanText.text = cleanDone ? "%" + C.Def.cleanPct : "%" + pct + " / " + C.Def.cleanPct;
+            cleanText.text = cleanDone ? Pct(C.Def.cleanPct) : Pct(pct) + " / " + Pct(C.Def.cleanPct);
             cleanText.color = cleanDone ? PHColors.GreenDark : PHColors.Ink;
             Check(cleanText, cleanDone);
             if (cleanDone && lastCleanPct >= 0 && lastCleanPct < C.Def.cleanPct) StartCoroutine(PHAnim.Punch(cleanText.transform.parent, 0.2f, 0.3f));
@@ -363,6 +363,9 @@ namespace PirilHali
             if (stubGoal != null) SetCount(stubGoal, C.StubDone, C.StubTotal);
             if (tearGoal != null) SetCount(tearGoal, C.TearsDone, C.tears.Count);
         }
+
+        // yuzde: Turkce/Azerice "%92", digerleri "92%"
+        static string Pct(int n) => PHLoc.Turkic ? "%" + n : n + "%";
 
         void SetCount(Text t, int done, int total)
         {

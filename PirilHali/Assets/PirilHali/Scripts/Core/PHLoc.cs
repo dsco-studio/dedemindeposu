@@ -169,7 +169,7 @@ namespace PirilHali
             { "daily.best", new[] { "En iyi: {0}", "Best: {0}", "Bestwert: {0}", "Ən yaxşı: {0}" } },
             { "daily.bonus", new[] { "Seri bonusu  +{0}", "Streak bonus  +{0}", "Serienbonus  +{0}", "Seriya bonusu  +{0}" } },
             { "daily.next", new[] { "Yeni halı  {0}", "Next rug in {0}", "Neuer Teppich in {0}", "Yeni xalça  {0}" } },
-            { "daily.win", new[] { "Günün halısı pırıl pırıl!", "Today's rug is spotless!", "Der Teppich des Tages glänzt!", "Günün xalçası parıl-parıl!" } },
+            { "daily.win", new[] { "Günün halısı pırıl pırıl!", "Today's rug is spotless!", "Tagesteppich glänzt!", "Günün xalçası parıl-parıl!" } },
             { "gift.title", new[] { "Günlük Hediye", "Daily Gift", "Tagesgeschenk", "Gündəlik Hədiyyə" } },
             { "gift.body", new[] { "Her gün uğra, 30. günde büyük hediye seni bekliyor!", "Drop by every day, a big gift waits on day 30!", "Schau jeden Tag vorbei, an Tag 30 wartet ein großes Geschenk!", "Hər gün gəl, 30-cu gündə böyük hədiyyə səni gözləyir!" } },
             { "gift.chest", new[] { "+ her güçlendiriciden 1", "+ 1 of each booster", "+ 1 von jedem Booster", "+ hər gücləndiricidən 1" } },
