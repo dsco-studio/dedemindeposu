@@ -114,8 +114,7 @@ namespace PirilHali.EditorTools
             Debug.Log("Ekran görüntüsü: " + Path.GetFullPath(path));
         }
 
-        // C# kurallari + cozucu ile tum bolumleri, 40 Usta bolumunu ve onumuzdeki 60 gunun cayini cozer.
-        // Python (tools/levels/verify.py) ile ayni sonucu vermeli: hepsi cozulebilir.
+        // Bot ile tum bolumleri, 40 Usta bolumunu ve onumuzdeki 60 gunun halisini temizler (tools/sim ile ayni kurallar).
         [MenuItem("Pırıl Halı/Bölümleri doğrula (C# çözücü)")]
         public static void VerifyLevels()
         {
@@ -123,9 +122,7 @@ namespace PirilHali.EditorTools
             void Check(string name, PirilHali.LevelDef d)
             {
                 total++;
-                var s = PirilHali.PHLevels.BuildState(d);
-                var l = PirilHali.PHLevels.BuildLids(d, s.Count);
-                if (!PirilHali.PHSolver.FirstMove(s, l, out _, out _)) { bad++; Debug.LogWarning("Çözülemedi: " + name); }
+                if (PirilHali.PHBot.Solve(d, false) > 5000f) { bad++; Debug.LogWarning("Çözülemedi: " + name); }
             }
             int n = PirilHali.PHLevels.Count;
             for (int i = 1; i <= n; i++) Check("Bölüm " + i, PirilHali.PHLevels.Get(i));

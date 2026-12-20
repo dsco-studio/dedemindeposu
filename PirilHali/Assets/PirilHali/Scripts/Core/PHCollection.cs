@@ -3,111 +3,63 @@ using UnityEngine;
 
 namespace PirilHali
 {
-    // v2.0: fiyatlar x4 (yeni ekonomi). "Piril Halim" koleksiyonu: bardak stilleri, tabaklar, masalar. Seker harcama alani.
-    // Her urun bir bolum sarti (ve istege bagli yildiz sarti) ile acilir, sekerle alinir, secilir.
+    // v2.0 Piril Hali: "Dukkanim" — Pamuk'un hali dukkani adim adim dosenir (jeton harcama alani). Her esya bir bolum
+    // sartiyla acilir, jetonla alinir ve dukkan sahnesinde (bg_shop) sabit yerine konur. Hikaye yok, gorsel ilerleme.
     public static class PHCollection
     {
-        public enum Kind { Glass = 0, Saucer = 1, Table = 2, Decor = 3 }
-
         public class Item
         {
-            public string id;       // kayit kimligi (PHSave.owned)
-            public Kind kind;
-            public string sprite;   // Resources/Art adi (oyunda kullanilan)
-            public int price;       // 0 = varsayilan, bedava
-            public int level;       // bu bolum bitirilince acilir
-            public int stars;       // gereken toplam yildiz (0 = yok)
-            public string NameKey => "col." + id;
-            public string Thumb => "thumb_" + id;
+            public int idx;
+            public string id;        // Resources/Art/Shop/<id>.png
+            public int price, level;
+            public float x, y, w;    // sahne: alt-orta taban (0..1, alttan), genislik orani
+            public int z;            // cizim sirasi
+            public string NameKey => "shop." + id;
+            public string Sprite => "Shop/" + id;
         }
 
-        // her 10 bolumde bir urun; fiyatlar ilerledikce artar
+        // tools/art yerlesim onizlemesiyle ayarlandi (/tmp/dukkan_yer.json)
         public static readonly Item[] All =
         {
-            new Item { id = "g_classic", kind = Kind.Glass,  sprite = "glass",         price = 0 },
-            new Item { id = "g_gold",    kind = Kind.Glass,  sprite = "glass_gold",    price = 600, level = 10 },
-            new Item { id = "g_etched",  kind = Kind.Glass,  sprite = "glass_etched",  price = 1000, level = 30 },
-            new Item { id = "g_frost",   kind = Kind.Glass,  sprite = "glass_frost",   price = 1600, level = 60, stars = 120 },
-
-            new Item { id = "s_red",     kind = Kind.Saucer, sprite = "saucer",        price = 0 },
-            new Item { id = "s_navy",    kind = Kind.Saucer, sprite = "saucer_navy",   price = 800, level = 20 },
-            new Item { id = "s_iznik",   kind = Kind.Saucer, sprite = "saucer_iznik",  price = 1200, level = 40 },
-            new Item { id = "s_silver",  kind = Kind.Saucer, sprite = "saucer_silver", price = 1800, level = 70, stars = 150 },
-
-            new Item { id = "t_oak",     kind = Kind.Table,  sprite = "bg_garden",     price = 0 },
-            new Item { id = "t_walnut",  kind = Kind.Table,  sprite = "bg_walnut",     price = 1400, level = 50 },
-            new Item { id = "t_mosaic",  kind = Kind.Table,  sprite = "bg_mosaic",     price = 2000, level = 80 },
-            new Item { id = "t_kilim",   kind = Kind.Table,  sprite = "bg_kilim",      price = 2400, level = 90, stars = 200 },
-            // v1.1: mevsimlik ortuler ve masa susleri
-            new Item { id = "t_spring",  kind = Kind.Table,  sprite = "bg_spring",     price = 2600, level = 110 },
-            new Item { id = "t_winter",  kind = Kind.Table,  sprite = "bg_winter",     price = 2800, level = 130, stars = 250 },
-
-            new Item { id = "d_none",      kind = Kind.Decor, sprite = "",                price = 0 },
-            new Item { id = "d_sugarbowl", kind = Kind.Decor, sprite = "decor_sugarbowl", price = 1000, level = 25 },
-            new Item { id = "d_teapot",    kind = Kind.Decor, sprite = "decor_teapot",    price = 1400, level = 45 },
-            new Item { id = "d_samovar",   kind = Kind.Decor, sprite = "decor_samovar",   price = 2000, level = 75, stars = 150 },
+            new Item { id = "d_sign",     level = 3,   price = 150,  x = 0.50f, y = 0.80f,  w = 0.40f, z = 1 },
+            new Item { id = "d_lamp",     level = 8,   price = 250,  x = 0.80f, y = 0.70f,  w = 0.13f, z = 1 },
+            new Item { id = "d_counter",  level = 15,  price = 400,  x = 0.48f, y = 0.26f,  w = 0.36f, z = 3 },
+            new Item { id = "d_shelf",    level = 22,  price = 500,  x = 0.17f, y = 0.30f,  w = 0.32f, z = 2 },
+            new Item { id = "d_hanging",  level = 28,  price = 600,  x = 0.28f, y = 0.56f,  w = 0.27f, z = 1 },
+            new Item { id = "d_samovar",  level = 36,  price = 700,  x = 0.40f, y = 0.375f, w = 0.12f, z = 4 },
+            new Item { id = "d_geranium", level = 45,  price = 800,  x = 0.86f, y = 0.555f, w = 0.15f, z = 2 },
+            new Item { id = "d_rack",     level = 60,  price = 1000, x = 0.84f, y = 0.27f,  w = 0.32f, z = 2 },
+            new Item { id = "d_stack",    level = 75,  price = 1100, x = 0.66f, y = 0.13f,  w = 0.26f, z = 5 },
+            new Item { id = "d_tiles",    level = 90,  price = 1200, x = 0.56f, y = 0.58f,  w = 0.15f, z = 1 },
+            new Item { id = "d_stool",    level = 110, price = 1300, x = 0.47f, y = 0.08f,  w = 0.15f, z = 6 },
+            new Item { id = "d_coffee",   level = 130, price = 1500, x = 0.30f, y = 0.02f,  w = 0.28f, z = 7 },
+            new Item { id = "d_loom",     level = 160, price = 1800, x = 0.86f, y = 0.12f,  w = 0.30f, z = 4 },
+            new Item { id = "d_yarn",     level = 190, price = 2000, x = 0.08f, y = 0.02f,  w = 0.17f, z = 7 },
+            new Item { id = "d_door",     level = 230, price = 2200, x = 0.06f, y = 0.40f,  w = 0.20f, z = 1 },
+            new Item { id = "d_cushion",  level = 270, price = 2500, x = 0.83f, y = 0.00f,  w = 0.21f, z = 8 },
         };
 
-        static readonly string[] defaults = { "g_classic", "s_red", "t_oak", "d_none" };
-
-        public static IEnumerable<Item> Of(Kind k)
-        {
-            foreach (var it in All) if (it.kind == k) yield return it;
-        }
-
-        public static Item Find(string id)
-        {
-            foreach (var it in All) if (it.id == id) return it;
-            return null;
-        }
+        static PHCollection() { for (int i = 0; i < All.Length; i++) All[i].idx = i; }
 
         public static int CompletedLevels => PHSave.level - 1;
-
-        public static bool LevelOk(Item it) => CompletedLevels >= it.level;
-        public static bool StarsOk(Item it) => it.stars <= 0 || PHSave.TotalStars() >= it.stars;
-        public static bool Unlocked(Item it) => LevelOk(it) && StarsOk(it);
-
-        public static bool Owned(Item it)
-        {
-            if (it.price <= 0) return true;
-            foreach (var s in PHSave.owned.Split(','))
-                if (s == it.id) return true;
-            return false;
-        }
+        public static bool Unlocked(Item it) => CompletedLevels >= it.level;
+        public static bool Owned(Item it) => (PHSave.decor & (1 << it.idx)) != 0;
+        public static int OwnedCount { get { int n = 0; foreach (var it in All) if (Owned(it)) n++; return n; } }
 
         public static void Own(Item it)
         {
-            if (Owned(it)) return;
-            PHSave.owned = string.IsNullOrEmpty(PHSave.owned) ? it.id : PHSave.owned + "," + it.id;
+            PHSave.decor |= 1 << it.idx;
             PHSave.Save();
         }
 
-        public static string SelectedId(Kind k)
+        public static IEnumerable<Item> ByZ()
         {
-            string id = k == Kind.Glass ? PHSave.selGlass : k == Kind.Saucer ? PHSave.selSaucer : k == Kind.Table ? PHSave.selTable : PHSave.selDecor;
-            var it = Find(id);
-            return it != null && it.kind == k && Owned(it) ? id : defaults[(int)k];
+            var l = new List<Item>(All);
+            l.Sort((a, b) => a.z != b.z ? a.z.CompareTo(b.z) : a.idx.CompareTo(b.idx));
+            return l;
         }
 
-        public static Item Selected(Kind k) => Find(SelectedId(k));
-
-        public static void Select(Item it)
-        {
-            if (!Owned(it)) return;
-            if (it.kind == Kind.Glass) PHSave.selGlass = it.id;
-            else if (it.kind == Kind.Saucer) PHSave.selSaucer = it.id;
-            else if (it.kind == Kind.Table) PHSave.selTable = it.id;
-            else PHSave.selDecor = it.id;
-            PHSave.Save();
-            if (PHBoard.I != null) PHBoard.I.ApplySkin();
-        }
-
-        public static string GlassSprite => Selected(Kind.Glass).sprite;
-        public static string SaucerSprite => Selected(Kind.Saucer).sprite;
-        public static string TableSprite => Selected(Kind.Table).sprite;
-        public static string DecorSprite => Selected(Kind.Decor).sprite;
-
-        // acilmis, alinmamis ve sekeri yeten urun sayisi (ana sayfa rozeti; surekli dirdir etmesin)
+        // acilmis, alinmamis ve jetonu yeten esya sayisi (ana sayfa rozeti)
         public static int NewCount()
         {
             int n = 0;
@@ -115,10 +67,10 @@ namespace PirilHali
             return n;
         }
 
-        // bu bolumu bitirince yeni acilan urun var mi
+        // bu bolumu bitirince yeni acilan esya
         public static Item UnlockedAt(int completedLevel)
         {
-            foreach (var it in All) if (it.price > 0 && it.level == completedLevel && StarsOk(it)) return it;
+            foreach (var it in All) if (it.level == completedLevel) return it;
             return null;
         }
     }

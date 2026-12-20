@@ -272,42 +272,6 @@ namespace PirilHali
 
         // Secili koleksiyonla cizilen cay: tabak + sivi + bardak (+ istege bagli buhar) katmanlari.
         // Oranlar tools/art/hero_layers.py ciktisi (x0, y0, x1, y1; sol-ust 0..1).
-        public static readonly Vector4 HeroGlass = new Vector4(0.3172f, -0.0151f, 0.6816f, 0.8192f);
-        public static readonly Vector4 HeroSaucer = new Vector4(-0.0069f, 0.6529f, 1.0052f, 1.0000f);
-        public static readonly Vector4 WinGlass = new Vector4(0.3452f, 0.2100f, 0.6548f, 0.8296f);
-        public static readonly Vector4 WinSaucer = new Vector4(0.0698f, 0.7061f, 0.9297f, 0.9639f);
-
-        // cup: "hero_cup" ya da "win_cup" (sivi + bardak onceden birlestirilmis; dogrusal renk uzayinda
-        // yari saydam cam sivinin ustunde fazla parlak gorundugu icin). Tabak ayri katman.
-        public static RectTransform TeaCup(Transform parent, string cup, Vector4 saucerFr)
-        {
-            var root = Rect(parent, "Cay");
-            Layer(root, "Tabak", PHArt.Get(PHCollection.SaucerSprite), saucerFr);
-            Layer(root, "Fincan", PHArt.Get(CupSprite(cup)), new Vector4(0, 0, 1, 1));
-            root.gameObject.name = "Cay|" + cup;
-            return root;
-        }
-
-        static string CupSprite(string cup) => cup + PHCollection.GlassSprite.Substring("glass".Length);
-
-        // secim degisince bardak ve tabak gorsellerini yenile
-        public static void RefreshTeaCup(RectTransform cup)
-        {
-            if (cup == null) return;
-            string prefix = cup.gameObject.name.Substring(4);
-            var t = cup.Find("Tabak"); if (t) t.GetComponent<Image>().sprite = PHArt.Get(PHCollection.SaucerSprite);
-            var g = cup.Find("Fincan"); if (g) g.GetComponent<Image>().sprite = PHArt.Get(CupSprite(prefix));
-        }
-
-        static void Layer(RectTransform root, string name, Sprite s, Vector4 f)
-        {
-            var img = Img(root, name, s, Color.white);
-            var rt = img.rectTransform;
-            rt.anchorMin = new Vector2(f.x, 1f - f.w);
-            rt.anchorMax = new Vector2(f.z, 1f - f.y);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-        }
-
         public static CanvasGroup Group(GameObject go)
         {
             var g = go.GetComponent<CanvasGroup>();

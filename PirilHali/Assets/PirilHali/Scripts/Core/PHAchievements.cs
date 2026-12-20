@@ -28,30 +28,29 @@ namespace PirilHali
             foreach (var c in PHSave.stars) if (c == '3') n++;
             return n;
         }
-        static int OwnedCount()
-        {
-            int n = 0;
-            foreach (var it in PHCollection.All) if (it.price > 0 && PHCollection.Owned(it)) n++;
-            return n;
-        }
+        static int OwnedCount() => PHCollection.OwnedCount;
+        static int AlbumCount() { int n = 0; for (int i = 0; i < PHCarpetArt.Count; i++) if ((PHSave.album & (1 << i)) != 0) n++; return n; }
         static float R(float v, float max) => Mathf.Clamp01(v / max);
 
+        // v2.0 Piril Hali rozetleri (oyun ici; Game Center yok)
         public static readonly Ach[] All =
         {
-            new Ach { id = "first",   icon = "tea",        reward = 20,  done = () => Completed >= 1,   progress = () => R(Completed, 1) },
-            new Ach { id = "l25",     icon = "tea",        reward = 40,  done = () => Completed >= 25,  progress = () => R(Completed, 25) },
-            new Ach { id = "l50",     icon = "tea",        reward = 60,  done = () => Completed >= 50,  progress = () => R(Completed, 50) },
-            new Ach { id = "l100",    icon = "tea",        reward = 80,  done = () => Completed >= 100, progress = () => R(Completed, 100) },
-            new Ach { id = "l150",    icon = "tea",        reward = 150, done = () => Completed >= 150, progress = () => R(Completed, 150) },
+            new Ach { id = "first",   icon = "brush",      reward = 20,  done = () => Completed >= 1,   progress = () => R(Completed, 1) },
+            new Ach { id = "l60",     icon = "map",        reward = 60,  done = () => Completed >= 60,  progress = () => R(Completed, 60) },
+            new Ach { id = "l120",    icon = "map",        reward = 80,  done = () => Completed >= 120, progress = () => R(Completed, 120) },
+            new Ach { id = "l240",    icon = "map",        reward = 120, done = () => Completed >= 240, progress = () => R(Completed, 240) },
+            new Ach { id = "l480",    icon = "trophy",     reward = 300, done = () => Completed >= 480, progress = () => R(Completed, 480) },
             new Ach { id = "s100",    icon = "star",       reward = 50,  done = () => PHSave.TotalStars() >= 100, progress = () => R(PHSave.TotalStars(), 100) },
-            new Ach { id = "s300",    icon = "star",       reward = 100, done = () => PHSave.TotalStars() >= 300, progress = () => R(PHSave.TotalStars(), 300) },
+            new Ach { id = "s500",    icon = "star",       reward = 120, done = () => PHSave.TotalStars() >= 500, progress = () => R(PHSave.TotalStars(), 500) },
             new Ach { id = "p25",     icon = "star",       reward = 60,  done = () => Perfect() >= 25, progress = () => R(Perfect(), 25) },
-            new Ach { id = "combo",   icon = "hint",       reward = 40,  done = () => PHSave.combo3 >= 1, progress = () => R(PHSave.combo3, 1) },
             new Ach { id = "d7",      icon = "daily",      reward = 60,  done = () => PHSave.dailyBest >= 7, progress = () => R(PHSave.dailyBest, 7) },
             new Ach { id = "clean20", icon = "check",      reward = 60,  done = () => PHSave.bestStreak >= 20, progress = () => R(PHSave.bestStreak, 20) },
-            new Ach { id = "col6",    icon = "collection", reward = 60,  done = () => OwnedCount() >= 6, progress = () => R(OwnedCount(), 6) },
-            new Ach { id = "sugar",   icon = "sugar",      reward = 40,  done = () => PHSave.sugarMelted >= 20, progress = () => R(PHSave.sugarMelted, 20) },
-            new Ach { id = "lid",     icon = "lid",        reward = 50,  done = () => PHSave.lidsOpened >= 10, progress = () => R(PHSave.lidsOpened, 10) },
+            new Ach { id = "shop8",   icon = "collection", reward = 80,  done = () => OwnedCount() >= 8, progress = () => R(OwnedCount(), 8) },
+            new Ach { id = "album",   icon = "book",       reward = 100, done = () => AlbumCount() >= 12, progress = () => R(AlbumCount(), 12) },
+            new Ach { id = "gum",     icon = "scraper",    reward = 40,  done = () => PHSave.stGum >= 50, progress = () => R(PHSave.stGum, 50) },
+            new Ach { id = "items",   icon = "magnet",     reward = 60,  done = () => PHSave.stItems >= 40, progress = () => R(PHSave.stItems, 40) },
+            new Ach { id = "knots",   icon = "comb",       reward = 50,  done = () => PHSave.stKnots >= 30, progress = () => R(PHSave.stKnots, 30) },
+            new Ach { id = "tears",   icon = "needle",     reward = 60,  done = () => PHSave.stTears >= 20, progress = () => R(PHSave.stTears, 20) },
         };
 
         public static bool Has(string id)
@@ -128,7 +127,7 @@ namespace PirilHali
                 PHUI.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(160, 20), new Vector2(560, 56), new Vector2(0, 0.5f));
                 var d = PHUI.Txt(rt, a.Desc, 28, PHColors.A(PHColors.Cream, 0.8f), false, TextAnchor.MiddleLeft);
                 PHUI.Place(d.rectTransform, new Vector2(0, 0.5f), new Vector2(160, -26), new Vector2(520, 44), new Vector2(0, 0.5f));
-                var sg = PHUI.Icon(rt, "sugar", new Vector2(52, 52), Color.white);
+                var sg = PHUI.Icon(rt, "coin", new Vector2(52, 52), Color.white);
                 PHUI.Place(sg.rectTransform, new Vector2(1, 0.5f), new Vector2(-122, 0), new Vector2(52, 52));
                 var rw = PHUI.Txt(rt, "+" + a.reward, 36, PHColors.Gold, true, TextAnchor.MiddleLeft);
                 PHUI.Place(rw.rectTransform, new Vector2(1, 0.5f), new Vector2(-48, 0), new Vector2(90, 50));

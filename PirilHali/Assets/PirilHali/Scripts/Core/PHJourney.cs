@@ -2,63 +2,61 @@ using UnityEngine;
 
 namespace PirilHali
 {
-    // v2.0: Cay yolculugu (Rize -> Istanbul). Bolumler 8 duraga bolunur; bir duragin son bolumu bitince
-    // durak odulu (seker + her guclendiriciden 1) bir kez verilir. Her 10 bolumde kucuk kese.
-    // Gorseller: Resources/Art/map_1..8 (tools/art2/yerlestir.py).
+    // v2.0 Piril Hali yolculugu: Usak -> Istanbul Kapalicarsi. 8 durak x 60 bolum; bir duragin son bolumu bitince
+    // durak odulu (jeton + her guclendiriciden 1) bir kez verilir. Her 10 bolumde kucuk kese.
+    // Gorseller: Resources/Art/map_1..8 (tools/art/ikiye.py ile diptiklerden).
     public static class PHJourney
     {
         public const int StopBonus = 600, PurseEvery = 10, PurseCoins = 60;
-        // her duragin son bolumu (dahil). Son durak 500.
-        public static readonly int[] StopEnd = { 40, 90, 150, 220, 290, 360, 430, 500 };
+        public static int[] StopEnd => PHRules.StopEnd;
         public static int Count => StopEnd.Length;
 
         static readonly string[][] names =
         {
-            new[] { "Rize", "Rize", "Rize", "Rize" },
-            new[] { "Trabzon", "Trabzon", "Trabzon", "Trabzon" },
-            new[] { "Samsun", "Samsun", "Samsun", "Samsun" },
-            new[] { "Amasya", "Amasya", "Amasya", "Amasya" },
-            new[] { "Ankara", "Ankara", "Ankara", "Ankara" },
-            new[] { "Eskişehir", "Eskişehir", "Eskişehir", "Eskişehir" },
-            new[] { "Bursa", "Bursa", "Bursa", "Bursa" },
-            new[] { "İstanbul", "Istanbul", "Istanbul", "İstanbul" },
+            new[] { "Uşak", "Uşak", "Uşak", "Uşak" },
+            new[] { "Kula", "Kula", "Kula", "Kula" },
+            new[] { "Milas", "Milas", "Milas", "Milas" },
+            new[] { "Isparta", "Isparta", "Isparta", "Isparta" },
+            new[] { "Konya", "Konya", "Konya", "Konya" },
+            new[] { "Kayseri", "Kayseri", "Kayseri", "Qeysəri" },
+            new[] { "Hereke", "Hereke", "Hereke", "Hereke" },
+            new[] { "Kapalıçarşı", "Grand Bazaar", "Großer Basar", "Qapalı Çarşı" },
         };
 
-        // durak basina kisa, dogru bir cay bilgisi (durak kartinda ve Cay Defteri'nde)
         static readonly string[][] facts =
         {
-            new[] { "Türkiye'de çay tarımı 1940'lardan beri Rize'nin yamaçlarında yapılır; ilk hasat genelde mayıs ayında başlar.",
-                    "Tea has been grown on Rize's slopes since the 1940s; the first harvest usually starts in May.",
-                    "Seit den 1940er-Jahren wird an den Hängen von Rize Tee angebaut; die erste Ernte beginnt meist im Mai.",
-                    "Türkiyədə çay 1940-cı illərdən bəri Rizənin yamaclarında becərilir; ilk yığım adətən mayda başlayır." },
-            new[] { "Karadeniz'de çay demlenirken çaydanlığın altta kaynayan suyu, üstte demi tutar: iki katlı demlik buradan gelir.",
-                    "On the Black Sea coast the double teapot keeps water boiling below and the brew warm on top.",
-                    "An der Schwarzmeerküste kocht unten das Wasser, oben zieht der Tee: daher die doppelte Kanne.",
-                    "Qara dəniz sahilində qoşa çaydanın altında su qaynayır, üstündə dəm saxlanılır." },
-            new[] { "İnce belli bardak çayın rengini gösterir; iyi bir çay 'tavşan kanı' denen koyu kızıl renkte olur.",
-                    "The tulip glass shows off the colour; good Turkish tea is a deep red called 'rabbit's blood'.",
-                    "Das tulpenförmige Glas zeigt die Farbe; guter Tee hat ein tiefes Rot, 'Hasenblut' genannt.",
-                    "Armudu stəkan çayın rəngini göstərir; yaxşı çay 'dovşan qanı' deyilən tünd qırmızı olur." },
-            new[] { "Demlik kaynayan suyun buharıyla ısıtılır; çay genelde 10-15 dakika demlenir.",
-                    "The teapot is warmed by the steam of the boiling water; the tea usually brews for 10-15 minutes.",
-                    "Die Kanne wird vom Dampf des kochenden Wassers erwärmt; der Tee zieht meist 10-15 Minuten.",
-                    "Dəmlik qaynayan suyun buxarı ilə qızdırılır; çay adətən 10-15 dəqiqə dəmlənir." },
-            new[] { "Çay ocakları iş hanlarının ve çarşıların kalbidir: tepsiyle dükkân dükkân çay taşınır.",
-                    "Tea houses are the heart of offices and bazaars: tea is carried shop to shop on a tray.",
-                    "Teestuben sind das Herz von Basaren: Der Tee wird auf Tabletts von Laden zu Laden getragen.",
-                    "Çay ocaqları bazarların ürəyidir: çay sinidə dükan-dükan daşınır." },
-            new[] { "'Açık mı, demli mi?' sorusu, çayın demi ile sıcak suyun oranını sorar.",
-                    "'Light or strong?' asks how much brew and how much hot water goes into the glass.",
-                    "'Hell oder stark?' fragt, wie viel Sud und wie viel heißes Wasser ins Glas kommt.",
-                    "'Açıq, yoxsa tünd?' sualı dəmlə isti suyun nisbətini soruşur." },
-            new[] { "Çay genelde kesme şekerle içilir; şekeri ağızda tutup çayı üstünden içmeye 'kıtlama' denir.",
-                    "Tea is often taken with sugar cubes; holding the cube in your mouth while sipping is called 'kıtlama'.",
-                    "Tee wird oft mit Würfelzucker getrunken; den Würfel im Mund zu halten heißt 'kıtlama'.",
-                    "Çay çox vaxt qənd ilə içilir; qəndi ağızda saxlayıb çay içməyə 'qırtlama' deyilir." },
-            new[] { "Türkiye, kişi başına en çok çay içilen ülkelerden biridir.",
-                    "Turkey is one of the countries that drinks the most tea per person.",
-                    "Die Türkei gehört zu den Ländern mit dem höchsten Teeverbrauch pro Kopf.",
-                    "Türkiyə adambaşına ən çox çay içilən ölkələrdən biridir." },
+            new[] { "Uşak, Ege'nin halı şehridir; burada dokunan büyük madalyonlu halılar yüzyıllardır ünlüdür.",
+                    "Uşak is the carpet town of the Aegean; its large medallion carpets have been famous for centuries.",
+                    "Uşak ist die Teppichstadt der Ägäis; seine großen Medaillonteppiche sind seit Jahrhunderten berühmt.",
+                    "Uşak Egeyin xalça şəhəridir; burada toxunan böyük medalyonlu xalçalar əsrlərdir məşhurdur." },
+            new[] { "Kula, tarihi evleri ve volkanik arazisiyle bilinir; Kula-Salihli bölgesi bir UNESCO Küresel Jeoparkıdır.",
+                    "Kula is known for its old houses and volcanic land; the Kula-Salihli area is a UNESCO Global Geopark.",
+                    "Kula ist für alte Häuser und vulkanische Landschaft bekannt; die Region Kula-Salihli ist ein UNESCO-Geopark.",
+                    "Kula tarixi evləri və vulkanik ərazisi ilə tanınır; Kula-Salihli bölgəsi UNESCO Qlobal Geoparkıdır." },
+            new[] { "Milas'ın antik adı Mylasa'dır; halı dokumacılığı bu bölgede köklü bir gelenektir.",
+                    "Milas was called Mylasa in ancient times; rug weaving is a deep-rooted tradition here.",
+                    "Milas hieß in der Antike Mylasa; die Teppichweberei hat hier eine lange Tradition.",
+                    "Milasın qədim adı Mylasadır; xalça toxuculuğu bu bölgədə köklü ənənədir." },
+            new[] { "Isparta 'gül şehri' olarak bilinir; gül yağının yanı sıra halılarıyla da ünlüdür.",
+                    "Isparta is known as the 'city of roses'; it is famous for rose oil and for its carpets too.",
+                    "Isparta gilt als 'Stadt der Rosen'; berühmt ist sie für Rosenöl und auch für ihre Teppiche.",
+                    "Isparta 'güllər şəhəri' kimi tanınır; gül yağı ilə yanaşı xalçaları ilə də məşhurdur." },
+            new[] { "Konya, Anadolu Selçuklularının başkentiydi; o dönemin halıları bugün müzelerde sergileniyor.",
+                    "Konya was the capital of the Anatolian Seljuks; carpets from that era are now shown in museums.",
+                    "Konya war die Hauptstadt der anatolischen Seldschuken; Teppiche aus jener Zeit sind heute im Museum.",
+                    "Konya Anadolu Səlcuqlularının paytaxtı idi; o dövrün xalçaları bu gün muzeylərdə sərgilənir." },
+            new[] { "Kayseri, Erciyes Dağı'nın eteğindedir; şehir yüzyıllardır önemli bir ticaret ve halı merkezidir.",
+                    "Kayseri lies at the foot of Mount Erciyes; for centuries it has been a hub of trade and carpets.",
+                    "Kayseri liegt am Fuß des Erciyes; seit Jahrhunderten ist die Stadt ein Zentrum für Handel und Teppiche.",
+                    "Qeysəri Ərciyəs dağının ətəyindədir; şəhər əsrlərdir mühüm ticarət və xalça mərkəzidir." },
+            new[] { "Hereke, İzmit Körfezi kıyısında küçük bir kasabadır ama adı dünyanın en ince dokunmuş halılarıyla anılır.",
+                    "Hereke is a small town on the Gulf of İzmit, yet its name stands for some of the finest carpets in the world.",
+                    "Hereke ist ein kleiner Ort am Golf von İzmit, doch sein Name steht für einige der feinsten Teppiche der Welt.",
+                    "Hereke İzmit körfəzinin sahilində kiçik bir qəsəbədir, amma adı dünyanın ən incə toxunmuş xalçaları ilə anılır." },
+            new[] { "Kapalıçarşı'da 60'tan fazla sokak ve binlerce dükkân vardır; halı dükkânları çarşının en renkli köşelerindendir.",
+                    "The Grand Bazaar has more than 60 streets and thousands of shops; the rug shops are its most colourful corners.",
+                    "Der Große Basar hat über 60 Gassen und Tausende Läden; die Teppichläden sind seine buntesten Ecken.",
+                    "Qapalı Çarşıda 60-dan çox küçə və minlərlə dükan var; xalça dükanları çarşının ən rəngli guşələrindəndir." },
         };
 
         static string Pick(string[] a) { int i = PHLoc.Idx; return i < a.Length ? a[i] : a[1]; }
@@ -113,7 +111,7 @@ namespace PirilHali
                 if (!Reached(i) || Rewarded(i)) continue;
                 PHSave.journey |= 1 << i;
                 PHSave.coins += StopBonus;
-                PHSave.bUndo++; PHSave.bStrainer++; PHSave.bGlass++; PHSave.bHint++;
+                PHSave.bWide++; PHSave.bBomb++; PHSave.bWater++; PHSave.bMagnet++;
                 PHSave.Save();
                 return i;
             }

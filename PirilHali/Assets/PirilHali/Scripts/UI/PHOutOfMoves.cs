@@ -4,13 +4,12 @@ using UnityEngine.UI;
 
 namespace PirilHali
 {
-    // v2.0: Hamle bitti penceresi. Secenekler: odullu reklamla +5 (denemede en fazla 2), sekerle +5 (500 -> 700 -> 900),
-    // tekrar dene, ana sayfa. Arka plana dokunarak kapanmaz (karar verilmeli).
+    // v2.0 Piril Hali: "Su bitti" penceresi. Secenekler: odullu reklamla +su (depo %25, denemede en fazla 2),
+    // jetonla +su (400 -> 600 -> 800), tekrar dene, ana sayfa. Arka plana dokunarak kapanmaz.
     public class PHOutOfMoves : PHModal
     {
-        public const int ExtraMoves = 5;
-        public const int MaxAdsPerTry = 2;
-        public static readonly int[] Prices = { 500, 700, 900 };
+                public const int MaxAdsPerTry = 2;
+        public static readonly int[] Prices = { 400, 600, 800 };
 
         public static int PriceFor(int bought) => Prices[Mathf.Clamp(bought, 0, Prices.Length - 1)];
 
@@ -25,11 +24,12 @@ namespace PirilHali
         void Build()
         {
             var board = PHApp.I.Board;
-            bool adLeft = board.ExtraMovesByAd < MaxAdsPerTry;
-            price = PriceFor(board.ExtraMovesBought);
+            bool adLeft = board.WaterByAd < MaxAdsPerTry;
+            price = PriceFor(board.WaterBought);
+            int pack = Mathf.RoundToInt(board.WaterPack);
             BuildBase(new Vector2(860, 1320), false);
 
-            var usta = PHUsta.Portrait(cardBg.transform, PHUsta.Mood.Think, 230);
+            var usta = PHUsta.Portrait(cardBg.transform, PHUsta.Mood.Talk, 230);
             PHUI.Place(usta, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(230, 230));
             PHUI.Ribbon(cardBg.transform, Title(PHLoc2.T("oom.title"), -300, 60));
             Body(PHLoc2.T("oom.body"), -400, 110, 34);
@@ -43,11 +43,11 @@ namespace PirilHali
                 PHAds.ShowRewarded(ok =>
                 {
                     if (!ok) { PHToast.Show(PHLoc.T("ad.fail")); return; }
-                    Close(() => { board.AddMoves(ExtraMoves, true); PHAudio.Play("sfx_buy", 0.8f); });
+                    Close(() => board.AddWaterPack(true));
                 });
             });
-            // gorsel: [reklam klaketi]  ⌛ +5
-            PHUI.IconRow(ad.transform.Find("Yuz"), 78, PHColors.Ink, "@adfilm", " ", "@moves", "+" + ExtraMoves);
+            // gorsel: [reklam klaketi]  [su] +N
+            PHUI.IconRow(ad.transform.Find("Yuz"), 78, PHColors.Ink, "@adfilm", " ", "@waterplus", "+" + pack);
             if (!adLeft || !PHAds.RewardedReady) PHUI.Group(ad.gameObject).alpha = 0.55f;
 
             // 2) sekerle al: yetmiyorsa ayni dugme Carsi'ya goturur
@@ -56,12 +56,12 @@ namespace PirilHali
             {
                 if (PHSave.coins < price) { PHShop.Show(); return; }
                 if (!PHApp.I.Spend(price)) return;
-                Close(() => { board.AddMoves(ExtraMoves, false); PHAudio.Play("sfx_buy", 0.8f); });
+                Close(() => board.AddWaterPack(false));
             });
             var face = buy.transform.Find("Yuz");
             buyFace = face.GetComponent<Image>();
-            // gorsel: ⌛ +5   [seker] 500
-            var row = PHUI.IconRow(face, 72, PHColors.Cream, "@moves", "+" + ExtraMoves, " ", " ", "@sugar", price.ToString());
+            // gorsel: [su] +N   [jeton] 400
+            var row = PHUI.IconRow(face, 72, PHColors.Cream, "@waterplus", "+" + pack, " ", " ", "@coin", price.ToString());
             buyLbl = row.GetChild(1).GetComponent<Text>();
             buyPrice = row.GetChild(3).GetComponent<Text>();
 

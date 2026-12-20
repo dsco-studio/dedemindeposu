@@ -1,75 +1,38 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace PirilHali
 {
-    // Oyun ici arayuz: ust cubuk (ayarlar, bolum, seker), alt cubuk (geri al, bastan, +bardak),
-    // takildin uyarisi.
+    // v2.0 Piril Hali oyun ici arayuz.
+    // Ust: ayarlar, bastan, bolum plakasi, jeton; altinda su deposu cubugu (yildiz esikleriyle) ve hedef cipleri.
+    // Alt: alet cubugu (bolumde gereken aletler), en altta guclendiriciler (super firca, buhar bombasi, su +, miknatis) + Pamuk ipucu.
     public class PHHud : MonoBehaviour
     {
-        // v1.2 ekonomi: seker birikiyordu, yardimlar neredeyse bedavaydi -> fiyatlar artirildi
-        public const int UndoPackPrice = 240;          // v2.0: 3 geri alma
-        public const int GlassPrice = 400;             // v2.0 olcum: +1 bardak kazanma sansini 18-29 puan artirir (en guclu yardim)
-        public const int HintPrice = 100;
-        public const int StrainerPrice = 200;          // v2.0: Suzgec (bugulu katmanlari acar)
+        // fiyatlar (jeton) — tools/sim ekonomi.py ile ayarlandi
+        public const int WidePrice = 150, BombPrice = 200, WaterPrice = 180, MagnetPrice = 160;
+        public const int HintCooldown = 12;
 
         PHBoard board;
         RectTransform root;
-        Text levelText, coinText, undoCount, glassPriceText, stuckTitle, stuckBody;
-        Text undoLabel, restartLabel, glassLabel;
-        Image hardBadge, undoBadge, glassBadge;
-        Text hardText;
-        Button undoBtn, restartBtn, glassBtn, hintBtn;
-        Text hintPriceText, hintLabel;
-        Button strainBtn; Image strainBadge; Text strainPriceText;     // v2.0
-        RectTransform startBar; Button startMoves, startGlass; Text startMovesN, startGlassN; int startLevelKey = -1; bool startGlassUsedNow;
-        Image hintBadge;
-        RectTransform coinPill, stuckCard;
-        CanvasGroup group, stuckGroup;
-        Coroutine stuckCo, pulseCo;
+        Text levelText, coinText, hardText, waterText, cleanText;
+        Image hardBadge, waterFill, waterBg;
+        RectTransform coinPill, waterRow, goalRow, toolRow, boostRow, startBar;
+        CanvasGroup group;
         int shownCoins;
         Coroutine coinCo;
+        readonly List<(Tool tool, Button btn, Image ring)> toolBtns = new List<(Tool, Button, Image)>();
+        readonly Dictionary<string, (Image badge, Text text)> boostBadges = new Dictionary<string, (Image, Text)>();
+        readonly Dictionary<string, Button> boostBtns = new Dictionary<string, Button>();
+        readonly Dictionary<ObjKind, Text> goalTexts = new Dictionary<ObjKind, Text>();
+        Text tearGoal, stubGoal;
+        Button hintBtn; float hintReadyAt;
+        Button startWater, startWide; Text startWaterN, startWideN;
+        int toolsKey = -1;
+        float lastWaterShown = -1;
 
         public RectTransform CoinTarget => coinPill;
-
-        RectTransform moveRow;
-        readonly Image[] moveStars = new Image[3];
-        Text moveText;
-        int lastMoves = -1, lastPar = -1, lastLimit = -1, lastLeftPunch = -1; bool lastAssisted;
-
-        // hamle / hedef: 3 yildiz icin <= ceil(par*1.2)+2, 2 yildiz icin <= ceil(par*1.6)
-        void RefreshMoves()
-        {
-            var d = board.Def;
-            if (d == null || moveText == null) return;
-            int par = d.par, m = board.Moves, lim = board.MoveLimit;
-            bool asst = board.Assisted;
-            if (m == lastMoves && par == lastPar && asst == lastAssisted && lim == lastLimit) return;
-            lastMoves = m; lastPar = par; lastAssisted = asst; lastLimit = lim;
-            moveRow.gameObject.SetActive(par > 0 || lim > 0);
-            if (par <= 0 && lim <= 0) return;
-            int stars = par > 0 ? PHLevels.StarsFor(par, m, asst) : 0;
-            for (int i = 0; i < 3; i++)
-                moveStars[i].color = i < stars ? Color.white : PHColors.A(PHColors.Cream, 0.25f);
-            if (lim > 0)
-            {
-                // v2.0: kalan hamle (5 ve alti kirmizi)
-                int left = board.MovesLeft;
-                moveText.text = left.ToString();
-                moveText.color = left <= 5 ? new Color(1f, 0.55f, 0.45f) : PHColors.Cream;
-                if (left <= 5 && left != lastLeftPunch && left < 999) { lastLeftPunch = left; StartCoroutine(PHAnim.Punch(moveText.transform, 0.18f, 0.25f)); }
-            }
-            else
-            {
-                int t3 = Mathf.CeilToInt(par * 1.2f) + 2, t2 = Mathf.CeilToInt(par * 1.6f);
-                int target = m <= t3 && !asst ? t3 : m <= t2 ? t2 : 0;
-                moveText.text = target > 0 ? m + " / " + target : m.ToString();
-                moveText.color = PHColors.Cream;
-            }
-        }
-
-        void Update() => RefreshMoves();
 
         public static PHHud Create(RectTransform safe, PHBoard board)
         {
@@ -87,123 +50,118 @@ namespace PirilHali
             group = PHUI.Group(gameObject);
 
             // ---- ust cubuk ----
-            PHUI.RoundButton(root, "Ayarlar", "settings", 116, PHColors.Cream, PHColors.Ink, () => PHApp.I.OpenSettings(true))
-                .transform.SetAsLastSibling();
-            PHUI.Place((RectTransform)root.Find("Ayarlar"), new Vector2(0, 1), new Vector2(96, -92), new Vector2(116, 116));
+            var set = PHUI.RoundButton(root, "Ayarlar", "settings", 108, PHColors.Cream, PHColors.Ink, () => PHApp.I.OpenSettings(true));
+            PHUI.Place((RectTransform)set.transform, new Vector2(0, 1), new Vector2(90, -86), new Vector2(108, 108));
+            var rs = PHUI.RoundButton(root, "Bastan", "restart", 92, PHColors.Cream, PHColors.TeaDark, OnRestart);
+            PHUI.Place((RectTransform)rs.transform, new Vector2(0, 1), new Vector2(206, -86), new Vector2(92, 92));
 
             var plate = PHUI.Img(root, "BolumPlakasi", PHArt.Pill, PHColors.A(PHColors.Cream, 0.96f));
-            PHUI.Place(plate.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(380, 104));
-            var plateSh = PHUI.Img(plate.transform, "Golge", PHArt.Pill, new Color(0, 0, 0, 0.18f));
-            PHUI.Stretch(plateSh.rectTransform, 0, -8, 0, 8);
-            plateSh.transform.SetAsFirstSibling();
+            PHUI.Place(plate.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -86), new Vector2(340, 96));
             var pb = PHUI.Img(plate.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Gold, 0.7f));
             PHUI.Stretch(pb.rectTransform);
-            levelText = PHUI.Txt(plate.transform, "", 46, PHColors.Ink, true);
+            levelText = PHUI.Txt(plate.transform, "", 42, PHColors.Ink, true);
             PHUI.Stretch(levelText.rectTransform, 10, 2, 10, 0);
-
-            // v1.2: hamle sayaci + yildiz hedefi (bolum plakasinin altinda)
-            var mv = PHUI.Img(root, "Hamle", PHArt.Pill, PHColors.A(PHColors.Night, 0.72f));
-            moveRow = mv.rectTransform;
-            PHUI.Place(moveRow, new Vector2(0.5f, 1), new Vector2(0, -172), new Vector2(330, 66));
-            // v2.0: kum saati + kalan hamle (solda), yildiz hedefi (sagda)
-            var hg = PHUI.Icon(moveRow, "moves", new Vector2(52, 52), Color.white);
-            PHUI.Place(hg.rectTransform, new Vector2(0, 0.5f), new Vector2(38, 2), new Vector2(52, 52));
-            moveText = PHUI.Txt(moveRow, "", 38, PHColors.Cream, true, TextAnchor.MiddleLeft);
-            PHUI.Place(moveText.rectTransform, new Vector2(0, 0.5f), new Vector2(70, 2), new Vector2(120, 56), new Vector2(0, 0.5f));
-            for (int i = 0; i < 3; i++)
-            {
-                var st = PHUI.Icon(moveRow, "star", new Vector2(40, 40), Color.white);
-                PHUI.Place(st.rectTransform, new Vector2(0, 0.5f), new Vector2(214 + i * 38, 2), new Vector2(40, 40));
-                moveStars[i] = st;
-            }
+            PHUI.Fit(levelText, 24);
 
             hardBadge = PHUI.Img(root, "ZorRozeti", PHArt.Pill, PHColors.Tea);
-            PHUI.Place(hardBadge.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -232), new Vector2(150, 54));
-            hardText = PHUI.Txt(hardBadge.transform, PHLoc.T("hud.hard"), 30, PHColors.Cream, true);
+            PHUI.Place(hardBadge.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(150, 44));
+            hardText = PHUI.Txt(hardBadge.transform, "", 26, PHColors.Cream, true);
             PHUI.Stretch(hardText.rectTransform, 0, 1, 0, 0);
             hardText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            var coin = PHUI.Img(root, "Seker", PHArt.Pill, PHColors.A(PHColors.Cream, 0.96f));
+            var coin = PHUI.Img(root, "Jeton", PHArt.Pill, PHColors.A(PHColors.Cream, 0.96f));
             coinPill = coin.rectTransform;
-            PHUI.Place(coinPill, new Vector2(1, 1), new Vector2(-150, -92), new Vector2(230, 96));
-            var cb = PHUI.Img(coin.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Gold, 0.7f));
-            PHUI.Stretch(cb.rectTransform);
-            var coinIcon = PHUI.Icon(coin.transform, "sugar", new Vector2(76, 76), Color.white);
-            PHUI.Place(coinIcon.rectTransform, new Vector2(0, 0.5f), new Vector2(46, 2), new Vector2(76, 76));
-            coinText = PHUI.Txt(coin.transform, "0", 44, PHColors.Ink, true, TextAnchor.MiddleCenter);
-            PHUI.Stretch(coinText.rectTransform, 80, 2, 14, 0);
+            PHUI.Place(coinPill, new Vector2(1, 1), new Vector2(-140, -86), new Vector2(220, 92));
+            PHUI.Stretch(PHUI.Img(coin.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Gold, 0.7f)).rectTransform);
+            var ci = PHUI.Icon(coin.transform, "coin", new Vector2(74, 74), Color.white);
+            PHUI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 2), new Vector2(74, 74));
+            coinText = PHUI.Txt(coin.transform, "0", 42, PHColors.Ink, true);
+            PHUI.Stretch(coinText.rectTransform, 78, 2, 12, 0);
 
-            // ---- alt cubuk ----
-            float y = 150, d = 146, gap = 222;
-            undoBtn = PHUI.RoundButton(root, "GeriAl", "undo", d, PHColors.Cream, PHColors.TeaDark, OnUndo);
-            PHUI.Place((RectTransform)undoBtn.transform, new Vector2(0.5f, 0), new Vector2(-gap * 1.5f, y), new Vector2(d, d));
-            undoCount = PHUI.Badge(undoBtn.transform.Find("Yuz"), PHColors.Tea, PHColors.Cream, out undoBadge);
+            // ---- su deposu ----
+            waterRow = PHUI.Rect(root, "SuDeposu");
+            PHUI.Place(waterRow, new Vector2(0.5f, 1), new Vector2(0, -192), new Vector2(820, 84));
+            waterBg = PHUI.Img(waterRow, "Zemin", PHArt.Pill, PHColors.A(PHColors.Night, 0.82f));
+            PHUI.Place(waterBg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(40, 0), new Vector2(720, 60));
+            waterFill = PHUI.Img(waterBg.transform, "Dolu", PHArt.Pill, new Color(0.35f, 0.7f, 1f));
+            var wf = waterFill.rectTransform;
+            wf.anchorMin = Vector2.zero; wf.anchorMax = new Vector2(1, 1); wf.offsetMin = new Vector2(5, 5); wf.offsetMax = new Vector2(-5, -5);
+            var shine = PHUI.Img(waterFill.transform, "Parlama", PHArt.Pill, new Color(1, 1, 1, 0.22f));
+            var sh = shine.rectTransform; sh.anchorMin = new Vector2(0, 0.55f); sh.anchorMax = new Vector2(1, 0.95f); sh.offsetMin = new Vector2(8, 0); sh.offsetMax = new Vector2(-8, 0);
+            // yildiz esikleri (soldan: 2 yildiz %14, 3 yildiz %32)
+            foreach (var f in new[] { 0.14f, 0.32f })
+            {
+                var ln = PHUI.Img(waterBg.transform, "Cizgi", PHArt.Px, new Color(1, 1, 1, 0.5f));
+                ln.rectTransform.anchorMin = new Vector2(f, 0.12f); ln.rectTransform.anchorMax = new Vector2(f, 0.88f);
+                ln.rectTransform.sizeDelta = new Vector2(3, 0);
+                var mk = PHUI.Icon(waterBg.transform, "star", new Vector2(38, 38), PHColors.Gold);
+                mk.rectTransform.anchorMin = mk.rectTransform.anchorMax = new Vector2(f, 1f);
+                mk.rectTransform.anchoredPosition = new Vector2(0, 4);
+            }
+            waterText = PHUI.Txt(waterBg.transform, "", 32, PHColors.Cream, true);
+            PHUI.Stretch(waterText.rectTransform, 0, 2, 0, 0);
+            var wo = waterText.gameObject.AddComponent<Outline>(); wo.effectColor = new Color(0.05f, 0.1f, 0.2f, 0.9f); wo.effectDistance = new Vector2(2, -2);
+            var tank = PHUI.Icon(waterRow, "tank", new Vector2(96, 96), Color.white);
+            PHUI.Place(tank.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-340, 4), new Vector2(96, 96));
 
-            // v2.0: Bastan ust cubukta (ayarlarin yaninda); alt cubukta Suzgec
-            restartBtn = PHUI.RoundButton(root, "Bastan", "restart", 100, PHColors.Cream, PHColors.TeaDark, OnRestart);
-            PHUI.Place((RectTransform)restartBtn.transform, new Vector2(0, 1), new Vector2(222, -92), new Vector2(100, 100));
-            strainBtn = PHUI.RoundButton(root, "Suzgec", "strainer", d, PHColors.Cream, PHColors.TeaDark, OnStrainer);
-            PHUI.Place((RectTransform)strainBtn.transform, new Vector2(0.5f, 0), new Vector2(-gap * 0.5f, y), new Vector2(d, d));
-            strainPriceText = PHUI.Badge(strainBtn.transform.Find("Yuz"), PHColors.Gold, PHColors.Ink, out strainBadge);
-            strainBadge.rectTransform.sizeDelta = new Vector2(96, 58);
+            // ---- hedef cipleri ----
+            goalRow = PHUI.Rect(root, "Hedefler");
+            PHUI.Place(goalRow, new Vector2(0.5f, 1), new Vector2(0, -282), new Vector2(980, 78));
 
-            hintBtn = PHUI.RoundButton(root, "Ipucu", "hint", d, PHColors.Cream, PHColors.TeaDark, OnHint);
-            PHUI.Place((RectTransform)hintBtn.transform, new Vector2(0.5f, 0), new Vector2(gap * 0.5f, y), new Vector2(d, d));
-            hintPriceText = PHUI.Badge(hintBtn.transform.Find("Yuz"), PHColors.Gold, PHColors.Ink, out hintBadge);
-            hintBadge.rectTransform.sizeDelta = new Vector2(96, 58);
+            // ---- alet cubugu ----
+            toolRow = PHUI.Rect(root, "Aletler");
+            PHUI.Place(toolRow, new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(1000, 150));
 
-            glassBtn = PHUI.RoundButton(root, "Bardak", "addglass", d, PHColors.Cream, PHColors.TeaDark, OnGlass);
-            PHUI.Place((RectTransform)glassBtn.transform, new Vector2(0.5f, 0), new Vector2(gap * 1.5f, y), new Vector2(d, d));
-            glassPriceText = PHUI.Badge(glassBtn.transform.Find("Yuz"), PHColors.Gold, PHColors.Ink, out glassBadge);
-            glassBadge.rectTransform.sizeDelta = new Vector2(96, 58);
+            // ---- guclendiriciler ----
+            boostRow = PHUI.Rect(root, "Guclendiriciler");
+            PHUI.Place(boostRow, new Vector2(0.5f, 0), new Vector2(0, 116), new Vector2(1000, 150));
+            float gap = 188, d = 122;
+            Boost("wide", "widebrush", -2 * gap, d, OnWide);
+            Boost("bomb", "steambomb", -1 * gap, d, OnBomb);
+            Boost("water", "waterplus", 0, d, OnWater);
+            Boost("magnet", "magnet", gap, d, OnMagnet);
+            hintBtn = PHUI.RoundButton(boostRow, "Ipucu", "hint", d, PHColors.Cream, PHColors.TeaDark, OnHint);
+            PHUI.Place((RectTransform)hintBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(2 * gap, 0), new Vector2(d, d));
+            var hi = hintBtn.transform.Find("Yuz/Ikon"); if (hi) hi.gameObject.SetActive(false);
+            var pam = PHUsta.Portrait(hintBtn.transform.Find("Yuz"), PHUsta.Mood.Think, d * 0.9f, false);
+            PHUI.Place(pam, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(d * 0.9f, d * 0.9f));
+            SmallLabel(hintBtn.transform, PHLoc2.T("hud.hint"));
 
-            undoLabel = SmallLabel(undoBtn.transform, PHLoc.T("hud.undo"));
-            restartLabel = SmallLabel(strainBtn.transform, PHLoc2.T("hud.strainer"));
-            glassLabel = SmallLabel(glassBtn.transform, PHLoc.T("hud.glass"));
-            hintLabel = SmallLabel(hintBtn.transform, PHLoc.T("hud.hint"));
-
-            // ---- v2.0: bolum oncesi guclendiriciler (ilk dokmeye kadar gorunur) ----
+            // ---- bolum oncesi guclendiriciler (ilk surtmeye kadar) ----
             startBar = PHUI.Rect(root, "BaslangicGuclendirici");
-            // bardaklarin ustune binmesin: ust cubugun altinda (zor rozetinin altinda) dursun
-            PHUI.Place(startBar, new Vector2(0.5f, 1), new Vector2(0, -366), new Vector2(640, 170));
-            startMoves = StartChip("moves", PHLoc2.T("b.moves3"), -130, out startMovesN, () =>
+            PHUI.Place(startBar, new Vector2(0.5f, 1), new Vector2(0, -430), new Vector2(640, 170));
+            startWater = StartChip("tank", "b.startWater", -130, out startWaterN, () =>
             {
-                if (PHSave.bMoves3 <= 0 || board.Moves > 0) return;
-                PHSave.bMoves3--; PHSave.Save();
-                board.AddMovesFree(3);
-                PHFx.I.Sparkles(Camera.main.ScreenToWorldPoint(startMoves.transform.position) + Vector3.forward * 10, PHColors.Gold, 8, 0.6f);
+                if (PHSave.bStartWater <= 0 || board.Strokes > 0) return;
+                PHSave.bStartWater--; PHSave.Save();
+                board.AddWater(Mathf.Ceil(board.Def.water * 0.2f / 5f) * 5f, false);
                 Refresh();
             });
-            startGlass = StartChip("emptyglass", PHLoc2.T("b.startglass.s"), 130, out startGlassN, () =>
+            startWide = StartChip("widebrush", "b.startWide", 130, out startWideN, () =>
             {
-                if (PHSave.bStartGlass <= 0 || board.Moves > 0 || startGlassUsedNow) return;
-                if (!board.AddStartGlass()) return;
-                startGlassUsedNow = true;
-                PHSave.bStartGlass--; PHSave.Save();
+                if (PHSave.bStartWide <= 0 || board.Strokes > 0) return;
+                PHSave.bStartWide--; PHSave.Save();
+                board.AddSuperStrokes(3);
                 Refresh();
             });
-
-            // ---- takildin karti ----
-            var sc = PHUI.Card(root, "TakildinKarti", new Vector2(860, 200), PHColors.A(PHColors.Cream, 0.98f), 0.3f);
-            stuckCard = (RectTransform)sc.transform.parent;
-            PHUI.Place(stuckCard, new Vector2(0.5f, 0), new Vector2(0, 390), new Vector2(860, 196));
-            stuckTitle = PHUI.Txt(sc.transform, "", 44, PHColors.TeaDark, true);
-            PHUI.Place(stuckTitle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -52), new Vector2(800, 60));
-            stuckBody = PHUI.Txt(sc.transform, "", 32, PHColors.InkSoft);
-            PHUI.Place(stuckBody.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 62), new Vector2(790, 90));
-            stuckGroup = PHUI.Group(stuckCard.gameObject);
-            stuckGroup.alpha = 0;
-            stuckGroup.blocksRaycasts = false;
-            stuckCard.gameObject.SetActive(false);
 
             board.Changed += Refresh;
-            board.LoopDetected += OnLoop;
-            board.StuckChanged += OnStuckChanged;
+            board.ToolSuggested += OnToolSuggested;
+            board.FirstStroke += Refresh;
             Refresh();
         }
 
-        // bolum oncesi guclendirici: parlayan yuvarlak dugme + sayi rozeti + alt yazi (ust cubugun altinda)
-        Button StartChip(string icon, string label, float x, out Text count, System.Action a)
+        void Boost(string key, string icon, float x, float d, System.Action a)
+        {
+            var b = PHUI.RoundButton(boostRow, key, icon, d, PHColors.Cream, PHColors.TeaDark, a);
+            PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(d, d));
+            var t = PHUI.Badge(b.transform.Find("Yuz"), PHColors.Gold, PHColors.Ink, out var badge);
+            boostBadges[key] = (badge, t);
+            boostBtns[key] = b;
+            SmallLabel(b.transform, PHLoc2.T("b." + key));
+        }
+
+        Button StartChip(string icon, string labelKey, float x, out Text count, System.Action a)
         {
             var glow = PHUI.Img(startBar, "Isik", PHArt.Get("fx_glow"), new Color(1f, 0.82f, 0.4f, 0.55f));
             PHUI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 10), new Vector2(240, 240));
@@ -212,210 +170,284 @@ namespace PirilHali
             glow.transform.SetParent(b.transform, true);
             glow.transform.SetAsFirstSibling();
             b.gameObject.AddComponent<PHMapPulse>();
-            var face = b.transform.Find("Yuz");
-            var badge = PHUI.Img(face, "Sayi", PHArt.Pill, PHColors.Green);
+            var badge = PHUI.Img(b.transform.Find("Yuz"), "Sayi", PHArt.Pill, PHColors.Green);
             badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(0.86f, 0.86f);
             badge.rectTransform.sizeDelta = new Vector2(60, 54);
             count = PHUI.Txt(badge.transform, "0", 30, PHColors.Cream, true);
             PHUI.Stretch(count.rectTransform, 0, 2, 0, 0);
-            var t = PHUI.Txt(b.transform, label, 28, PHColors.Cream, true);
-            t.name = "Yazi";
-            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -30), new Vector2(250, 40));
-            PHUI.Fit(t, 16);
-            var o = t.gameObject.AddComponent<Outline>();
-            o.effectColor = new Color(0.12f, 0.06f, 0.03f, 0.85f);
-            o.effectDistance = new Vector2(2, -2);
+            SmallLabel(b.transform, PHLoc2.T(labelKey));
             return b;
         }
 
         Text SmallLabel(Transform parent, string s)
         {
-            var t = PHUI.Txt(parent, s, 30, PHColors.Cream, true);
-            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -34), new Vector2(240, 44));
+            var t = PHUI.Txt(parent, s, 26, PHColors.Cream, true);
+            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -26), new Vector2(190, 40));
+            PHUI.Fit(t, 16);
             var o = t.gameObject.AddComponent<Outline>();
-            o.effectColor = new Color(0.12f, 0.06f, 0.03f, 0.75f);
+            o.effectColor = new Color(0.12f, 0.06f, 0.03f, 0.85f);
             o.effectDistance = new Vector2(2, -2);
             var s2 = t.gameObject.AddComponent<Shadow>();
             s2.effectColor = new Color(0, 0, 0, 0.45f);
             s2.effectDistance = new Vector2(0, -4);
+            t.name = "Yazi";
             return t;
         }
 
         void OnDestroy()
         {
-            if (board != null)
-            {
-                board.Changed -= Refresh;
-                board.LoopDetected -= OnLoop;
-                board.StuckChanged -= OnStuckChanged;
-            }
+            if (board == null) return;
+            board.Changed -= Refresh;
+            board.ToolSuggested -= OnToolSuggested;
+            board.FirstStroke -= Refresh;
         }
 
         public void RefreshTexts()
         {
-            hardText.text = PHLoc.T("hud.hard");
-            undoLabel.text = PHLoc.T("hud.undo");
-            restartLabel.text = PHLoc2.T("hud.strainer");
-            glassLabel.text = PHLoc.T("hud.glass");
-            hintLabel.text = PHLoc.T("hud.hint");
-            // v2.0: bolum oncesi cipler de dil degisince yenilensin
-            var ml = startMoves != null ? startMoves.transform.Find("Yazi") : null;
-            if (ml) ml.GetComponent<Text>().text = PHLoc2.T("b.moves3");
-            var gl = startGlass != null ? startGlass.transform.Find("Yazi") : null;
-            if (gl) gl.GetComponent<Text>().text = PHLoc2.T("b.startglass.s");
+            foreach (var kv in boostBtns)
+            {
+                var y = kv.Value.transform.Find("Yazi");
+                if (y) y.GetComponent<Text>().text = PHLoc2.T("b." + kv.Key);
+            }
+            var hy = hintBtn.transform.Find("Yazi"); if (hy) hy.GetComponent<Text>().text = PHLoc2.T("hud.hint");
+            var a = startWater.transform.Find("Yazi"); if (a) a.GetComponent<Text>().text = PHLoc2.T("b.startWater");
+            var b = startWide.transform.Find("Yazi"); if (b) b.GetComponent<Text>().text = PHLoc2.T("b.startWide");
+            toolsKey = -1;
             Refresh();
         }
 
+        // ---- yenileme ----
         public void Refresh()
         {
-            if (board.Def == null) return;
+            if (board.Def == null || board.C == null) return;
             levelText.text = PHLevels.Title(board.Def, board.LevelNumber);
-            hardBadge.gameObject.SetActive(PHLevels.IsHard(board.Def));
+            bool hard = PHLevels.IsHard(board.Def);
+            hardBadge.gameObject.SetActive(hard);
             hardText.text = PHLevels.IsVeryHard(board.Def) ? PHLoc2.T("hud.vhard") : PHLoc.T("hud.hard");
             hardBadge.color = PHLevels.IsVeryHard(board.Def) ? PHColors.TeaDark : PHColors.Tea;
-            hardBadge.rectTransform.sizeDelta = new Vector2(Mathf.Max(150, hardText.preferredWidth + 44), 54);
-            lastMoves = -1; RefreshMoves();
-            // v2.0: ucretsiz hak + stok sayisi (yesil), yoksa fiyat (altin)
-            int undoN = board.UndosLeft + PHSave.bUndo;
-            undoCount.text = undoN > 0 ? undoN.ToString() : "+";
-            undoBadge.color = undoN > 0 ? PHColors.Green : PHColors.Gold;
-            undoCount.color = undoN > 0 ? PHColors.Cream : PHColors.Ink;
-            glassBadge.gameObject.SetActive(!board.ExtraGlassUsed);
-            StockBadge(glassBadge, glassPriceText, PHSave.bGlass, GlassPrice);
-            StockBadge(hintBadge, hintPriceText, PHSave.bHint, HintPrice);
-            StockBadge(strainBadge, strainPriceText, PHSave.bStrainer, StrainerPrice);
-            SetDim(strainBtn, !board.HasHidden);
-            // bolum oncesi guclendiriciler: yalniz hamle sinirli bolumde, ilk dokmeden once ve stok varsa
-            int key = board.LevelNumber * 1000 + board.GlassCount;
-            if (board.Moves == 0 && startLevelKey != board.LevelNumber) { startLevelKey = board.LevelNumber; startGlassUsedNow = false; }
-            bool showStart = board.Moves == 0 && board.MoveLimit > 0 && !board.Won && board.TapFilter == null && (PHSave.bMoves3 > 0 || (PHSave.bStartGlass > 0 && !startGlassUsedNow));
+            hardBadge.rectTransform.sizeDelta = new Vector2(Mathf.Max(150, hardText.preferredWidth + 40), 44);
+
+            int key = board.C.GetHashCode();
+            if (key != toolsKey) { toolsKey = key; BuildTools(); BuildGoals(); lastCleanPct = -1; lastWaterShown = -1; }
+            RefreshTools();
+            RefreshGoals();
+            RefreshWater();
+
+            bool tut = board.TutorialMode;
+            boostRow.gameObject.SetActive(!tut);
+            StockBadge("wide", PHSave.bWide, WidePrice, board.SuperStrokes);
+            StockBadge("bomb", PHSave.bBomb, BombPrice, board.BombArmed ? -1 : 0);
+            StockBadge("water", PHSave.bWater, WaterPrice, 0);
+            StockBadge("magnet", PHSave.bMagnet, MagnetPrice, 0);
+            SetDim(boostBtns["magnet"], !board.HasMagnetTargets);
+
+            // bolum oncesi cipler: ilk surtmeden once, stok varsa (4. bolumden sonra)
+            bool showStart = !tut && board.Strokes == 0 && !board.Won && !board.IsDaily && board.LevelNumber >= 4 &&
+                             (PHSave.bStartWater > 0 || (PHSave.bStartWide > 0 && board.SuperStrokes == 0));
             startBar.gameObject.SetActive(showStart);
             if (showStart)
             {
-                startMoves.gameObject.SetActive(PHSave.bMoves3 > 0);
-                startGlass.gameObject.SetActive(PHSave.bStartGlass > 0 && !startGlassUsedNow);
-                startMovesN.text = PHSave.bMoves3.ToString();
-                startGlassN.text = PHSave.bStartGlass.ToString();
-                // tek guclendirici varsa ortada dursun
-                bool both = startMoves.gameObject.activeSelf && startGlass.gameObject.activeSelf;
-                ((RectTransform)startMoves.transform).anchoredPosition = new Vector2(both ? -130 : 0, 10);
-                ((RectTransform)startGlass.transform).anchoredPosition = new Vector2(both ? 130 : 0, 10);
+                startWater.gameObject.SetActive(PHSave.bStartWater > 0);
+                startWide.gameObject.SetActive(PHSave.bStartWide > 0 && board.SuperStrokes == 0);
+                startWaterN.text = PHSave.bStartWater.ToString();
+                startWideN.text = PHSave.bStartWide.ToString();
+                bool both = startWater.gameObject.activeSelf && startWide.gameObject.activeSelf;
+                ((RectTransform)startWater.transform).anchoredPosition = new Vector2(both ? -130 : 0, 10);
+                ((RectTransform)startWide.transform).anchoredPosition = new Vector2(both ? 130 : 0, 10);
             }
-            SetDim(glassBtn, board.ExtraGlassUsed);
-            SetDim(undoBtn, !board.CanUndo);
             if (coinCo == null) { shownCoins = PHSave.coins; coinText.text = shownCoins.ToString(); }
         }
 
-        static void StockBadge(Image badge, Text t, int stock, int price)
+        void StockBadge(string key, int stock, int price, int active)
         {
+            var (badge, t) = boostBadges[key];
+            if (active != 0)
+            {
+                t.text = active > 0 ? active.ToString() : "!";
+                badge.color = PHColors.Tea; t.color = PHColors.Cream;
+                badge.rectTransform.sizeDelta = new Vector2(66, 58);
+                return;
+            }
             t.text = stock > 0 ? stock.ToString() : price.ToString();
             badge.color = stock > 0 ? PHColors.Green : PHColors.Gold;
             t.color = stock > 0 ? PHColors.Cream : PHColors.Ink;
             badge.rectTransform.sizeDelta = stock > 0 ? new Vector2(66, 58) : new Vector2(96, 58);
         }
 
-        static void SetDim(Button b, bool dim)
+        static void SetDim(Button b, bool dim) => PHUI.Group(b.gameObject).alpha = dim ? 0.5f : 1f;
+
+        void BuildTools()
         {
-            var g = PHUI.Group(b.gameObject);
-            g.alpha = dim ? 0.55f : 1f;
+            foreach (Transform c in toolRow) Destroy(c.gameObject);
+            toolBtns.Clear();
+            var tools = board.Tools;
+            int n = tools.Count;
+            float d = n >= 6 ? 124 : 138, gap = Mathf.Min(176, 960f / Mathf.Max(1, n));
+            for (int i = 0; i < n; i++)
+            {
+                var t = tools[i];
+                float x = (i - (n - 1) * 0.5f) * gap;
+                var ring = PHUI.Img(toolRow, "Secim", PHArt.Circle, PHColors.Gold);
+                PHUI.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(d + 22, d + 22));
+                var b = PHUI.RoundButton(toolRow, t.ToString(), PHCarpetArt.ToolIcon(t), d, PHColors.Cream, PHColors.TeaDark, () => board.SetTool(t));
+                PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(d, d));
+                var ic = b.transform.Find("Yuz/Ikon") as RectTransform;
+                if (ic) ic.sizeDelta = new Vector2(d * 0.82f, d * 0.82f);
+                SmallLabel(b.transform, PHLoc2.T("tool." + (int)t));
+                toolBtns.Add((t, b, ring));
+            }
+        }
+
+        void RefreshTools()
+        {
+            foreach (var (t, b, ring) in toolBtns)
+            {
+                bool on = t == board.CurrentTool && !board.BombArmed;
+                ring.enabled = on;
+                b.transform.localScale = Vector3.one * (on ? 1.08f : 0.92f);
+                var face = b.transform.Find("Yuz").GetComponent<Image>();
+                face.color = on ? new Color(1f, 0.96f, 0.82f) : PHColors.A(PHColors.Cream, 0.92f);
+            }
+        }
+
+        // hedefler: temizlik yuzdesi + nesne sayaclari (ikon + kalan; bitince yesil onay)
+        void BuildGoals()
+        {
+            foreach (Transform c in goalRow) Destroy(c.gameObject);
+            goalTexts.Clear(); tearGoal = stubGoal = null; cleanText = null;
+            var C = board.C;
+            var items = new List<(string icon, System.Action<Text> bind)>();
+            items.Add(("brush", t => cleanText = t));
+            if (C.Count(ObjKind.Gum) > 0) items.Add(("Obj/ob_gum_green", t => goalTexts[ObjKind.Gum] = t));
+            if (C.Count(ObjKind.Stone) > 0) items.Add(("Obj/ob_stones", t => goalTexts[ObjKind.Stone] = t));
+            if (C.Count(ObjKind.Item) > 0) items.Add(("Obj/it_ring", t => goalTexts[ObjKind.Item] = t));
+            if (C.Count(ObjKind.Knot) > 0) items.Add(("Obj/ob_knot", t => goalTexts[ObjKind.Knot] = t));
+            if (C.StubTotal > 0) items.Add(("Obj/ob_paint_red", t => stubGoal = t));
+            if (C.tears.Count > 0) items.Add(("needle", t => tearGoal = t));
+            float w = items.Count <= 3 ? 230 : items.Count == 4 ? 210 : 172, gap = w + 12;
+            for (int i = 0; i < items.Count; i++)
+            {
+                float cw = i == 0 ? w + 30 : w;
+                float x = (i - (items.Count - 1) * 0.5f) * gap + (i == 0 ? -15 : 15);
+                var chip = PHUI.Img(goalRow, "Hedef", PHArt.Pill, PHColors.A(PHColors.Cream, 0.95f));
+                PHUI.Place(chip.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(cw, 70));
+                PHUI.Stretch(PHUI.Img(chip.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Gold, 0.6f)).rectTransform);
+                var spr = items[i].icon.StartsWith("Obj/") ? PHArt.Get(items[i].icon) : PHArt.Icon(items[i].icon);
+                var ic = PHUI.Img(chip.transform, "Ikon", spr, Color.white);
+                ic.preserveAspect = true;
+                PHUI.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(40, 2), new Vector2(58, 58));
+                var t = PHUI.Txt(chip.transform, "", 30, PHColors.Ink, true);
+                PHUI.Stretch(t.rectTransform, 70, 2, 8, 0);
+                PHUI.Fit(t, 18);
+                var ok = PHUI.Icon(chip.transform, "check", new Vector2(50, 50), Color.white);
+                ok.name = "Onay";
+                PHUI.Place(ok.rectTransform, new Vector2(1, 0.5f), new Vector2(-38, 2), new Vector2(50, 50));
+                ok.enabled = false;
+                items[i].bind(t);
+            }
+        }
+
+        int lastCleanPct = -1;
+        void RefreshGoals()
+        {
+            var C = board.C;
+            if (C == null || cleanText == null) return;
+            int pct = Mathf.Min(100, Mathf.FloorToInt(C.CleanFrac * 100f + 0.001f));
+            bool cleanDone = pct >= C.Def.cleanPct;
+            cleanText.text = cleanDone ? "%" + C.Def.cleanPct : "%" + pct + " / " + C.Def.cleanPct;
+            cleanText.color = cleanDone ? PHColors.GreenDark : PHColors.Ink;
+            Check(cleanText, cleanDone);
+            if (cleanDone && lastCleanPct >= 0 && lastCleanPct < C.Def.cleanPct) StartCoroutine(PHAnim.Punch(cleanText.transform.parent, 0.2f, 0.3f));
+            lastCleanPct = pct;
+            foreach (var kv in goalTexts) SetCount(kv.Value, C.Done(kv.Key), C.Count(kv.Key));
+            if (stubGoal != null) SetCount(stubGoal, C.StubDone, C.StubTotal);
+            if (tearGoal != null) SetCount(tearGoal, C.TearsDone, C.tears.Count);
+        }
+
+        void SetCount(Text t, int done, int total)
+        {
+            string s = done >= total ? "" : (total - done).ToString();
+            if (t.text != s && (t.text != "" || s == "") && t.gameObject.activeInHierarchy) StartCoroutine(PHAnim.Punch(t.transform.parent, 0.18f, 0.3f));
+            t.text = s;
+            t.color = PHColors.Ink;
+            Check(t, done >= total);
+        }
+
+        static void Check(Text t, bool on)
+        {
+            var ok = t.transform.parent.Find("Onay");
+            if (ok) ok.GetComponent<Image>().enabled = on;
+            if (on && t != null && t.text == "") return;
+        }
+
+        void RefreshWater()
+        {
+            float f = board.WaterFrac;
+            waterFill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.04f, f), 1);
+            waterFill.enabled = board.Water > 0.01f;
+            waterFill.color = f > 0.32f ? new Color(0.35f, 0.72f, 1f) : f > 0.14f ? new Color(0.98f, 0.78f, 0.3f) : new Color(0.95f, 0.38f, 0.3f);
+            waterText.text = PHLoc2.F("hud.water", Mathf.CeilToInt(board.Water));
+            if (lastWaterShown >= 0 && f <= 0.14f && lastWaterShown > 0.14f) StartCoroutine(PHAnim.Punch(waterRow, 0.12f, 0.35f));
+            lastWaterShown = f;
+        }
+
+        void OnToolSuggested(Tool t)
+        {
+            foreach (var (tool, b, _) in toolBtns)
+                if (tool == t) StartCoroutine(Pulse(b.transform, 3));
+            PHToast.Show(PHLoc2.F("hud.useTool", PHLoc2.T("tool." + (int)t)), 1.6f);
+        }
+
+        IEnumerator Pulse(Transform tr, int n)
+        {
+            for (int i = 0; i < n; i++) { yield return PHAnim.Punch(tr, 0.2f, 0.32f); yield return new WaitForSecondsRealtime(0.08f); }
         }
 
         // ---- butonlar ----
-
-        void OnUndo()
-        {
-            if (board.Won) return;
-            if (!board.CanUndo) { PHToast.Show(PHLoc.T("undo.nothing")); return; }
-            if (board.UndosLeft <= 0 && PHSave.bUndo > 0)
-            {
-                PHSave.bUndo--; PHSave.Save();
-                board.AddUndos(1);
-            }
-            if (board.UndosLeft <= 0)
-            {
-                PHConfirm.Show(PHLoc.T("undo.buy"), PHLoc2.T("undo.none3"), "undo", UndoPackPrice, () =>
-                {
-                    if (PHApp.I.Spend(UndoPackPrice)) { board.AddUndos(3); board.Undo(); }
-                });
-                return;
-            }
-            board.Undo();
-        }
-
         void OnRestart()
         {
             if (board.Won) return;
-            StartCoroutine(PHAnim.Punch(restartBtn.transform, 0.1f, 0.25f));
             PHApp.I.RestartLevel();
         }
 
         void OnHint()
         {
-            if (board.Won || board.TapFilter != null) return;   // ogretici sirasinda kapali
-            if (board.HintPending) return;
-            if (PHSave.bHint > 0)
-            {
-                board.RequestHint(ok =>
-                {
-                    if (ok) { PHSave.bHint--; PHSave.Save(); Refresh(); }
-                    else if (!board.Won) PHToast.Show(PHLoc.T("hint.none"), 2f);
-                });
-                return;
-            }
-            if (PHSave.coins < HintPrice)
-            {
-                // v1.3: seker yetmiyorsa kisa bir odullu reklamla ucretsiz ipucu
-                if (!PHAds.RewardedReady) { PHApp.I.Spend(HintPrice); return; }   // yetmez: uyari + Carsi
-                PHAsk.Show(PHLoc.T("buy.short"), PHLoc.T("ad.hintB"), PHLoc.T("ad.watch"), () =>
-                    PHAds.ShowRewarded(ok =>
-                    {
-                        if (!ok || board.Won) return;
-                        board.RequestHint(found => { if (!found && !board.Won) PHToast.Show(PHLoc.T("hint.none"), 2f); });
-                    }));
-                return;
-            }
-            board.RequestHint(ok =>
-            {
-                if (ok) PHApp.I.Spend(HintPrice);
-                else if (!board.Won) PHToast.Show(PHLoc.T("hint.none"), 2f);
-            });
+            if (board.Won || board.TutorialMode) return;
+            if (Time.unscaledTime < hintReadyAt) { PHToast.Show(PHLoc2.F("hint.wait", Mathf.CeilToInt(hintReadyAt - Time.unscaledTime)), 1.2f); return; }
+            if (board.ShowHint()) { hintReadyAt = Time.unscaledTime + HintCooldown; PHAudio.Meow(); }
+            else PHToast.Show(PHLoc.T("hint.none"), 1.6f);
         }
 
-        void OnGlass()
+        // ortak: stok varsa kullan; yoksa jetonla al (ya da odullu reklam)
+        void UseOrBuy(string titleKey, string bodyKey, string icon, int price, System.Func<int> stock, System.Action<int> setStock, System.Action use)
         {
             if (board.Won) return;
-            if (board.ExtraGlassUsed) { PHToast.Show(PHLoc.T("glass.used")); return; }
-            if (PHSave.bGlass > 0)
+            if (stock() > 0) { setStock(stock() - 1); PHSave.Save(); use(); Refresh(); return; }
+            PHConfirm.Show(PHLoc2.T(titleKey), PHLoc2.T(bodyKey), icon, price, () =>
             {
-                if (board.AddEmptyGlass()) { PHSave.bGlass--; PHSave.Save(); Refresh(); }
-                return;
-            }
-            PHConfirm.Show(PHLoc.T("glass.buy"), "", "addglass", GlassPrice, () =>
-            {
-                if (PHApp.I.Spend(GlassPrice)) board.AddEmptyGlass();
+                if (PHApp.I.Spend(price)) { use(); Refresh(); }
             },
-            // v1.3: ya da odullu reklam izleyerek ucretsiz
-            PHAds.RewardedReady ? (System.Action)(() => PHAds.ShowRewarded(ok => { if (ok && !board.Won) board.AddEmptyGlass(); })) : null);
+            PHAds.RewardedReady ? (System.Action)(() => PHAds.ShowRewarded(ok => { if (ok && !board.Won) { use(); Refresh(); } })) : null);
         }
 
-        void OnStrainer()
+        void OnWide() => UseOrBuy("b.wide.t", "b.wide.b", "widebrush", WidePrice, () => PHSave.bWide, v => PHSave.bWide = v, () => board.AddSuperStrokes(3));
+
+        void OnBomb()
         {
-            if (board.Won || board.TapFilter != null) return;
-            if (!board.HasHidden) { PHToast.Show(PHLoc2.T("strainer.none"), 1.8f); return; }
-            if (PHSave.bStrainer > 0)
-            {
-                if (board.RevealHidden()) { PHSave.bStrainer--; PHSave.Save(); Refresh(); }
-                return;
-            }
-            PHConfirm.Show(PHLoc2.T("strainer.buy"), PHLoc2.T("strainer.body"), "strainer", StrainerPrice, () =>
-            {
-                if (PHApp.I.Spend(StrainerPrice)) board.RevealHidden();
-            },
-            PHAds.RewardedReady ? (System.Action)(() => PHAds.ShowRewarded(ok => { if (ok && !board.Won) board.RevealHidden(); })) : null);
+            if (board.BombArmed) { board.CancelBomb(); Refresh(); return; }
+            UseOrBuy("b.bomb.t", "b.bomb.b", "steambomb", BombPrice, () => PHSave.bBomb, v => PHSave.bBomb = v,
+                () => { board.ArmBomb(); PHToast.Show(PHLoc2.T("b.bomb.tap"), 2f); });
         }
 
-        // ---- seker sayaci ----
+        void OnWater() => UseOrBuy("b.water.t", "b.water.b", "waterplus", WaterPrice, () => PHSave.bWater, v => PHSave.bWater = v, () => board.AddWater(board.WaterPack, false));
 
+        void OnMagnet()
+        {
+            if (!board.HasMagnetTargets) { PHToast.Show(PHLoc2.T("b.magnet.none"), 1.6f); return; }
+            UseOrBuy("b.magnet.t", "b.magnet.b", "magnet", MagnetPrice, () => PHSave.bMagnet, v => PHSave.bMagnet = v, () => board.UseMagnet());
+        }
+
+        // ---- jeton sayaci ----
         public void AnimateCoinsTo(int target, float delay = 0f)
         {
             if (coinCo != null) StopCoroutine(coinCo);
@@ -441,70 +473,7 @@ namespace PirilHali
             coinCo = null;
         }
 
-        public void PunchCoins()
-        {
-            StartCoroutine(PHAnim.Punch(coinPill, 0.2f, 0.35f));
-        }
-
-        // ---- donguye girdi: ipucu butonu nabiz atar ----
-        void OnLoop()
-        {
-            PHToast.Show(PHLoc.T("loop.nudge"), 2.6f);
-            StartCoroutine(HintPulse());
-        }
-
-        IEnumerator HintPulse()
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                yield return PHAnim.Punch(hintBtn.transform, 0.14f, 0.45f);
-                yield return new WaitForSecondsRealtime(0.25f);
-            }
-        }
-
-        // ---- takildin ----
-
-        void OnStuckChanged()
-        {
-            if (stuckCo != null) StopCoroutine(stuckCo);
-            if (pulseCo != null) { StopCoroutine(pulseCo); pulseCo = null; }
-            stuckCo = StartCoroutine(StuckRoutine(board.IsStuck && !board.Won));
-        }
-
-        IEnumerator StuckRoutine(bool show)
-        {
-            if (show)
-            {
-                yield return new WaitForSecondsRealtime(0.7f);   // dokme animasyonu bitsin
-                if (!board.IsStuck) yield break;
-                stuckTitle.text = PHLoc.T("stuck.title");
-                stuckBody.text = PHLoc.T("stuck.body");
-                stuckCard.gameObject.SetActive(true);
-                PHAudio.Play("sfx_error", 0.4f, 0f, 0.8f);
-                yield return PHAnim.Run(0.35f, t =>
-                {
-                    stuckGroup.alpha = t;
-                    stuckCard.anchoredPosition = new Vector2(0, Mathf.LerpUnclamped(330, 390, PHAnim.OutBack(t)));
-                });
-                pulseCo = StartCoroutine(Pulse());
-            }
-            else if (stuckCard.gameObject.activeSelf)
-            {
-                yield return PHAnim.Run(0.2f, t => stuckGroup.alpha = 1f - t);
-                stuckCard.gameObject.SetActive(false);
-            }
-            stuckCo = null;
-        }
-
-        IEnumerator Pulse()
-        {
-            while (true)
-            {
-                yield return PHAnim.Punch(undoBtn.transform, 0.08f, 0.4f);
-                if (!board.ExtraGlassUsed) yield return PHAnim.Punch(glassBtn.transform, 0.08f, 0.4f);
-                yield return new WaitForSecondsRealtime(1.2f);
-            }
-        }
+        public void PunchCoins() => StartCoroutine(PHAnim.Punch(coinPill, 0.2f, 0.35f));
 
         public void SetVisible(bool v, bool animate = true)
         {

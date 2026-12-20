@@ -9,10 +9,10 @@ namespace PirilHali
     public class PHApp : MonoBehaviour
     {
         public const string PrivacyUrl = "https://dsco-studio.github.io/dedemindeposu/privacy.html";
-        public const int RewardBase = 10, RewardHard = 10, RewardNoUndo = 5;   // v1.x (artik kullanilmiyor)
-        // v2.0 kazanma odulu: normal / zor / cok zor + kalan hamle basina 5 (en fazla 8 hamle)
-        public static readonly int[] TierReward = { 35, 50, 70 };   // 19.12: hamle bonusu kisildi, temel odul biraz artti
-        public const int PerMoveLeft = 2, MovesBonusCap = 10;   // 19.12: bonus fazlaydi (en cok 40 -> 20)
+        // v2.0 Piril Hali kazanma odulu: normal / zor / cok zor + kalan su bonusu (her %5 icin 2 jeton, en fazla 20)
+        public static readonly int[] TierReward = { 35, 50, 70 };
+        public const int PerWater5 = 2, WaterBonusCap = 20;
+        public static int WaterBonus(float frac) => Mathf.Min(WaterBonusCap, Mathf.FloorToInt(frac * 20f) * PerWater5);
         public const int DailyBase = 25;
         // seri bonusu: gun sayisi x 5, en fazla +50
         public static int DailyBonus(int streak) => Mathf.Clamp(streak * 5, 0, 50);
@@ -30,7 +30,6 @@ namespace PirilHali
         RectTransform canvasRt, safe;
         PHHome home;
         PHTutorial tutorial;
-        bool brewedToastShown;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -62,25 +61,16 @@ namespace PirilHali
 
             if (PHDebugTour.ShotDir != null) Debug.Log("EKRAN_TURU: init tahta_arayuz");
             Board.LevelWon += OnLevelWon;
-            Board.MovesRanOut += () => PHOutOfMoves.Show();          // v2.0: hamle siniri
-            Board.Brewed += OnBrewed;
-            Board.ComboHit += (c, p) =>
-            {
-                PHCombo.Show(c, p, cam);
-                if (c >= 3) { PHSave.combo3++; PHSave.Save(); PHAchievements.Check(); }
-            };
-            Board.SugarMelted += k => { PHSave.sugarMelted += k; PHSave.Save(); PHAchievements.Check(); };
-            Board.LidOpened += () => { PHSave.lidsOpened++; PHSave.Save(); PHAchievements.Check(); };
+            Board.MovesRanOut += () => PHOutOfMoves.Show();          // v2.0: su bitti
 
             Board.LoadLevel(PHSave.level);
-            Board.SetGlassesVisible(false);
+            Board.SetVisible(false);
             Board.InputLocked = true;
             if (PHDebugTour.ShotDir != null) Debug.Log("EKRAN_TURU: init bolum");
             Hud.SetVisible(false, false);
             home.Show(true);
             PHAudio.ApplyAmbience();
             StartCoroutine(PHAnim.Delay(1.5f, () => PHAchievements.Check()));   // onceki ilerlemeye gore kazanilmis rozetler
-            StartCoroutine(PHGameCenter.Authenticate());                          // v1.2: Game Center (yalnizca iOS)
             if (PHDebugTour.ShotDir != null) Debug.Log("EKRAN_TURU: init ana_sayfa");
             PHStore.Init();                                                       // v1.3: "Reklamlari kaldir" satin almasi
             StartCoroutine(PHAnim.Delay(2.5f, () => PHAds.Init()));              // v1.3: onay penceresi acilis animasyonundan sonra
@@ -127,7 +117,7 @@ namespace PirilHali
             }
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.16f, 0.22f, 0.15f);
+            cam.backgroundColor = new Color(0.22f, 0.18f, 0.14f);
         }
 
         static void EnsureEventSystem()
@@ -154,14 +144,7 @@ namespace PirilHali
             go.AddComponent<GraphicRaycaster>();
             canvasRt = (RectTransform)go.transform;
 
-            // tahtaya dokunma alani (en altta: butonlar onu ezer)
-            var tapRt = PHUI.Rect(canvasRt, "DokunmaAlani");
-            PHUI.Stretch(tapRt);
-            tapRt.gameObject.AddComponent<CanvasRenderer>();
-            var tap = tapRt.gameObject.AddComponent<PHTapArea>();
-            tap.color = new Color(0, 0, 0, 0);
-            tap.OnTap = p => Board.OnTap(p);
-
+            // (v2.0: tahta parmagi kendisi okur; arayuz ustundeyse surtme baslamaz)
             safe = PHUI.Rect(canvasRt, "GuvenliAlan");
             PHUI.Stretch(safe);
             safe.gameObject.AddComponent<PHSafeArea>();
@@ -169,7 +152,6 @@ namespace PirilHali
             Hud = PHHud.Create(safe, Board);
             home = PHHome.Create(canvasRt, safe);
 
-            PHCombo.Init(canvasRt);
             ModalRoot = PHUI.Rect(canvasRt, "Pencereler");
             PHUI.Stretch(ModalRoot);
             PHToast.Create(canvasRt);
@@ -228,68 +210,37 @@ namespace PirilHali
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && kb.f8Key.wasPressedThisFrame) DumpScene();
             if (kb != null && kb.f2Key.wasPressedThisFrame && !HomeOpen) Board.DebugWin();
-            // C: yonlendirmeyi (seker/kapak) yeniden goster
-            if (kb != null && kb.cKey.wasPressedThisFrame && !HomeOpen)
-                Board.Coach(PHLevels.HasTimers(Board.Def) ? PHIntroCard.Timer : PHLevels.HasLids(Board.Def) ? PHIntroCard.Lid : PHIntroCard.Sugar);
-            // Home: siradaki muzik parcasina gec
             if (kb != null && kb.homeKey.wasPressedThisFrame) { PHAudio.DebugNextTrack(); Debug.Log("Piril Hali muzik: " + PHAudio.NowPlaying); }
-            // End: cozucu bolumu kendisi oynar (mekanikleri uctan uca denemek icin)
+            // End: bolumu kendisi oynar (ipucu yolunu izler)
             if (kb != null && kb.endKey.wasPressedThisFrame && !HomeOpen) Board.DebugAutoSolve();
-            // F1: +100 seker (ozellikleri denemek icin)
+            // F9: suyu bitir (su bitti penceresi)
+            if (kb != null && kb.f9Key.wasPressedThisFrame && !HomeOpen) Board.DebugEmptyWater();
             if (kb != null && kb.f1Key.wasPressedThisFrame)
             {
                 PHSave.coins += 100; PHSave.Save();
                 Hud.AnimateCoinsTo(PHSave.coins);
                 home.Refresh();
-                PHToast.Show("+100 şeker (test)", 1f);
+                PHToast.Show("+100 jeton (test)", 1f);
             }
-            // gelistirme kisayollari: F5 sonraki bolum, F6 bolum 16, F7 bolum 31, F4 bolum 100
-            int jump = 0;
-            if (kb != null && kb.tKey.wasPressedThisFrame) jump = 126;
-            // Y (gecici): 7 Ara 21:50'de editorde silinen test kaydinin bilinen kismini geri yukler
-            if (kb != null && kb.yKey.wasPressedThisFrame)
-            {
-                PHSave.level = 107; PHSave.coins = 900; PHSave.owned = "g_gold,s_iznik,d_teapot";
-                PHSave.selGlass = "g_gold"; PHSave.selSaucer = "s_iznik"; PHSave.selDecor = "d_teapot";
-                PHSave.tutorialDone = 31; PHSave.dailyLast = PHSave.Today; PHSave.dailyStreak = 1; PHSave.dailyBest = Mathf.Max(1, PHSave.dailyBest);
-                PHSave.bookSeen = 1; PHSave.stars = "";
-                PHSave.Save();
-                PHToast.Show("Test kaydı geri yüklendi (Bölüm 107)", 2f);
-                ShowHome();
-                PHAchievements.Check();
-            }   // v1.2: T = Bolum 126 (demlenen bardak tanitimi)
-            if (kb != null && kb.f5Key.wasPressedThisFrame) jump = Board.LevelNumber + 1;
-            if (kb != null && kb.f6Key.wasPressedThisFrame) jump = 16;
-            if (kb != null && kb.f7Key.wasPressedThisFrame) jump = 31;
-            if (kb != null && kb.pageUpKey.wasPressedThisFrame) jump = 61;       // seker kupu
-            if (kb != null && kb.pageDownKey.wasPressedThisFrame) jump = 101;    // kapakli bardak
-            if (kb != null && kb.f4Key.wasPressedThisFrame) jump = 100;
-            if (kb != null && kb.f3Key.wasPressedThisFrame) jump = 151;              // usta modu
-            if (kb != null && kb.f9Key.wasPressedThisFrame && !HomeOpen) Board.DebugStuck();
-            // N: "Reklamlari kaldir" satin alimini ac/kapat (yalnizca test)
-            if (kb != null && kb.nKey.wasPressedThisFrame)
-            {
-                PHSave.noAds = !PHSave.noAds;
-                PHSave.Save();
-                PHToast.Show("noAds = " + PHSave.noAds, 1.5f);
-            }
-            // F12: kombo yazilarini dene (Guzel / Harika / Ustalik)
-            if (kb != null && kb.f12Key.wasPressedThisFrame && !HomeOpen) Board.DebugCombo();
-            // F10: gunun cayini yeniden oynanabilir yap · F11: dunu oynamis gibi 6 gunluk seri
+            if (kb != null && kb.nKey.wasPressedThisFrame) { PHSave.noAds = !PHSave.noAds; PHSave.Save(); PHToast.Show("noAds = " + PHSave.noAds, 1.5f); }
             if (kb != null && kb.f10Key.wasPressedThisFrame)
             {
                 if (PHSave.dailyLast == PHSave.Today) { PHSave.dailyLast = PHSave.Yesterday; PHSave.dailyStreak = Mathf.Max(0, PHSave.dailyStreak - 1); }
-                PHSave.Save(); home.Refresh(); PHToast.Show("Günün çayı sıfırlandı (test)", 1f);
+                PHSave.Save(); home.Refresh(); PHToast.Show("Günün halısı sıfırlandı (test)", 1f);
             }
-            if (kb != null && kb.f11Key.wasPressedThisFrame)
-            {
-                PHSave.dailyLast = PHSave.Yesterday; PHSave.dailyStreak = 6; PHSave.dailyBest = Mathf.Max(PHSave.dailyBest, 6);
-                PHSave.Save(); home.Refresh(); PHToast.Show("Seri: dün, 6 gün (test)", 1f);
-            }
+            // F5 sonraki bolum, F3-F7/PageUp/PageDown: mekanik tanitim bolumleri
+            int jump = 0;
+            if (kb != null && kb.f5Key.wasPressedThisFrame) jump = Board.LevelNumber + 1;
+            if (kb != null && kb.f3Key.wasPressedThisFrame) jump = 6;
+            if (kb != null && kb.f4Key.wasPressedThisFrame) jump = 41;
+            if (kb != null && kb.f6Key.wasPressedThisFrame) jump = 101;
+            if (kb != null && kb.f7Key.wasPressedThisFrame) jump = 161;
+            if (kb != null && kb.pageUpKey.wasPressedThisFrame) jump = 201;
+            if (kb != null && kb.pageDownKey.wasPressedThisFrame) jump = 251;
             if (jump > 0)
             {
-                PHSave.level = jump; PHSave.Save();
-                if (tutorial != null) { Board.TapFilter = null; Destroy(tutorial.gameObject); }
+                PHSave.level = Mathf.Max(PHSave.level, jump); PHSave.Save();
+                if (tutorial != null) { Board.TutorialMode = false; Destroy(tutorial.gameObject); }
                 foreach (var m in ModalRoot.GetComponentsInChildren<PHModal>()) Destroy(m.gameObject);
                 if (HomeOpen) home.Hide();
                 Hud.SetVisible(true);
@@ -315,8 +266,6 @@ namespace PirilHali
                               " col=" + sr.color + " ord=" + sr.sortingOrder + " grp=" + (sg ? sg.sortingOrder.ToString() : "-") +
                               " mask=" + sr.maskInteraction + " pos=" + t.position + " lscale=" + t.lossyScale + " mat=" + (sr.sharedMaterial ? sr.sharedMaterial.name : "-"));
             }
-            foreach (var m in Board.GetComponentsInChildren<SpriteMask>(true))
-                sb.AppendLine("MASK " + m.transform.parent.parent.name + " range=" + m.isCustomRangeActive + " " + m.backSortingOrder + ".." + m.frontSortingOrder + " spr=" + (m.sprite ? m.sprite.name : "-"));
             System.IO.Directory.CreateDirectory("Screenshots");
             System.IO.File.WriteAllText("Screenshots/dump.txt", sb.ToString());
             Debug.Log("Piril Hali: dump yazildi");
@@ -351,9 +300,10 @@ namespace PirilHali
 
         public void Play()
         {
+            PHAudio.SetGameMusic(true);
             home.Hide();
             Hud.SetVisible(true);
-            Board.LoadLevel(PHSave.level);       // bardaklar dusme animasyonuyla gelir
+            Board.LoadLevel(PHSave.level);       // hali dusme animasyonuyla gelir
             Board.InputLocked = false;
             OnLevelStarted();
         }
@@ -361,6 +311,7 @@ namespace PirilHali
         // gunun cayi: ilerlemeyi (PHSave.level) degistirmez
         public void PlayDaily()
         {
+            PHAudio.SetGameMusic(true);
             home.Hide();
             Hud.SetVisible(true);
             Board.LoadDaily(PHLevels.GetDaily(PHSave.Today));
@@ -371,11 +322,12 @@ namespace PirilHali
         public void ShowHome()
         {
             if (tutorial != null) Destroy(tutorial.gameObject);
-            Board.Deselect();
+            Board.TutorialMode = false;
+            PHAudio.SetGameMusic(false);
             Board.InputLocked = true;
             Hud.SetVisible(false);
             Board.LoadLevel(PHSave.level);
-            Board.SetGlassesVisible(false);
+            Board.SetVisible(false);
             Board.InputLocked = true;
             home.Show(true);
             Wake();
@@ -391,55 +343,28 @@ namespace PirilHali
 
         void OnLevelStarted()
         {
-            // ogretici yalniz 1. bolumde: baska bolum acilirsa (ornegin haritadan) kalinti balon/isaretci kalmasin
-            if (tutorial != null && (Board.LevelNumber != 1 || Board.IsDaily)) { Board.TapFilter = null; Destroy(tutorial.gameObject); tutorial = null; }
-            brewedToastShown = false;
+            // ogretici yalniz 1. bolumde
+            if (tutorial != null && (Board.LevelNumber != 1 || Board.IsDaily)) { Board.TutorialMode = false; Destroy(tutorial.gameObject); tutorial = null; }
             var d = Board.Def;
-            if (Board.LevelNumber == 1 && (PHSave.tutorialDone & 1) == 0)
+            if (Board.LevelNumber == 1 && !Board.IsDaily && (PHSave.tutorialDone & (1 << 21)) == 0)
             {
                 tutorial = PHTutorial.Run(safe, Board, cam);
                 return;
             }
-            bool hasHidden = d.h != null && d.h.Length > 0;
-            if (hasHidden && (PHSave.tutorialDone & 2) == 0)
+            // yeni mekanik: Pamuk anlatir, sonra hali uzerinde gosterir
+            if (d.intro >= 1 && (PHSave.tutorialDone & (1 << d.intro)) == 0)
             {
-                PHIntroCard.Show(false, () => { PHSave.tutorialDone |= 2; PHSave.Save(); });
+                int m = d.intro;
+                Board.InputLocked = true;
+                PHIntroCard.Show(m, () => { PHSave.tutorialDone |= 1 << m; PHSave.Save(); Board.InputLocked = false; Board.Coach(m); });
                 return;
             }
-            if (PHLevels.HasMix(d) && (PHSave.tutorialDone & 4) == 0)
+            // su deposu: ilk kez 2. bolumde kisa aciklama
+            if (Board.LevelNumber >= 2 && (PHSave.tutorialDone & (1 << 20)) == 0)
             {
-                PHIntroCard.Show(true, () => { PHSave.tutorialDone |= 4; PHSave.Save(); });
-                return;
+                Board.InputLocked = true;
+                PHIntroCard.Show(PHIntroCard.Water, () => { PHSave.tutorialDone |= 1 << 20; PHSave.Save(); Board.InputLocked = false; });
             }
-            if (PHLevels.HasSugar(d) && (PHSave.tutorialDone & 8) == 0)
-            {
-                PHIntroCard.Show(PHIntroCard.Sugar, () => { PHSave.tutorialDone |= 8; PHSave.Save(); Board.Coach(PHIntroCard.Sugar); });
-                return;
-            }
-            if (PHLevels.HasLids(d) && (PHSave.tutorialDone & 16) == 0)
-            {
-                PHIntroCard.Show(PHIntroCard.Lid, () => { PHSave.tutorialDone |= 16; PHSave.Save(); Board.Coach(PHIntroCard.Lid); });
-                return;
-            }
-            // v2.0: hamle siniri ilk kez (ogreticiden sonraki ilk sinirli bolum): kisa aciklama
-            if (Board.MoveLimit > 0 && Board.LevelNumber >= 2 && (PHSave.tutorialDone & 64) == 0)
-            {
-                PHAsk.Show(PHLoc2.T("tip.moves.t"), PHLoc2.F("tip.moves.b", PerMoveLeft), PHLoc2.T("tip.ok"), () => { }, true);
-                PHSave.tutorialDone |= 64; PHSave.Save();
-                return;
-            }
-            // v1.2: demlenen bardak (sayacli kapak)
-            if (PHLevels.HasTimers(d) && (PHSave.tutorialDone & 32) == 0)
-            {
-                PHIntroCard.Show(PHIntroCard.Timer, () => { PHSave.tutorialDone |= 32; PHSave.Save(); Board.Coach(PHIntroCard.Timer); });
-            }
-        }
-
-        void OnBrewed()
-        {
-            if (brewedToastShown) return;
-            brewedToastShown = true;
-            PHToast.Show(PHLoc.T("toast.brewed"), 1.4f);
         }
 
         void OnLevelWon()
@@ -448,36 +373,36 @@ namespace PirilHali
             int n = Board.LevelNumber;
             bool replay = n < PHSave.level && n <= PHLevels.Count;
             bool hard = PHLevels.IsHard(Board.Def);
-            int stars = PHLevels.StarsFor(Board.Def.par, Board.Moves, Board.Assisted);
+            int stars = PHLevels.StarsFor(Board.WaterFrac, false);
             int reward, bonus;
             if (replay)
             {
-                // tekrar oynama: ilerleme degismez, yalnizca kazanilan yeni yildiz basina 5 seker
                 int gained = Mathf.Max(0, stars - PHSave.StarsOf(n));
                 reward = gained * 5;
                 bonus = 0;
             }
             else
             {
-                // v2.0: zorluk odulu + kalan hamle bonusu; "temiz seri" yine yardimsiz bitirmeyle
                 reward = TierReward[PHLevels.TierOf(Board.Def)];
-                bonus = Board.MoveLimit > 0 ? PerMoveLeft * Mathf.Min(Board.MovesLeft, MovesBonusCap) : 0;
-                if (!Board.Assisted) { PHSave.streak++; PHSave.bestStreak = Mathf.Max(PHSave.bestStreak, PHSave.streak); }
+                bonus = WaterBonus(Board.WaterFrac);
+                if (!Board.UsedBoosters) { PHSave.streak++; PHSave.bestStreak = Mathf.Max(PHSave.bestStreak, PHSave.streak); }
                 else PHSave.streak = 0;
                 PHSave.level = Mathf.Max(PHSave.level, n + 1);
             }
             PHSave.coins += reward + bonus;
-            // v2.0: her 10 bolumde kucuk seker kesesi
             int purse = !replay && n % PHJourney.PurseEvery == 0 ? PHJourney.PurseCoins : 0;
             PHSave.coins += purse;
             PHSave.SetStars(n, stars);
             PHSave.levelsPlayed++;
+            PHSave.stCarpets++;
+            PHSave.stStubborn += Board.C.StubTotal;
+            if (stars >= 3) PHSave.stPerfect++;
+            int albumNew = PHAlbum.Collect(Board.Def.carpet);
             PHSave.Save();
-            PHGameCenter.Sync();
             Wake();
-            if (tutorial != null) Destroy(tutorial.gameObject);
+            if (tutorial != null) { Board.TutorialMode = false; Destroy(tutorial.gameObject); }
             var unlocked = replay ? null : PHCollection.UnlockedAt(n);
-            int mile = !replay && (n == 50 || n == 100 || n == PHLevels.Count) && (PHSave.milestones & MileBit(n)) == 0 ? n : 0;
+            int mile = !replay && (n == 100 || n == 240 || n == PHLevels.Count) && (PHSave.milestones & MileBit(n)) == 0 ? n : 0;
             int next = replay && n + 1 < PHSave.level ? n + 1 : PHSave.level;
             PHWin.Show(n, hard, reward, bonus, PHSave.streak, stars, () =>
             {
@@ -486,16 +411,12 @@ namespace PirilHali
                     Board.InputLocked = false;
                     Hud.Refresh();
                     OnLevelStarted();
-                    if (unlocked != null) PHToast.Show(PHLoc.F("col.unlocked", PHLoc.T(unlocked.NameKey)), 2.4f);
+                    if (unlocked != null) PHToast.Show(PHLoc2.F("shopd.unlocked", PHLoc2.T(unlocked.NameKey)), 2.4f);
                     PHAchievements.Check();
                     MaybeAskReview(n, replay);
                 });
-                // v1.3: 10. bolumden sonra en az 3 bolumde bir gecis reklami (reklamsiz satin alindiysa hic)
                 System.Action go = () => PHAds.AfterLevel(n, go0);
-                // v1.2: her 10 bolumde Cay Defteri'ne yeni sayfa
-                int page = replay ? -1 : PHTeaBook.PageForLevel(n);
-                System.Action withBook0 = page >= 0 ? () => PHBookCard.Show(page, go) : go;
-                // v2.0: duraga varildiysa once durak kutlamasi (odul ClaimReached icinde verilir)
+                System.Action withBook0 = albumNew >= 0 ? () => PHBookCard.Show(albumNew, go) : go;
                 int stop = replay ? -1 : PHJourney.ClaimReached();
                 System.Action withBook = stop >= 0 ? () => PHStopCard.Show(stop, () => { Hud.AnimateCoinsTo(PHSave.coins); withBook0(); }) : withBook0;
                 if (purse > 0) PHToast.Show(PHLoc2.F("purse", purse), 1.8f);
@@ -504,8 +425,8 @@ namespace PirilHali
             });
         }
 
-        public static int MileBit(int n) => n == 50 ? 1 : n == 100 ? 2 : n == 150 ? 4 : 8;   // 8 = v2.0 son bolum (500)
-        public static int MileReward(int n) => n == 50 ? 300 : n == 100 ? 600 : 2000;   // v2.0 ekonomisi (x3)
+        public static int MileBit(int n) => n == 100 ? 1 : n == 240 ? 2 : 4;
+        public static int MileReward(int n) => n == 100 ? 500 : n == 240 ? 1000 : 2500;
 
         // magaza puan istegi: 20. ve 60. bolumden sonra birer kez (Apple kendi sinirlar; veri toplanmaz)
         void MaybeAskReview(int n, bool replay)
@@ -528,10 +449,10 @@ namespace PirilHali
         // bolum haritasindan secilen bolum (bitmis bolum = tekrar oynama)
         public void PlayLevel(int n)
         {
+            PHAudio.SetGameMusic(true);
             home.Hide();
             Hud.SetVisible(true);
             Board.LoadLevel(n);
-            Board.SetGlassesVisible(true);
             Board.InputLocked = false;
             OnLevelStarted();
         }
@@ -569,8 +490,8 @@ namespace PirilHali
                 PHSave.stDaily++;
             }
             PHSave.levelsPlayed++;
+            PHSave.stCarpets++;
             PHSave.Save();
-            PHGameCenter.Sync();
             Wake();
             PHPush.Reschedule();
             PHDailyWin.Show(reward, bonus, PHSave.dailyStreak, () => { ShowHome(); PHAchievements.Check(); PHPush.AskOnce(); });
@@ -617,7 +538,6 @@ namespace PirilHali
         public void OpenSettings(bool fromGame)
         {
             if (ModalCount() > 0) return;
-            Board.Deselect();
             PHSettings.Show(fromGame);
         }
 

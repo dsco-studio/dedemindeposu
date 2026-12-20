@@ -53,66 +53,6 @@ namespace PirilHali
             }
         }
 
-        // sivi hacim golgesi: kenarlar koyu, sol ortada hafif parlaklik (koddan uretilir)
-        static Sprite shade;
-        public const int ShadeW = 64;
-        public static Sprite LiquidShade
-        {
-            get
-            {
-                if (shade != null) return shade;
-                var tex = new Texture2D(ShadeW, 1, TextureFormat.RGBA32, false);
-                tex.wrapMode = TextureWrapMode.Clamp;
-                tex.filterMode = FilterMode.Bilinear;
-                for (int x = 0; x < ShadeW; x++)
-                {
-                    float u = x / (ShadeW - 1f) * 2f - 1f;
-                    float dark = Mathf.Pow(Mathf.Abs(u), 2.2f) * 0.5f;
-                    float hl = Mathf.Exp(-Mathf.Pow((u + 0.38f) / 0.16f, 2f)) * 0.26f;
-                    // koyu ve parlak katmani tek renkte birlestir (once koyu, ustune beyaz)
-                    float a = hl + dark * (1f - hl);
-                    float v = a > 0.0001f ? hl / a : 0f;
-                    tex.SetPixel(x, 0, new Color(v, v, v, a));
-                }
-                tex.Apply();
-                shade = Sprite.Create(tex, new Rect(0, 0, ShadeW, 1), new Vector2(0.5f, 0f), ShadeW / 2.2f, 0, SpriteMeshType.FullRect);
-                shade.name = "liquid_shade_rt";
-                return shade;
-            }
-        }
-
-        // sivi katmani isigi: yatay degrade, nx = -1.5..1.5 (bardak ic yaricapina gore).
-        // Silindir govde, kenarlar koyu, sol tarafta parlama, sagda arkadan gelen isik. Opak.
-        static Sprite band;
-        public const int BandW = 256;
-        public const float BandSpan = 3f;                 // nx araligi
-        public static Sprite LiquidBand
-        {
-            get
-            {
-                if (band != null) return band;
-                var tex = new Texture2D(BandW, 1, TextureFormat.RGBA32, false);
-                tex.wrapMode = TextureWrapMode.Clamp;
-                tex.filterMode = FilterMode.Bilinear;
-                for (int x = 0; x < BandW; x++)
-                {
-                    float nx = ((x + 0.5f) / BandW - 0.5f) * BandSpan;
-                    float a = Mathf.Min(1f, Mathf.Abs(nx));
-                    float body = 0.50f + 0.42f * Mathf.Pow(Mathf.Sqrt(Mathf.Max(0f, 1f - a * a)), 0.8f);
-                    body *= 1f - 0.50f * Mathf.Pow(Mathf.Clamp01((a - 0.70f) / 0.30f), 1.3f);   // v2.0: kenarlar daha koyu (silindir)
-                    body += 0.10f * Mathf.Exp(-Mathf.Pow((nx - 0.55f) / 0.25f, 2f));
-                    body += 0.20f * Mathf.Exp(-Mathf.Pow((nx + 0.42f) / 0.08f, 2f));
-                    float v = Mathf.Min(1f, body);
-                    tex.SetPixel(x, 0, new Color(v, v, v, 1f));
-                }
-                tex.Apply();
-                // genislik 1 birim = 1 yaricap (olcek x = yaricap)
-                band = Sprite.Create(tex, new Rect(0, 0, BandW, 1), new Vector2(0.5f, 0.5f), BandW / BandSpan, 0, SpriteMeshType.FullRect);
-                band.name = "liquid_band_rt";
-                return band;
-            }
-        }
-
         public static Sprite Round => Get("ui_round", 48f);
         public static Sprite Btn3D => Get("ui_btn", 60f);
         public static Sprite BtnCircle => Get("ui_btn_circle");
@@ -136,9 +76,10 @@ namespace PirilHali
         // istenen rengin yalnizca saydamligi kullanilir. Listede olmayanlar eski beyaz (renklendirilen) simgelerdir.
         static readonly System.Collections.Generic.HashSet<string> colorIcons = new System.Collections.Generic.HashSet<string>
         {
-            "undo", "strainer", "addglass", "hint", "settings", "sugar", "star", "lock", "map", "gift", "shop", "video", "music",
+            "undo", "hint", "settings", "coin", "coins", "star", "lock", "map", "gift", "shop", "video", "music",
             "sound_on", "sound_off", "home", "moves", "close", "check", "restart", "share", "stats", "book", "collection", "daily",
-            "globe", "vibrate", "eye", "help", "trophy", "purse", "tea", "leaf", "coin_base", "cloth", "pin", "samovar", "teapot", "emptyglass", "adfilm", "chest", "lantern", "key", "ice", "sparkle2",
+            "globe", "vibrate", "eye", "help", "trophy", "purse", "coin_base", "cloth", "pin", "adfilm", "chest", "lantern", "key", "sparkle2",
+            "brush", "hose", "spray", "roller", "scraper", "steam", "comb", "needle", "magnet", "widebrush", "steambomb", "waterplus", "tank", "sponge",
         };
         public static bool IsColorIcon(string n) => colorIcons.Contains(n);
 

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace PirilHali
 {
-    // v2.0: Cay yolculugu haritasi. 8 durak (Rize -> Istanbul) alt alta kartlar halinde; ustte Istanbul, altta Rize
+    // v2.0: Hali yolculugu haritasi. 8 durak (Usak -> Kapalicarsi) alt alta kartlar halinde; ustte Istanbul, altta Rize
     // (yolculuk asagidan yukari). Acik duraga dokununca o duragin bolumleri (PHLevelMap) acilir.
     public class PHJourneyMap : PHModal
     {
@@ -40,7 +40,7 @@ namespace PirilHali
             sr.decelerationRate = 0.12f;
 
             int n = PHJourney.Count, cur = PHJourney.CurrentStop;
-            // ustte son durak (Istanbul), altta ilk (Rize)
+            // ustte son durak (Kapalicarsi), altta ilk (Usak)
             for (int k = 0; k < n; k++)
             {
                 int stop = n - 1 - k;
@@ -145,7 +145,7 @@ namespace PirilHali
         }
     }
 
-    // v2.0: Durak kutlamasi: sehir resmi, "X'e vardin!", cay bilgisi, odul.
+    // v2.0: Durak kutlamasi: sehir resmi, "X.e vardin!", sehir bilgisi, odul.
     public class PHStopCard : PHModal
     {
         public static void Show(int stop, Action onDone)
@@ -170,11 +170,11 @@ namespace PirilHali
             // odul satiri
             var row = PHUI.Rect(cardBg.transform, "Odul");
             PHUI.Place(row, new Vector2(0.5f, 0), new Vector2(0, 330), new Vector2(760, 110));
-            var sg = PHUI.Icon(row, "sugar", new Vector2(96, 96), Color.white);
+            var sg = PHUI.Icon(row, "coin", new Vector2(96, 96), Color.white);
             PHUI.Place(sg.rectTransform, new Vector2(0, 0.5f), new Vector2(60, 0), new Vector2(96, 96));
             var amt = PHUI.Txt(row, "+" + PHJourney.StopBonus, 56, PHColors.Ink, true, TextAnchor.MiddleLeft);
             PHUI.Place(amt.rectTransform, new Vector2(0, 0.5f), new Vector2(120, 0), new Vector2(220, 90), new Vector2(0, 0.5f));
-            string[] ic = { "undo", "strainer", "addglass", "hint" };
+            string[] ic = { "widebrush", "steambomb", "waterplus", "magnet" };
             for (int i = 0; i < ic.Length; i++)
             {
                 var b = PHUI.Icon(row, ic[i], new Vector2(84, 84), Color.white);

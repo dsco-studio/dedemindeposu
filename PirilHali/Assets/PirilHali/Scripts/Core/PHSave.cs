@@ -2,108 +2,103 @@ using UnityEngine;
 
 namespace PirilHali
 {
-    // Oyuncu ilerlemesi ve ayarlar (cihazda, PlayerPrefs).
+    // Oyuncu ilerlemesi ve ayarlar (cihazda, PlayerPrefs). Piril Hali 2.0 (eski Dedemin Deposu kaydi "dd3_" ile okunur:
+    // reklamsiz satin alimi korunur, eski oyuncuya hos geldin hediyesi verilir).
     public static class PHSave
     {
-        const string P = "co1_";
+        const string P = "ph2_";
 
         public static int level = 1;          // oynanacak bolum
         public static int coins;
-        public static int undos = 5;          // bolum basina yenilenir
-        public static bool sfx = true, ambience = true, haptics = true, music = true, colorblind = false;
+        public static bool sfx = true, haptics = true, music = true;
+        public static bool ambience = false, colorblind = false;     // (eski arayuz alanlari; kullanilmiyor)
         public static string lang = "tr";
-        public static int tutorialDone;       // bit maskesi: 1=ilk bolum, 2=buhar, 4=demleme, 8=seker, 16=kapak
+        public static int tutorialDone;       // bit maskesi: 1<<mekanik (tanitim karti), 1<<20 su ipucu, 1<<21 ilk ogretici
         public static int levelsPlayed;
-        public static int bestStreak, streak; // hic geri almadan ust uste
-        // gunluk cay: son tamamlanan gun (yyyyMMdd), ust uste gun serisi, en iyi seri
-        public static int dailyLast, dailyStreak, dailyBest;
-
-        // koleksiyon: sahip olunan urunler (virgullu id), secili bardak/tabak/masa
-        public static string owned = "";
-        public static string selGlass = "g_classic", selSaucer = "s_red", selTable = "t_oak";
-        // yildizlar: bolum basina en iyi yildiz, karakter dizisi ('0'..'3'), indeks = bolum-1
-        public static string stars = "";
-        // v1.1: hatirlatma, puan istegi, kilometre taslari, basarimlar, sayaclar, secili sus
+        public static int bestStreak, streak; // guclendirici kullanmadan ust uste kazanma
+        public static int dailyLast, dailyStreak, dailyBest;           // gunun halisi
+        public static string stars = "";      // bolum basina en iyi yildiz ('0'..'3'), indeks = bolum-1
         public static bool remind, remindAsked;
-        public static bool noAds;             // 'Reklamlari kaldir' satin alindi
-        public static int interCount;         // gosterilen gecis reklami sayisi
-        public static int rated;              // bit: 1 = 20. bolum, 2 = 60. bolum puan istegi yapildi
-        public static int milestones;         // bit: 1 = 50, 2 = 100, 4 = 150 kutlamasi verildi
-        public static string ach = "";        // kazanilan basarimlar (virgullu id)
-        public static int sugarMelted, lidsOpened, combo3;
-        public static string selDecor = "d_none";
-        public static long savedAt;           // son kayit zamani (UTC tick), iCloud birlestirmesi icin
-        // v1.2: hareketi azalt (erisilebilirlik), istatistikler, Cay Defteri
+        public static bool noAds;
+        public static int interCount;
+        public static int rated;
+        public static int milestones;         // bit: 1=durak 1 ... (kutlamalar)
+        public static string ach = "";        // kazanilan rozetler (virgullu id)
+        public static long savedAt;
         public static bool reduceMotion;
-        public static int stPours, stGlasses, stBrews, stHints, stUndos, stDaily, stSeconds;
-        public static int bookSeen;           // bit maskesi: okunmus Cay Defteri kartlari
-        // v2.0: tasima bayragi (1 = eski kayit yeni ekonomiye tasindi), cay yolculugu (odulu verilen duraklar, bit),
-        // guclendirici stoklari, 30 gunluk hediye takvimi
+        // istatistikler
+        public static int stCarpets, stGum, stItems, stStones, stKnots, stTears, stStubborn, stHints, stDaily, stSeconds, stPerfect;
+        public static int bookSeen;           // okunmus album kartlari (bit)
+        public static int album;              // temizlenmis hali turleri (bit, PHCarpetArt sirasi)
+        public static int decor;              // dukkana yerlestirilen esyalar (bit, PHShopDecor sirasi)
+        public static int itemsSeen;          // bulunan kayip esya turleri (bit)
         public static int v2;
-        public static int journey;
-        public static int bUndo, bStrainer, bGlass, bHint, bMoves3, bFog, bStartGlass;
-        public static int giftDay, giftLast;   // siradaki gun (0..29), son alinan tarih (yyyyMMdd)
-        // kayit yuklenmeden (or. editorde Play sirasinda kod yeniden derlenince statikler sifirlanir) ASLA yazma:
-        // yoksa varsayilan degerler oyuncunun kaydinin ustune yazilir (7 Ara 21:50'de editorde yasandi).
+        public static int journey;            // odulu verilen duraklar (bit)
+        // guclendiriciler: oyun ici (super firca, buhar bombasi, su +, miknatis), bolum oncesi (bol su, super baslangic)
+        public static int bWide, bBomb, bWater, bMagnet, bStartWater, bStartWide;
+        public static int giftDay, giftLast;   // 30 gunluk hediye takvimi
         public static bool Loaded;
+
+        // eski arayuz kodunun beklediği adlar (Carsi/hediye takvimi ortak kod): ayni stoklara yonlenir
+        public static int bUndo { get => bWide; set => bWide = value; }
+        public static int bStrainer { get => bBomb; set => bBomb = value; }
+        public static int bGlass { get => bWater; set => bWater = value; }
+        public static int bHint { get => bMagnet; set => bMagnet = value; }
+        public static int bMoves3 { get => bStartWater; set => bStartWater = value; }
+        public static int bStartGlass { get => bStartWide; set => bStartWide = value; }
 
         [System.Serializable]
         class Snap
         {
             public int level, coins, tutorialDone, levelsPlayed, bestStreak, streak, dailyLast, dailyStreak, dailyBest;
-            public string owned, selGlass, selSaucer, selTable, selDecor, stars, ach;
-            public int rated, milestones, sugarMelted, lidsOpened, combo3;
-            public int stPours, stGlasses, stBrews, stHints, stUndos, stDaily, stSeconds, bookSeen;
+            public string stars, ach;
+            public int rated, milestones;
+            public int stCarpets, stGum, stItems, stStones, stKnots, stTears, stStubborn, stHints, stDaily, stSeconds, stPerfect;
+            public int bookSeen, album, decor, itemsSeen;
             public bool remindAsked, noAds;
             public long savedAt;
-            public int v2, journey, bUndo, bStrainer, bGlass, bHint, bMoves3, bFog, bStartGlass, giftDay, giftLast;
+            public int v2, journey, bWide, bBomb, bWater, bMagnet, bStartWater, bStartWide, giftDay, giftLast;
         }
 
         static Snap ToSnap() => new Snap
         {
             level = level, coins = coins, tutorialDone = tutorialDone, levelsPlayed = levelsPlayed, bestStreak = bestStreak, streak = streak,
-            dailyLast = dailyLast, dailyStreak = dailyStreak, dailyBest = dailyBest, owned = owned, selGlass = selGlass, selSaucer = selSaucer,
-            selTable = selTable, selDecor = selDecor, stars = stars, ach = ach, rated = rated, milestones = milestones,
-            sugarMelted = sugarMelted, lidsOpened = lidsOpened, combo3 = combo3, remindAsked = remindAsked, noAds = noAds, savedAt = savedAt,
-            stPours = stPours, stGlasses = stGlasses, stBrews = stBrews, stHints = stHints, stUndos = stUndos, stDaily = stDaily,
-            stSeconds = stSeconds, bookSeen = bookSeen,
-            v2 = v2, journey = journey, bUndo = bUndo, bStrainer = bStrainer, bGlass = bGlass, bHint = bHint, bMoves3 = bMoves3,
-            bFog = bFog, bStartGlass = bStartGlass, giftDay = giftDay, giftLast = giftLast,
+            dailyLast = dailyLast, dailyStreak = dailyStreak, dailyBest = dailyBest, stars = stars, ach = ach, rated = rated, milestones = milestones,
+            stCarpets = stCarpets, stGum = stGum, stItems = stItems, stStones = stStones, stKnots = stKnots, stTears = stTears, stStubborn = stStubborn,
+            stHints = stHints, stDaily = stDaily, stSeconds = stSeconds, stPerfect = stPerfect,
+            bookSeen = bookSeen, album = album, decor = decor, itemsSeen = itemsSeen, remindAsked = remindAsked, noAds = noAds, savedAt = savedAt,
+            v2 = v2, journey = journey, bWide = bWide, bBomb = bBomb, bWater = bWater, bMagnet = bMagnet, bStartWater = bStartWater, bStartWide = bStartWide,
+            giftDay = giftDay, giftLast = giftLast,
         };
 
         static void FromSnap(Snap n)
         {
             level = Mathf.Max(1, n.level); coins = n.coins; tutorialDone = n.tutorialDone; levelsPlayed = n.levelsPlayed; bestStreak = n.bestStreak;
-            streak = n.streak; dailyLast = n.dailyLast; dailyStreak = n.dailyStreak; dailyBest = n.dailyBest; owned = n.owned ?? "";
-            selGlass = n.selGlass ?? "g_classic"; selSaucer = n.selSaucer ?? "s_red"; selTable = n.selTable ?? "t_oak"; selDecor = n.selDecor ?? "d_none";
-            stars = n.stars ?? ""; ach = n.ach ?? ""; rated = n.rated; milestones = n.milestones; sugarMelted = n.sugarMelted;
-            lidsOpened = n.lidsOpened; combo3 = n.combo3; remindAsked = n.remindAsked; savedAt = n.savedAt;
-            noAds = noAds || n.noAds;          // satin alim hicbir zaman geri alinmaz
-            stPours = n.stPours; stGlasses = n.stGlasses; stBrews = n.stBrews; stHints = n.stHints; stUndos = n.stUndos;
-            stDaily = n.stDaily; stSeconds = n.stSeconds; bookSeen = n.bookSeen;
-            v2 = n.v2; journey = n.journey; bUndo = n.bUndo; bStrainer = n.bStrainer; bGlass = n.bGlass; bHint = n.bHint;
-            bMoves3 = n.bMoves3; bFog = n.bFog; bStartGlass = n.bStartGlass; giftDay = n.giftDay; giftLast = n.giftLast;
+            streak = n.streak; dailyLast = n.dailyLast; dailyStreak = n.dailyStreak; dailyBest = n.dailyBest;
+            stars = n.stars ?? ""; ach = n.ach ?? ""; rated = n.rated; milestones = n.milestones; remindAsked = n.remindAsked; savedAt = n.savedAt;
+            noAds = noAds || n.noAds;
+            stCarpets = n.stCarpets; stGum = n.stGum; stItems = n.stItems; stStones = n.stStones; stKnots = n.stKnots; stTears = n.stTears;
+            stStubborn = n.stStubborn; stHints = n.stHints; stDaily = n.stDaily; stSeconds = n.stSeconds; stPerfect = n.stPerfect;
+            bookSeen = n.bookSeen; album = n.album; decor = n.decor; itemsSeen = n.itemsSeen;
+            v2 = n.v2; journey = n.journey; bWide = n.bWide; bBomb = n.bBomb; bWater = n.bWater; bMagnet = n.bMagnet;
+            bStartWater = n.bStartWater; bStartWide = n.bStartWide; giftDay = n.giftDay; giftLast = n.giftLast;
             totalStarsCache = -1;
-            Migrate(false);                    // iCloud'dan gelen eski (1.x) kayit da yeni ekonomiye tasinir
         }
 
-        // v2.0 tasima: 1.x oyuncusunun sekeri x3 (eski odul ~10/bolum, yenisi 25+), baslangic guclendiricileri.
-        // Gecilmis duraklarin odulu ilk kazanmada PHJourney tarafindan verilir. Yeni oyuncu: 300 seker.
         public const int StartCoins = 300;
-        static void Migrate(bool freshInstall)
+        public const int OldPlayerGift = 500;
+
+        // ilk acilis: baslangic jetonu + her guclendiriciden biraz; eski Dedemin Deposu oyuncusu: reklamsiz korunur + hediye
+        static void FirstRun()
         {
             if (v2 != 0) return;
-            if (freshInstall) coins = StartCoins;
-            else
-            {
-                coins = coins * 3;
-                // 1.x'te 150'den sonrasi Usta moduydu; 2.0'da 151-500 yeni normal bolumler: oradan baslat
-                if (level > 151) level = 151;
-                if (stars.Length > 150) stars = stars.Substring(0, 150);
-            }
-            bUndo += 3; bStrainer += 1; bGlass += 2; bHint += 2; bMoves3 += 1; bFog += 1; bStartGlass += 1;
+            coins = StartCoins;
+            bWide += 2; bBomb += 1; bWater += 2; bMagnet += 1; bStartWater += 1; bStartWide += 1;
+            if (PlayerPrefs.GetInt("dd3_noAds", 0) == 1) noAds = true;
+            if (PlayerPrefs.GetInt("dd3_carpets", 0) > 0) coins += OldPlayerGift;
             v2 = 1;
         }
+        public static bool OldPlayer => PlayerPrefs.GetInt("dd3_carpets", 0) > 0;
 
         static long Score(Snap n)
         {
@@ -112,7 +107,6 @@ namespace PirilHali
             return (long)n.level * 100000 + st * 10 + (string.IsNullOrEmpty(n.ach) ? 0 : n.ach.Split(',').Length);
         }
 
-        // acilista: iCloud'daki kayit daha ilerideyse (ya da esit ve daha yeniyse) onu al
         static void CloudMerge()
         {
             string json = PHCloud.Pull();
@@ -122,12 +116,7 @@ namespace PirilHali
             if (c == null) return;
             var local = ToSnap();
             long sc = Score(c), sl = Score(local);
-            if (sc > sl || (sc == sl && c.savedAt > local.savedAt))
-            {
-                FromSnap(c);
-                SavePrefs();
-                Debug.Log("Piril Hali: iCloud kaydi alindi (bolum " + level + ")");
-            }
+            if (sc > sl || (sc == sl && c.savedAt > local.savedAt)) { FromSnap(c); SavePrefs(); }
         }
 
         public static void PushCloud()
@@ -141,7 +130,7 @@ namespace PirilHali
             return i >= 0 && i < stars.Length ? stars[i] - '0' : 0;
         }
 
-        public static bool SetStars(int level, int n)          // daha iyiyse kaydeder
+        public static bool SetStars(int level, int n)
         {
             if (level < 1 || n <= StarsOf(level)) return false;
             var sb = new System.Text.StringBuilder(stars);
@@ -166,61 +155,34 @@ namespace PirilHali
         public static int Today => DateKey(System.DateTime.Now);
         public static int Yesterday => DateKey(System.DateTime.Now.Date.AddDays(-1));
         public static bool DailyDoneToday => dailyLast == Today;
-        // gecerli seri: dun ya da bugun oynanmadiysa sifirlanmis sayilir
         public static int DailyStreakNow => (dailyLast == Today || dailyLast == Yesterday) ? dailyStreak : 0;
+
+        static int I(string k, int d = 0) => PlayerPrefs.GetInt(P + k, d);
+        static void S(string k, int v) => PlayerPrefs.SetInt(P + k, v);
 
         public static void Load(bool cloud = true)
         {
-            level = Mathf.Max(1, PlayerPrefs.GetInt(P + "level", 1));
-            coins = PlayerPrefs.GetInt(P + "coins", 60);
-            sfx = PlayerPrefs.GetInt(P + "sfx", 1) == 1;
-            ambience = false;                   // v1.2: bahce ambiyansi kaldirildi
-            music = PlayerPrefs.GetInt(P + "mus", 1) == 1;
-            colorblind = PlayerPrefs.GetInt(P + "cb", 0) == 1;
-            haptics = PlayerPrefs.GetInt(P + "hap", 1) == 1;
-            // hareketi azalt: oyuncu secmediyse cihazin erisilebilirlik ayarindan gelir
-            reduceMotion = PlayerPrefs.GetInt(P + "rm", PHPlatform.SystemReduceMotion() ? 1 : 0) == 1;
+            level = Mathf.Max(1, I("level", 1));
+            coins = I("coins", 0);
+            sfx = I("sfx", 1) == 1;
+            music = I("mus", 1) == 1;
+            haptics = I("hap", 1) == 1;
+            reduceMotion = I("rm", PHPlatform.SystemReduceMotion() ? 1 : 0) == 1;
             lang = PlayerPrefs.GetString(P + "lang", PHLoc.SystemLang());
-            tutorialDone = PlayerPrefs.GetInt(P + "tut", 0);
-            levelsPlayed = PlayerPrefs.GetInt(P + "played", 0);
-            bestStreak = PlayerPrefs.GetInt(P + "best", 0);
-            streak = PlayerPrefs.GetInt(P + "streak", 0);
-            dailyLast = PlayerPrefs.GetInt(P + "dLast", 0);
-            dailyStreak = PlayerPrefs.GetInt(P + "dStreak", 0);
-            dailyBest = PlayerPrefs.GetInt(P + "dBest", 0);
-            owned = PlayerPrefs.GetString(P + "owned", "");
-            selGlass = PlayerPrefs.GetString(P + "selG", "g_classic");
-            selSaucer = PlayerPrefs.GetString(P + "selS", "s_red");
-            selTable = PlayerPrefs.GetString(P + "selT", "t_oak");
+            tutorialDone = I("tut"); levelsPlayed = I("played"); bestStreak = I("best"); streak = I("streak");
+            dailyLast = I("dLast"); dailyStreak = I("dStreak"); dailyBest = I("dBest");
             stars = PlayerPrefs.GetString(P + "stars", "");
-            remind = PlayerPrefs.GetInt(P + "remind", 0) == 1;
-            remindAsked = PlayerPrefs.GetInt(P + "remindAsked", 0) == 1;
-            rated = PlayerPrefs.GetInt(P + "rated", 0);
-            milestones = PlayerPrefs.GetInt(P + "miles", 0);
-            noAds = PlayerPrefs.GetInt(P + "noAds", 0) == 1;
-            interCount = PlayerPrefs.GetInt(P + "inter", 0);
+            remind = I("remind") == 1; remindAsked = I("remindAsked") == 1;
+            rated = I("rated"); milestones = I("miles"); noAds = I("noAds") == 1; interCount = I("inter");
             ach = PlayerPrefs.GetString(P + "ach", "");
-            sugarMelted = PlayerPrefs.GetInt(P + "cSugar", 0);
-            lidsOpened = PlayerPrefs.GetInt(P + "cLid", 0);
-            combo3 = PlayerPrefs.GetInt(P + "cCombo", 0);
-            selDecor = PlayerPrefs.GetString(P + "selD", "d_none");
             long.TryParse(PlayerPrefs.GetString(P + "savedAt", "0"), out savedAt);
-            stPours = PlayerPrefs.GetInt(P + "sPour", 0);
-            stGlasses = PlayerPrefs.GetInt(P + "sGlass", 0);
-            stBrews = PlayerPrefs.GetInt(P + "sBrew", 0);
-            stHints = PlayerPrefs.GetInt(P + "sHint", 0);
-            stUndos = PlayerPrefs.GetInt(P + "sUndo", 0);
-            stDaily = PlayerPrefs.GetInt(P + "sDaily", 0);
-            stSeconds = PlayerPrefs.GetInt(P + "sSec", 0);
-            bookSeen = PlayerPrefs.GetInt(P + "book", 0);
-            v2 = PlayerPrefs.GetInt(P + "v2", 0);
-            journey = PlayerPrefs.GetInt(P + "jrny", 0);
-            bUndo = PlayerPrefs.GetInt(P + "bUndo", 0); bStrainer = PlayerPrefs.GetInt(P + "bStr", 0); bGlass = PlayerPrefs.GetInt(P + "bGlass", 0);
-            bHint = PlayerPrefs.GetInt(P + "bHint", 0); bMoves3 = PlayerPrefs.GetInt(P + "bMv3", 0); bFog = PlayerPrefs.GetInt(P + "bFog", 0);
-            bStartGlass = PlayerPrefs.GetInt(P + "bSGl", 0);
-            giftDay = PlayerPrefs.GetInt(P + "gDay", 0); giftLast = PlayerPrefs.GetInt(P + "gLast", 0);
-            bool fresh = !PlayerPrefs.HasKey(P + "level");
-            Migrate(fresh);
+            stCarpets = I("sCarp"); stGum = I("sGum"); stItems = I("sItem"); stStones = I("sStone"); stKnots = I("sKnot"); stTears = I("sTear");
+            stStubborn = I("sStub"); stHints = I("sHint"); stDaily = I("sDaily"); stSeconds = I("sSec"); stPerfect = I("sPerf");
+            bookSeen = I("book"); album = I("album"); decor = I("decor"); itemsSeen = I("items");
+            v2 = I("v2"); journey = I("jrny");
+            bWide = I("bWide"); bBomb = I("bBomb"); bWater = I("bWater"); bMagnet = I("bMag"); bStartWater = I("bSWat"); bStartWide = I("bSWid");
+            giftDay = I("gDay"); giftLast = I("gLast");
+            FirstRun();
             totalStarsCache = -1;
             Loaded = true;
             if (cloud) CloudMerge();
@@ -235,66 +197,38 @@ namespace PirilHali
 
         static void SavePrefs()
         {
-            PlayerPrefs.SetInt(P + "level", level);
-            PlayerPrefs.SetInt(P + "coins", coins);
-            PlayerPrefs.SetInt(P + "sfx", sfx ? 1 : 0);
-            PlayerPrefs.SetInt(P + "amb", ambience ? 1 : 0);
-            PlayerPrefs.SetInt(P + "mus", music ? 1 : 0);
-            PlayerPrefs.SetInt(P + "cb", colorblind ? 1 : 0);
-            PlayerPrefs.SetInt(P + "hap", haptics ? 1 : 0);
+            S("level", level); S("coins", coins); S("sfx", sfx ? 1 : 0); S("mus", music ? 1 : 0); S("hap", haptics ? 1 : 0);
             PlayerPrefs.SetString(P + "lang", lang);
-            PlayerPrefs.SetInt(P + "tut", tutorialDone);
-            PlayerPrefs.SetInt(P + "played", levelsPlayed);
-            PlayerPrefs.SetInt(P + "best", bestStreak);
-            PlayerPrefs.SetInt(P + "streak", streak);
-            PlayerPrefs.SetInt(P + "dLast", dailyLast);
-            PlayerPrefs.SetInt(P + "dStreak", dailyStreak);
-            PlayerPrefs.SetInt(P + "dBest", dailyBest);
-            PlayerPrefs.SetString(P + "owned", owned);
-            PlayerPrefs.SetString(P + "selG", selGlass);
-            PlayerPrefs.SetString(P + "selS", selSaucer);
-            PlayerPrefs.SetString(P + "selT", selTable);
+            S("tut", tutorialDone); S("played", levelsPlayed); S("best", bestStreak); S("streak", streak);
+            S("dLast", dailyLast); S("dStreak", dailyStreak); S("dBest", dailyBest);
             PlayerPrefs.SetString(P + "stars", stars);
-            PlayerPrefs.SetInt(P + "remind", remind ? 1 : 0);
-            PlayerPrefs.SetInt(P + "remindAsked", remindAsked ? 1 : 0);
-            PlayerPrefs.SetInt(P + "rated", rated);
-            PlayerPrefs.SetInt(P + "miles", milestones);
-            PlayerPrefs.SetInt(P + "noAds", noAds ? 1 : 0);
-            PlayerPrefs.SetInt(P + "inter", interCount);
+            S("remind", remind ? 1 : 0); S("remindAsked", remindAsked ? 1 : 0);
+            S("rated", rated); S("miles", milestones); S("noAds", noAds ? 1 : 0); S("inter", interCount);
             PlayerPrefs.SetString(P + "ach", ach);
-            PlayerPrefs.SetInt(P + "cSugar", sugarMelted);
-            PlayerPrefs.SetInt(P + "cLid", lidsOpened);
-            PlayerPrefs.SetInt(P + "cCombo", combo3);
-            PlayerPrefs.SetString(P + "selD", selDecor);
             PlayerPrefs.SetString(P + "savedAt", savedAt.ToString());
-            PlayerPrefs.SetInt(P + "rm", reduceMotion ? 1 : 0);
-            PlayerPrefs.SetInt(P + "sPour", stPours);
-            PlayerPrefs.SetInt(P + "sGlass", stGlasses);
-            PlayerPrefs.SetInt(P + "sBrew", stBrews);
-            PlayerPrefs.SetInt(P + "sHint", stHints);
-            PlayerPrefs.SetInt(P + "sUndo", stUndos);
-            PlayerPrefs.SetInt(P + "sDaily", stDaily);
-            PlayerPrefs.SetInt(P + "sSec", stSeconds);
-            PlayerPrefs.SetInt(P + "book", bookSeen);
-            PlayerPrefs.SetInt(P + "v2", v2);
-            PlayerPrefs.SetInt(P + "jrny", journey);
-            PlayerPrefs.SetInt(P + "bUndo", bUndo); PlayerPrefs.SetInt(P + "bStr", bStrainer); PlayerPrefs.SetInt(P + "bGlass", bGlass);
-            PlayerPrefs.SetInt(P + "bHint", bHint); PlayerPrefs.SetInt(P + "bMv3", bMoves3); PlayerPrefs.SetInt(P + "bFog", bFog);
-            PlayerPrefs.SetInt(P + "bSGl", bStartGlass);
-            PlayerPrefs.SetInt(P + "gDay", giftDay); PlayerPrefs.SetInt(P + "gLast", giftLast);
+            S("rm", reduceMotion ? 1 : 0);
+            S("sCarp", stCarpets); S("sGum", stGum); S("sItem", stItems); S("sStone", stStones); S("sKnot", stKnots); S("sTear", stTears);
+            S("sStub", stStubborn); S("sHint", stHints); S("sDaily", stDaily); S("sSec", stSeconds); S("sPerf", stPerfect);
+            S("book", bookSeen); S("album", album); S("decor", decor); S("items", itemsSeen);
+            S("v2", v2); S("jrny", journey);
+            S("bWide", bWide); S("bBomb", bBomb); S("bWater", bWater); S("bMag", bMagnet); S("bSWat", bStartWater); S("bSWid", bStartWide);
+            S("gDay", giftDay); S("gLast", giftLast);
             PlayerPrefs.Save();
         }
 
         public static void ResetProgress()
         {
             string keepLang = lang;
-            bool s = sfx, a = ambience, h = haptics, m = music, cb = colorblind, rm = reduceMotion;
-            PlayerPrefs.DeleteAll();
+            bool s = sfx, h = haptics, m = music, rm = reduceMotion, na = noAds;
+            foreach (var k in new[] { "level", "coins", "tut", "played", "best", "streak", "dLast", "dStreak", "dBest", "stars", "rated", "miles", "inter", "ach",
+                                      "sCarp", "sGum", "sItem", "sStone", "sKnot", "sTear", "sStub", "sHint", "sDaily", "sSec", "sPerf",
+                                      "book", "album", "decor", "items", "v2", "jrny", "bWide", "bBomb", "bWater", "bMag", "bSWat", "bSWid", "gDay", "gLast" })
+                PlayerPrefs.DeleteKey(P + k);
             Load(false);
             totalStarsCache = -1;
-            lang = keepLang; sfx = s; ambience = a; haptics = h; music = m; colorblind = cb; reduceMotion = rm;
+            lang = keepLang; sfx = s; haptics = h; music = m; reduceMotion = rm; noAds = na;
             Save();
-            PushCloud();          // sifirlama iCloud'a da yazilsin (bir sonraki acilista eski kayit geri gelmesin)
+            PushCloud();
         }
     }
 }

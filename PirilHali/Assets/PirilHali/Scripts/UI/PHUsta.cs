@@ -3,32 +3,33 @@ using UnityEngine.UI;
 
 namespace PirilHali
 {
-    // v1.2: Caycı Usta. Oyunun ozgun maskotu: biyikli, yelekli, elinde cay tepsisi olan guler yuzlu cayci.
-    // Gorseller tools/art/usta.py ile koddan uretilir (Resources/Art/usta_<ruh hali>.png).
+    // v2.0: Pamuk — Piril Hali'nin maskotu, kilim fularli beyaz Ankara kedisi (6 ruh hali, Resources/Art/pamuk_*.png).
+    // Sinif adi eski arayuz koduyla uyum icin PHUsta olarak kaldi.
     public static class PHUsta
     {
-        public enum Mood { Smile, Talk, Wink, Proud, Think, Cheer }
+        public enum Mood { Smile, Talk, Wink, Proud, Think, Cheer, Sleep }
 
         static string Key(Mood m)
         {
             switch (m)
             {
-                case Mood.Talk: return "usta_talk";
-                case Mood.Wink: return "usta_wink";
-                case Mood.Proud: return "usta_proud";
-                case Mood.Think: return "usta_think";
-                case Mood.Cheer: return "usta_cheer";
-                default: return "usta_smile";
+                case Mood.Talk: return "pamuk_surprise";
+                case Mood.Wink: return "pamuk_wink";
+                case Mood.Proud: return "pamuk_proud";
+                case Mood.Think: return "pamuk_think";
+                case Mood.Cheer: return "pamuk_cheer";
+                case Mood.Sleep: return "pamuk_sleep";
+                default: return "pamuk_cheer";
             }
         }
 
-        public static Sprite Sprite(Mood m) => PHArt.Get(Key(m)) ?? PHArt.Get("usta_smile");
+        public static Sprite Sprite(Mood m) => PHArt.Get(Key(m)) ?? PHArt.Get("pamuk_cheer");
 
         // yuvarlak cerceve icinde portre: koyu yesil zemin (daire maske) + yapay zeka altin halka.
         // Ustanin basi halkanin icinde kalsin diye gorsel ust/yan paylariyla yerlesir, govde alttan kesilir.
         public static RectTransform Portrait(Transform parent, Mood m, float size, bool frame = true)
         {
-            var root = PHUI.Rect(parent, "CayciUsta");
+            var root = PHUI.Rect(parent, "Pamuk");
             root.sizeDelta = new Vector2(size, size);
             if (!frame)
             {

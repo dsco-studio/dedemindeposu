@@ -62,43 +62,45 @@ namespace PirilHali
                 Step("ana_sayfa", () => { }),
                 Step("yolculuk", () => PHJourneyMap.Show()),
                 Step("durak_karti", () => PHStopCard.Show(2, null)),
-                Step("bolum_haritasi", () => PHLevelMap.Show(1, 40, "Rize")),
+                Step("bolum_haritasi", () => PHLevelMap.Show(1, 60, "Uşak")),
                 Step("carsi", () => PHShop.Show()),
                 Step("hediye", () => PHGift.Show()),
                 Step("ayarlar", () => PHSettings.Show(false)),
                 Step("istatistik", () => PHStatsPanel.Show()),
                 Step("rozetler", () => app.OpenAchievements()),
-                Step("koleksiyon", () => app.OpenCollection()),
-                Step("cay_kitabi", () => PHBookPanel.Show()),
-                Step("cay_karti", () => PHBookCard.Show(0)),
+                Step("dukkan", () => app.OpenCollection()),
+                Step("album", () => PHBookPanel.Show()),
+                Step("album_karti", () => PHBookCard.Show(0)),
                 Step("nasil_oynanir", () => PHHowTo.Show()),
-                Step("tanitim0", () => PHIntroCard.Show(0, null)),
+                Step("tanitim_temel", () => PHIntroCard.Show(PHIntroCard.Basic, null)),
+                Step("tanitim_su", () => PHIntroCard.Show(PHIntroCard.Water, null)),
                 Step("tanitim1", () => PHIntroCard.Show(1, null)),
-                Step("tanitim2", () => PHIntroCard.Show(2, null)),
-                Step("tanitim3", () => PHIntroCard.Show(3, null)),
                 Step("tanitim4", () => PHIntroCard.Show(4, null)),
                 Step("tanitim5", () => PHIntroCard.Show(5, null)),
-                Step("gunun_cayi", () => PHDailyCard.Show()),
-                Step("gunun_cayi_kazan", () => PHDailyWin.Show(40, 10, 3, null)),
-                Step("kazandin", () => PHWin.Show(12, true, 40, 8, 5, 3, null)),
-                Step("kutlama", () => PHMilestone.Show(500, null)),
-                Step("oyun", () => app.PlayLevel(5)),
-                Step("oyun_zor", () => app.PlayLevel(6)),
-                Step("oyun_cokzor", () => app.PlayLevel(24)),
-                Step("oyun_bugu", () => app.PlayLevel(16)),
-                Step("oyun_seker", () => app.PlayLevel(61)),
-                Step("oyun_kapak", () => app.PlayLevel(101)),
-                Step("oyun_demleme", () => app.PlayLevel(126)),
-                Step("oyun_buyuk", () => app.PlayLevel(480)),
-                Step("hamle_bitti", () => PHOutOfMoves.Show()),
-                Step("onay", () => PHConfirm.Show(PHLoc2.T("shop.title"), PHLoc2.T("strainer.body"), "strainer", 200, () => { }, () => { })),
-                Step("ogretici", () => { PHSave.tutorialDone &= ~1; app.PlayLevel(1); }),
+                Step("tanitim7", () => PHIntroCard.Show(7, null)),
+                Step("tanitim9", () => PHIntroCard.Show(9, null)),
+                Step("tanitim10", () => PHIntroCard.Show(10, null)),
+                Step("tanitim11", () => PHIntroCard.Show(11, null)),
+                Step("gunun_halisi", () => PHDailyCard.Show()),
+                Step("gunun_halisi_kazan", () => PHDailyWin.Show(40, 10, 3, null)),
+                Step("kazandin", () => PHWin.Show(12, true, 50, 14, 5, 3, null)),
+                Step("kutlama", () => PHMilestone.Show(480, null)),
+                Step("oyun", () => { Clean(); app.PlayLevel(5); }),
+                Step("oyun_camur", () => { Clean(); app.PlayLevel(12); }),
+                Step("oyun_sakiz", () => { Clean(); app.PlayLevel(45); }),
+                Step("oyun_esya", () => { Clean(); app.PlayLevel(110); }),
+                Step("oyun_dugum", () => { Clean(); app.PlayLevel(170); }),
+                Step("oyun_yirtik", () => { Clean(); app.PlayLevel(260); }),
+                Step("oyun_buyuk", () => { Clean(); app.PlayLevel(468); }),
+                Step("su_bitti", () => PHOutOfMoves.Show()),
+                Step("onay", () => PHConfirm.Show(PHLoc2.T("b.bomb.t"), PHLoc2.T("b.bomb.b"), "steambomb", 200, () => { }, () => { })),
+                Step("ogretici", () => { PHSave.tutorialDone &= ~(1 << 21); app.PlayLevel(1); }),
                 // magaza gorselleri icin temiz oyun ekranlari (tanitim kartsiz, baslangic guclendiricisiz)
-                Step("magaza_oyun1", () => { Clean(); app.PlayLevel(480); }),
-                Step("magaza_oyun2", () => { Clean(); app.PlayLevel(126); }),
-                Step("magaza_oyun3", () => { Clean(); app.PlayLevel(61); }),
+                Step("magaza_oyun1", () => { Clean(); app.PlayLevel(468); }),
+                Step("magaza_oyun2", () => { Clean(); app.PlayLevel(110); }),
+                Step("magaza_oyun3", () => { Clean(); app.PlayLevel(45); }),
             };
-            int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bMoves3, oldSG = PHSave.bStartGlass;
+            int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bStartWater, oldSG = PHSave.bStartWide;
             count = 0; seen.Clear();
             foreach (var lang in PHLoc.Langs)
             {
@@ -128,7 +130,7 @@ namespace PirilHali
                 yield return new WaitForSecondsRealtime(0.8f);
             }
             PHSave.lang = oldLang;
-            PHSave.tutorialDone = oldTut; PHSave.bMoves3 = oldM3; PHSave.bStartGlass = oldSG;
+            PHSave.tutorialDone = oldTut; PHSave.bStartWater = oldM3; PHSave.bStartWide = oldSG;
             PHSave.Save();
             app.OnLanguageChanged();
             Debug.Log("TASMA_BITTI|" + count);
@@ -137,7 +139,7 @@ namespace PirilHali
 
         // ---------------- v2.0 tanitim videosu ----------------
         // ?video=1&vlang=tr : oyun 30 kare/sn sabit zamanla ilerler (Time.captureFramerate), disaridaki Chrome her kareyi alir.
-        // Sahneler: demleme -> bugu -> seker -> kisa bolum + kazandin -> yolculuk -> carsi -> ana sayfa. Sonunda VIDEO_BITTI.
+        // Sahneler: camur -> sakiz/kahve -> kayip esya -> kisa bolum + kazandin -> yolculuk -> dukkan -> ana sayfa. Sonunda VIDEO_BITTI.
         public static bool VideoMode
         {
             get
@@ -170,8 +172,9 @@ namespace PirilHali
             string lang = UrlParam("vlang") ?? "en";
             PHSave.lang = lang;
             PHSave.sfx = true;
-            PHSave.level = 126;
+            PHSave.level = 130;
             PHSave.coins = 2300;
+            PHSave.decor = 0x3FF;
             Clean();
             app.OnLanguageChanged();
             app.ShowHome();
@@ -181,22 +184,22 @@ namespace PirilHali
             yield return null;
 
             Debug.Log("VIDEO_BASLA");
-            // A: demlenen bardaklar
-            Clean(); app.PlayLevel(126);
+            // A: camur (hortum + firca)
+            Clean(); app.PlayLevel(12);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(4, 0.1f);
-            // B: buglu bardaklar
-            ClearModals(); yield return null; Clean(); app.PlayLevel(16);
+            yield return app.Board.VideoPlay(5, 0.1f);
+            // B: sakiz + kahve
+            ClearModals(); yield return null; Clean(); app.PlayLevel(45);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(3, 0.1f);
-            // C: kesme seker
-            ClearModals(); yield return null; Clean(); app.PlayLevel(61);
+            yield return app.Board.VideoPlay(5, 0.1f);
+            // C: kayip esyalar
+            ClearModals(); yield return null; Clean(); app.PlayLevel(110);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(3, 0.1f);
+            yield return app.Board.VideoPlay(5, 0.1f);
             // D: kisa bolum bastan sona + kazandin karti
-            ClearModals(); yield return null; Clean(); app.PlayLevel(4);
+            ClearModals(); yield return null; Clean(); app.PlayLevel(3);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(30, 0.1f);
+            yield return app.Board.VideoPlay(40, 0.05f);
             yield return new WaitForSeconds(3.2f);
             // E: yolculuk haritasi
             ClearModals(); yield return null;
@@ -205,9 +208,9 @@ namespace PirilHali
             ClearModals(); yield return null;
             PHJourneyMap.Show();
             yield return new WaitForSeconds(2.2f);
-            // F: carsi
+            // F: dukkan
             ClearModals(); yield return null;
-            PHShop.Show();
+            app.OpenCollection();
             yield return new WaitForSeconds(2.2f);
             // G: ana sayfa
             ClearModals(); yield return null;
@@ -215,7 +218,7 @@ namespace PirilHali
             Debug.Log("VIDEO_BITTI");
         }
 
-        static void Clean() { PHSave.tutorialDone = 0x7FFFFFFF; PHSave.bMoves3 = 0; PHSave.bStartGlass = 0; }
+        static void Clean() { PHSave.tutorialDone = 0x7FFFFFFF; PHSave.bStartWater = 0; PHSave.bStartWide = 0; }
 
         static KeyValuePair<string, Action> Step(string n, Action a) => new KeyValuePair<string, Action>(n, a);
 

@@ -119,7 +119,7 @@ namespace PirilHali
 
         void Cell1(RectTransform content, int i, Vector2 pos, bool finished, bool isNext)
         {
-            var d = PHLevels.Get(i);
+            var d = PHLevels.Meta(i);
             bool hard = PHLevels.IsHard(d), vhard = PHLevels.IsVeryHard(d);
             bool locked = !finished && !isNext;
             const float S = 124;            // dairenin capi
@@ -157,13 +157,13 @@ namespace PirilHali
                 PHUI.Stretch(ht.rectTransform);
             }
             // yeni mekanik isareti: dairenin sag ust kenari
-            string mech = d.tag == "intro_hidden" ? "question" : d.tag == "intro_mix" ? "tea" : d.tag == "intro_sugar" ? "sugar" : d.tag == "intro_lid" ? "lid" : null;
+            string mech = d.intro >= 1 ? PHIntroCard.ToolsOf(d.intro)[PHIntroCard.ToolsOf(d.intro).Length - 1] : null;
             if (mech != null)
             {
                 var mb = PHUI.Img(faceT, "Mekanik", PHArt.Circle, PHColors.Night);
                 PHUI.Place(mb.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(S * 0.38f, S * 0.38f), new Vector2(50, 50));
                 PHUI.Stretch(PHUI.Img(mb.transform, "H", PHArt.Ring, PHColors.Gold).rectTransform);
-                var mi = PHUI.Icon(mb.transform, mech, new Vector2(32, 32), mech == "sugar" ? Color.white : PHColors.Gold);
+                var mi = PHUI.Icon(mb.transform, mech, new Vector2(32, 32), mech == "coin" ? Color.white : PHColors.Gold);
                 mi.rectTransform.anchoredPosition = Vector2.zero;
             }
             // yildizlar: dugumun ustunde yay

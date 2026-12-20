@@ -138,8 +138,7 @@ namespace PirilHali
         public void Confetti(Vector3 center, float width, int count = 70)
         {
             if (PHSave.reduceMotion) count = Mathf.Max(8, count / 4);     // hareketi azalt: az ve sakin
-            Color[] cols = { Liquid.ColorOf(Liquid.Tavsan), Liquid.ColorOf(Liquid.Acik), Liquid.ColorOf(Liquid.Adacayi),
-                             Liquid.ColorOf(Liquid.Elma), PHColors.Cream, Liquid.ColorOf(Liquid.Mavi) };
+            Color[] cols = { PHColors.Tea, PHColors.Gold, PHColors.Green, new Color(0.25f, 0.45f, 0.8f), PHColors.Cream, new Color(0.9f, 0.45f, 0.6f) };
             for (int i = 0; i < count; i++)
             {
                 var p = Spawn(px, 800);

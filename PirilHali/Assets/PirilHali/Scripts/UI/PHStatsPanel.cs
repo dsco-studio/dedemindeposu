@@ -41,18 +41,18 @@ namespace PirilHali
             int done = Mathf.Min(PHSave.level - 1, PHLevels.Count);
             var items = new (string icon, string label, string value)[]
             {
-                ("tea",        PHLoc.T("st.levels"),  done + " / " + PHLevels.Count),
+                ("brush",      PHLoc.T("st.levels"),  done + " / " + PHLevels.Count),
                 ("star",       PHLoc.T("st.stars"),   PHSave.TotalStars().ToString()),
                 ("star",       PHLoc.T("st.perfect"), Perfect().ToString()),
                 ("daily",      PHLoc.T("st.daily"),   PHSave.stDaily.ToString()),
                 ("daily",      PHLoc.T("st.dbest"),   PHLoc.F("share.days", PHSave.dailyBest)),
                 ("check",      PHLoc.T("st.clean"),   PHSave.bestStreak.ToString()),
-                ("tea",        PHLoc.T("st.pours"),   PHSave.stPours.ToString("N0")),
-                ("collection", PHLoc.T("st.glasses"), PHSave.stGlasses.ToString("N0")),
-                ("leaf",       PHLoc.T("st.brews"),   PHSave.stBrews.ToString("N0")),
-                ("sugar",      PHLoc.T("st.sugar"),   PHSave.sugarMelted.ToString()),
+                ("sponge",     PHLoc2.T("st.carpets"), PHSave.stCarpets.ToString("N0")),
+                ("scraper",    PHLoc2.T("st.gum"),     PHSave.stGum.ToString("N0")),
+                ("magnet",     PHLoc2.T("st.items"),   PHSave.stItems.ToString("N0")),
+                ("needle",     PHLoc2.T("st.tears"),   PHSave.stTears.ToString("N0")),
                 ("hint",       PHLoc.T("st.hints"),   PHSave.stHints.ToString()),
-                ("undo",       PHLoc.T("st.undos"),   PHSave.stUndos.ToString()),
+                ("book",       PHLoc2.T("st.album"),   PHAlbum.UnlockedCount() + " / " + PHAlbum.Count),
                 ("trophy",     PHLoc.T("st.badges"),  PHAchievements.EarnedCount() + " / " + PHAchievements.All.Length),
                 ("music",      PHLoc.T("st.time"),    Duration(PHSave.stSeconds)),
             };

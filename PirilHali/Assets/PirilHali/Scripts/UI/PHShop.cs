@@ -11,13 +11,13 @@ namespace PirilHali
         // sekerle 3'lu guclendirici paketleri: ikon, ad anahtari, fiyat, verilecek stok
         static readonly (string icon, string key, int price, Action give)[] packs =
         {
-            ("undo", "b.undo", 240, () => PHSave.bUndo += 3),
-            // v2.0 fiyatlar olcumle (tools/ekonomi/olc2.py): ~20 seker = 1 puan kazanma sansi (Lokum'daki oran)
-            ("strainer", "b.strainer", 450, () => PHSave.bStrainer += 3),
-            ("addglass", "b.glass", 1000, () => PHSave.bGlass += 3),
-            ("hint", "b.hint", 240, () => PHSave.bHint += 3),
-            ("moves", "b.moves3", 450, () => PHSave.bMoves3 += 3),
-            ("emptyglass", "b.startglass.s", 900, () => PHSave.bStartGlass += 3),
+            // v2.0 Piril Hali: 3'lu paketler (tek tek fiyatin ~%80'i). tools/sim/ekonomi.py
+            ("widebrush", "b.wide", 360, () => PHSave.bWide += 3),
+            ("steambomb", "b.bomb", 480, () => PHSave.bBomb += 3),
+            ("waterplus", "b.water", 430, () => PHSave.bWater += 3),
+            ("magnet", "b.magnet", 380, () => PHSave.bMagnet += 3),
+            ("tank", "b.startWater", 400, () => PHSave.bStartWater += 3),
+            ("widebrush", "b.startWide", 450, () => PHSave.bStartWide += 3),
         };
 
         Text coinText;
@@ -39,7 +39,7 @@ namespace PirilHali
             // seker bakiyesi
             var pill = PHUI.Img(cardBg.transform, "Seker", PHArt.Pill, PHColors.CreamDark);
             PHUI.Place(pill.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(260, 76));
-            var si = PHUI.Icon(pill.transform, "sugar", new Vector2(64, 64), Color.white);
+            var si = PHUI.Icon(pill.transform, "coin", new Vector2(64, 64), Color.white);
             PHUI.Place(si.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 2), new Vector2(64, 64));
             coinText = PHUI.Txt(pill.transform, PHSave.coins.ToString(), 38, PHColors.Ink, true);
             PHUI.Stretch(coinText.rectTransform, 76, 2, 12, 0);
@@ -75,7 +75,7 @@ namespace PirilHali
             // reklamlari kaldir + seker paketleri (4 kucuk kart, 2 sutun)
             var list = new System.Collections.Generic.List<(string id, string icon, string title)>();
             if (!PHSave.noAds) list.Add((PHStore.NoAdsId, "video", PHLoc.T("iap.noads")));
-            list.Add((PHStore.SugarS, "sugar", PHLoc2.F("shop.sugar", PHStore.CoinsOf(PHStore.SugarS))));
+            list.Add((PHStore.SugarS, "coin", PHLoc2.F("shop.sugar", PHStore.CoinsOf(PHStore.SugarS))));
             list.Add((PHStore.SugarM, "purse", PHLoc2.F("shop.sugar", PHStore.CoinsOf(PHStore.SugarM))));
             list.Add((PHStore.SugarL, "gift", PHLoc2.F("shop.sugar", PHStore.CoinsOf(PHStore.SugarL))));
             for (int i = 0; i < list.Count; i++)
@@ -131,7 +131,7 @@ namespace PirilHali
                 });
                 PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(220, 92));
                 var face = b.transform.Find("Yuz");
-                var sg = PHUI.Icon(face, "sugar", new Vector2(50, 50), Color.white);
+                var sg = PHUI.Icon(face, "coin", new Vector2(50, 50), Color.white);
                 PHUI.Place(sg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-56, 4), new Vector2(50, 50));
                 var pt = PHUI.Txt(face, pk.price.ToString(), 34, PHColors.Cream, true, TextAnchor.MiddleLeft);
                 PHUI.Place(pt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(40, 4), new Vector2(120, 60));
@@ -181,9 +181,10 @@ namespace PirilHali
         public static bool Ready => PHSave.giftLast != PHSave.Today;
         static bool Big(int d) => d == 6 || d == 13 || d == 20 || d == 29;
 
-        static string IconOf(char k) => k == 'u' ? "undo" : k == 'h' ? "hint" : k == 'f' ? "strainer" : k == 'g' ? "addglass" : k == 'm' ? "moves" : k == 'e' ? "emptyglass" : "sugar";
-        static string NameOf(char k) => k == 'u' ? PHLoc2.T("b.undo") : k == 'h' ? PHLoc2.T("b.hint") : k == 'f' ? PHLoc2.T("b.strainer")
-                                       : k == 'g' ? PHLoc2.T("b.glass") : k == 'm' ? PHLoc2.T("b.moves3") : k == 'e' ? PHLoc2.T("b.startglass.s") : "";
+        // u=super firca h=miknatis f=buhar bombasi g=su + m=bol su (baslangic) e=super baslangic
+        static string IconOf(char k) => k == 'u' ? "widebrush" : k == 'h' ? "magnet" : k == 'f' ? "steambomb" : k == 'g' ? "waterplus" : k == 'm' ? "tank" : k == 'e' ? "widebrush" : "coin";
+        static string NameOf(char k) => k == 'u' ? PHLoc2.T("b.wide") : k == 'h' ? PHLoc2.T("b.magnet") : k == 'f' ? PHLoc2.T("b.bomb")
+                                       : k == 'g' ? PHLoc2.T("b.water") : k == 'm' ? PHLoc2.T("b.startWater") : k == 'e' ? PHLoc2.T("b.startWide") : "";
         static string Label(Day x) => x.k == 's' ? x.n.ToString() : "×" + x.n;
 
         public static void Show()

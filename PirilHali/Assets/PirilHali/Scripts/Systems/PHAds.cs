@@ -260,7 +260,7 @@ namespace PirilHali
             return p != null && p.availableToPurchase ? p.metadata.localizedPriceString : FallbackPrice(id);
         }
 
-        public static bool MasterOwned => PHSave.owned.Contains("iap_master");
+        public static bool MasterOwned => PlayerPrefs.GetInt("ph2_master", 0) == 1;
 
         // v2.0: genel satin alma (seker paketleri, usta paketi)
         public static void Buy(string id, Action<bool> done)
@@ -361,7 +361,7 @@ namespace PirilHali
         // usta paketi: reklamsiz + seker + guclendiriciler (bir kez; owned listesinde "iap_master")
         static void GrantMaster(bool withGoods = true)
         {
-            PHSave.owned = string.IsNullOrEmpty(PHSave.owned) ? "iap_master" : PHSave.owned + ",iap_master";
+            PlayerPrefs.SetInt("ph2_master", 1);
             if (withGoods)
             {
                 PHSave.coins += MasterCoins;
