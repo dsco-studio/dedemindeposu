@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+__HEAD__
+<title>__APPNAME__</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0E2C3A;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100%;height:100%}
+@font-face{font-family:'Nunito';src:url(__FONT__) format('woff2');font-weight:900}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+"use strict";
+// Piril Hali oynanabilir reklam: 2 hali (1. rehberli), su deposu, kayip hazine, bitis karti.
+var T = __TEXTS__;
+var STORE_IOS = "https://apps.apple.com/app/id6843465348";
+var STORE_ANDROID = "__ANDROID_URL__";
+var IMG = __IMAGES__;
+var SND = __SOUNDS__;
+var VIDEO = /video=1/.test(location.search);
+
+// ---------- reklam aglari: magaza acma ----------
+function storeUrl(){ return (/android/i.test(navigator.userAgent) && STORE_ANDROID) ? STORE_ANDROID : STORE_IOS; }
+function cta(){
+  try {
+    if (window.FbPlayableAd && FbPlayableAd.onCTAClick) { FbPlayableAd.onCTAClick(); return; }
+    if (window.ExitApi && ExitApi.exit) { ExitApi.exit(); return; }
+    if (window.playableSDK && playableSDK.openAppStore) { playableSDK.openAppStore(); return; }
+    if (window.dapi && dapi.openStoreUrl) { dapi.openStoreUrl(); return; }
+    if (window.mraid && mraid.open) { mraid.open(storeUrl()); return; }
+  } catch (e) {}
+  window.open(storeUrl(), "_blank");
+}
+function gameEnd(){ try { if (window.playableSDK && playableSDK.reportGameEnd) playableSDK.reportGameEnd(); } catch(e){} }
+
+// ---------- tuval ----------
+var cv = document.getElementById("c"), cx = cv.getContext("2d");
+var DPR = Math.min(window.devicePixelRatio || 1, 2.5), CW = 0, CH = 0, S = 1, OX = 0, OY = 0, VW = 540, VH = 960;
+function resize(){
+  CW = Math.max(1, window.innerWidth); CH = Math.max(1, window.innerHeight);
+  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
+  S = Math.min(CW / VW, CH / VH);
+  OX = (CW - VW * S) / 2; OY = (CH - VH * S) / 2;
+}
+
+// ---------- yukleme ----------
+var im = {}, toLoad = 0, loaded = 0;
+Object.keys(IMG).forEach(function(k){ toLoad++; var i = new Image(); i.onload = i.onerror = function(){ loaded++; if (loaded === toLoad) ready(); }; i.src = IMG[k]; im[k] = i; });
+
+// ---------- ses (ilk dokunusta acilir) ----------
+var AC = null, buf = {}, musicNode = null, musGain = null, muted = false;
+function b64ToBuf(s){ var b = atob(s.split(",")[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+function audioInit(){
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  Object.keys(SND).forEach(function(k){
+    try { AC.decodeAudioData(b64ToBuf(SND[k]), function(d){ buf[k] = d; if (k === "mus") startMusic(); }, function(){}); } catch (e) {}
+  });
+}
+function play(k, vol, rate){
+  if (VIDEO) console.log('VSES|' + k + '|' + (vol == null ? 0.8 : vol) + '|' + (rate || 1));
+  if (!AC || muted || !buf[k]) return;
+  var s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf[k]; s.playbackRate.value = rate || 1; g.gain.value = vol == null ? 0.8 : vol;
+  s.connect(g); g.connect(AC.destination); s.start();
+}
+function startMusic(){
+  if (!AC || musicNode || !buf.mus) return;
+  musicNode = AC.createBufferSource(); musicNode.buffer = buf.mus; musicNode.loop = true;
+  musGain = AC.createGain(); musGain.gain.value = muted ? 0 : 0.3; musicNode.connect(musGain); musGain.connect(AC.destination); musicNode.start();
+}
+function setMuted(m){ muted = m; if (musGain) musGain.gain.value = m ? 0 : 0.3; }
+document.addEventListener("visibilitychange", function(){ if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
+
+// ---------- gurultu ----------
+function hash(x, y, s){ var h = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+function vnoise(x, y, s){ var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  var a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function fbm(x, y, s){ return vnoise(x, y, s) * 0.55 + vnoise(x * 2.1, y * 2.1, s + 7) * 0.3 + vnoise(x * 4.3, y * 4.3, s + 13) * 0.15; }
+
+// ---------- hali + kir ----------
+var RX = 90, RY = 300, RW = 360, RH = 450;     // halinin sanal dikdortgeni
+var GW = 36, GH = 45, CELL = RW / GW;          // kir hucreleri (10 sanal px)
+var TW = 180, TH = 225;                        // kir dokusu (2 hucre / 10 piksel)
+var dust, mud, initSum = 0, rugA, grain, mott, dirtCv, dctx, dimg, dirtChanged = true;
+var level = 0, water = 100, waterMax = 100, cleanPct = 0, won = false, failed = false, treasure = null;
+var LEVELS = [
+  { rug: "rug1", mud: 0, water: 300, seed: 3, treasure: false },
+  { rug: "rug2", mud: 5, water: 200, seed: 11, treasure: true }
+];
+var TARGET = 93;
+
+function buildRugAlpha(img){
+  var oc = document.createElement("canvas"); oc.width = TW; oc.height = TH; var o = oc.getContext("2d");
+  o.drawImage(img, 0, 0, TW, TH); var d = o.getImageData(0, 0, TW, TH).data, a = new Float32Array(TW * TH);
+  for (var i = 0; i < TW * TH; i++) a[i] = d[i * 4 + 3] / 255; return a;
+}
+function loadLevel(i){
+  level = i; var L = LEVELS[i]; won = false; failed = false; cleanPct = 0; strokeOn = false; idleT = 0; moves = 0;
+  waterMax = L.water; water = waterMax;
+  rugA = buildRugAlpha(im[L.rug]);
+  dust = new Float32Array(GW * GH); mud = new Float32Array(GW * GH); initSum = 0;
+  var blobs = [];
+  for (var b = 0; b < L.mud; b++) blobs.push([4 + hash(b, 1, L.seed) * (GW - 8), 5 + hash(b, 2, L.seed) * (GH - 10), 3 + hash(b, 3, L.seed) * 3.5]);
+  for (var y = 0; y < GH; y++) for (var x = 0; x < GW; x++) {
+    var k = y * GW + x, ra = rugA[Math.min(TH - 1, Math.floor((y + 0.5) * TH / GH)) * TW + Math.min(TW - 1, Math.floor((x + 0.5) * TW / GW))];
+    if (ra < 0.5) continue;
+    dust[k] = 55 + 45 * fbm(x * 0.18, y * 0.18, L.seed);
+    for (var j = 0; j < blobs.length; j++) { var dx = x - blobs[j][0], dy = (y - blobs[j][1]) * 0.9, r = blobs[j][2] * (0.8 + 0.4 * fbm(x * 0.4, y * 0.4, L.seed + j));
+      var dd = Math.sqrt(dx * dx + dy * dy); if (dd < r) mud[k] = Math.max(mud[k], 160 * Math.min(1, (r - dd) / 1.6)); }
+    initSum += dust[k] + mud[k];
+  }
+  treasure = null;
+  if (L.treasure) { var b0 = blobs[0] || [GW / 2, GH / 2]; treasure = { x: RX + b0[0] * CELL, y: RY + b0[1] * CELL, found: false, t: 0 }; }
+  // doku hazirligi
+  if (!dirtCv) { dirtCv = document.createElement("canvas"); dirtCv.width = TW; dirtCv.height = TH; dctx = dirtCv.getContext("2d"); dimg = dctx.createImageData(TW, TH);
+    grain = new Float32Array(TW * TH); mott = new Float32Array(TW * TH);
+    for (var py = 0; py < TH; py++) for (var px = 0; px < TW; px++) { grain[py * TW + px] = hash(px, py, 99); mott[py * TW + px] = fbm(px * 0.06, py * 0.06, 5); } }
+  dirtChanged = true; updClean();
+}
+function samp(a, fx, fy){ // hucre izgarasindan cift dogrusal
+  fx -= 0.5; fy -= 0.5; var x0 = Math.max(0, Math.min(GW - 1, Math.floor(fx))), y0 = Math.max(0, Math.min(GH - 1, Math.floor(fy)));
+  var x1 = Math.min(GW - 1, x0 + 1), y1 = Math.min(GH - 1, y0 + 1), tx = Math.max(0, Math.min(1, fx - x0)), ty = Math.max(0, Math.min(1, fy - y0));
+  var a0 = a[y0 * GW + x0] + (a[y0 * GW + x1] - a[y0 * GW + x0]) * tx, a1 = a[y1 * GW + x0] + (a[y1 * GW + x1] - a[y1 * GW + x0]) * tx;
+  return a0 + (a1 - a0) * ty; }
+function sm(e0, e1, v){ var t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+function redrawDirt(){
+  var d = dimg.data, sx = GW / TW, sy = GH / TH;
+  for (var y = 0; y < TH; y++) for (var x = 0; x < TW; x++) {
+    var i = y * TW + x, o = i * 4, fx = (x + 0.5) * sx, fy = (y + 0.5) * sy, gr = grain[i], ra = rugA[i];
+    var r = 0, g = 0, b = 0, a = 0, v, al;
+    v = samp(mud, fx, fy);
+    if (v > 1) { al = sm(14, 40, v + gr * 14) * 0.96; r = 104 + gr * 30; g = 76 + gr * 22; b = 48; a = al; }
+    v = samp(dust, fx, fy);
+    if (v > 1) { var m = mott[i], sh = 1 + gr * 0.22, dr = (178 - 62 * m) * sh, dg = (158 - 64 * m) * sh, db = (126 - 56 * m) * sh;
+      if (gr > 0.93 && v > 35) { dr = 92; dg = 74; db = 54; }
+      al = sm(4, 46, v + gr * 18) * (0.62 + 0.32 * m);
+      r = dr * al + r * (1 - al); g = dg * al + g * (1 - al); b = db * al + b * (1 - al); a = al + a * (1 - al); }
+    a *= ra;
+    if (a < 0.004) { d[o + 3] = 0; continue; }
+    d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a * 255;
+  }
+  dctx.putImageData(dimg, 0, 0); dirtChanged = false;
+}
+function updClean(){ var s = 0; for (var k = 0; k < GW * GH; k++) s += dust[k] + mud[k]; cleanPct = initSum > 0 ? Math.min(100, Math.floor(100 * (1 - s / initSum) + 0.0001)) : 100; }
+
+// ---------- fircalama ----------
+var BR = 3.6, strokeOn = false, lastPX = 0, lastPY = 0, moves = 0, bubbles = [], brushPos = null, brushT = 0, sfxT = 0;
+function scrubAt(px, py){
+  var gx = (px - RX) / CELL, gy = (py - RY) / CELL; if (gx < -BR || gy < -BR || gx > GW + BR || gy > GH + BR) return false;
+  var any = false;
+  for (var y = Math.max(0, Math.floor(gy - BR)); y <= Math.min(GH - 1, Math.ceil(gy + BR)); y++)
+    for (var x = Math.max(0, Math.floor(gx - BR)); x <= Math.min(GW - 1, Math.ceil(gx + BR)); x++) {
+      var dx = x + 0.5 - gx, dy = y + 0.5 - gy, dd = Math.sqrt(dx * dx + dy * dy); if (dd > BR) continue;
+      var f = 1 - (dd / BR) * (dd / BR), k = y * GW + x;
+      if (mud[k] > 0) { var dm = Math.min(mud[k], 17 * f); mud[k] -= dm; if (dm > 0.1) any = true; if (mud[k] > 20) continue; }
+      if (dust[k] > 0) { var ds = Math.min(dust[k], 46 * f); dust[k] -= ds; if (ds > 0.1) any = true; }
+    }
+  return any;
+}
+function strokeTo(px, py, fromUser){
+  if (won || failed || endShown) return;
+  var dx = px - lastPX, dy = py - lastPY, dist = Math.sqrt(dx * dx + dy * dy), n = Math.max(1, Math.ceil(dist / 7)), dirty = false;
+  for (var s = 1; s <= n; s++) { var x = lastPX + dx * s / n, y = lastPY + dy * s / n;
+    if (x > RX - 20 && x < RX + RW + 20 && y > RY - 20 && y < RY + RH + 20) {
+      if (scrubAt(x, y)) dirty = true;
+      water = Math.max(0, water - 0.1);
+      if (bubbles.length < 60 && Math.random() < 0.18) bubbles.push({ x: x + (Math.random() - 0.5) * 50, y: y + (Math.random() - 0.5) * 50, r: 4 + Math.random() * 8, t: 0, life: 0.4 + Math.random() * 0.4 });
+    } }
+  lastPX = px; lastPY = py; brushPos = { x: px, y: py }; brushT = 0.25;
+  if (dirty) { dirtChanged = true; updClean(); if (sfxT <= 0) { play("sfx_brush", 0.45, 0.9 + Math.random() * 0.25); sfxT = 0.16; } }
+  if (treasure && !treasure.found) { var tg = (treasure.x - RX) / CELL, th = (treasure.y - RY) / CELL;
+    if (samp(mud, tg + 0.5, th + 0.5) + samp(dust, tg + 0.5, th + 0.5) < 22) { treasure.found = true; treasure.t = 0; play("sfx_found", 0.9); burst(treasure.x, treasure.y, 22, "#FFD45A");
+      banner = { text: T.treasure, t: 0 }; } }
+  if (cleanPct >= TARGET) onWin();
+  else if (water <= 0 && fromUser) { failed = true; play("sfx_fail", 0.7); setTimeout(function(){ showEnd(false); }, 900); }
+}
+
+// ---------- parcaciklar ----------
+var parts = [];
+function burst(x, y, n, col){ for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260;
+  parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, life: 0.9 + Math.random() * 0.6, t: 0, c: Math.random() < 0.5 ? col : (Math.random() < 0.5 ? "#9CF0E0" : "#ffffff"), s: 4 + Math.random() * 6, r: Math.random() * 6 }); } }
+function confetti(){ var cs = ["#E0605A", "#22AE97", "#FFD45A", "#4DA3E8", "#ffffff", "#F58FB0"];
+  for (var i = 0; i < 90; i++) parts.push({ x: Math.random() * VW, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 80, vy: 160 + Math.random() * 220, life: 3, t: 0, c: cs[i % cs.length], s: 6 + Math.random() * 7, r: Math.random() * 6, conf: true }); }
+function updParts(dt){ for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; }
+  p.x += p.vx * dt; p.y += p.vy * dt; if (!p.conf) p.vy += 600 * dt; p.r += dt * 6; }
+  for (var j = bubbles.length - 1; j >= 0; j--) { var b = bubbles[j]; b.t += dt; b.y -= 18 * dt; if (b.t > b.life) bubbles.splice(j, 1); } }
+
+// ---------- kazanma / bitis ----------
+var banner = null, stamp = null, endShown = false, endWin = true, endT = 0;
+function onWin(){
+  if (won) return; won = true; confetti(); play("sfx_win", 0.8); stamp = { t: 0 };
+  // kalan kiri yumusakca sil (pirilti)
+  for (var k = 0; k < GW * GH; k++) { dust[k] = 0; mud[k] = 0; } dirtChanged = true; cleanPct = 100;
+  for (var s = 0; s < 6; s++) sparks.push({ x: RX + 40 + Math.random() * (RW - 80), y: RY + 40 + Math.random() * (RH - 80), t: -s * 0.12 });
+  if (level === 0) { banner = { text: T.great, t: 0 }; setTimeout(function(){ banner = { text: T.yourTurn, t: 0 }; stamp = null; loadLevel(1); }, 1900); }
+  else { banner = { text: T.master, t: 0 }; setTimeout(function(){ play("sfx_star", 0.8); showEnd(true); }, 1700); }
+}
+var sparks = [];
+function showEnd(win){ if (endShown) return; endShown = true; endWin = win; endT = 0; banner = null; gameEnd(); }
+
+// ---------- dokunma ----------
+var btnSnd = { x: 0, y: 0, r: 0 }, btnTop = { x: 0, y: 0, w: 0, h: 0 }, btnRetry = { x: 0, y: 0, r: 0 }, interacted = false, idleT = 0, totalT = 0;
+function inRect(b, x, y){ return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+function pt(e){ var t = e.changedTouches ? e.changedTouches[0] : e; return { sx: t.clientX, sy: t.clientY, px: (t.clientX - OX) / S, py: (t.clientY - OY) / S }; }
+function onDown(e){
+  e.preventDefault(); audioInit(); interacted = true; var p = pt(e);
+  if (Math.hypot(p.sx - btnSnd.x, p.sy - btnSnd.y) < btnSnd.r + 8) { setMuted(!muted); return; }
+  if (endShown) { if (Math.hypot(p.sx - btnRetry.x, p.sy - btnRetry.y) < btnRetry.r + 6 && endT > 1) { endShown = false; loadLevel(1); return; } cta(); return; }
+  if (inRect(btnTop, p.sx, p.sy)) { cta(); return; }
+  idleT = 0; strokeOn = true; lastPX = p.px; lastPY = p.py; moves++; strokeTo(p.px, p.py, true);
+}
+function onMove(e){ if (!strokeOn) return; e.preventDefault(); var p = pt(e); idleT = 0; strokeTo(p.px, p.py, true); }
+function onUp(){ strokeOn = false; }
+cv.addEventListener("touchstart", onDown, { passive: false });
+cv.addEventListener("touchmove", onMove, { passive: false });
+cv.addEventListener("touchend", onUp); cv.addEventListener("touchcancel", onUp);
+cv.addEventListener("mousedown", function(e){ if (e.button === 0) onDown(e); });
+window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+
+// ---------- rehber (otomatik fircalama yolu) ----------
+// en kirli bolgeye dogru zikzak: el gosterir; video modunda (veya 1. halida dokunulmadiysa) kendisi temizler
+var guide = { t: 0, x: RX + 60, y: RY + 80, tx: 0, ty: 0, auto: false };
+function dirtiestRow(){ var best = -1, by = 0; for (var y = 0; y < GH; y += 3) { var s = 0; for (var x = 0; x < GW; x++) for (var yy = y; yy < Math.min(GH, y + 3); yy++) s += dust[yy * GW + x] + mud[yy * GW + x]; if (s > best) { best = s; by = y + 1.5; } } return by; }
+function guideActive(){ if (won || failed || endShown) return false; if (VIDEO) return true; if (level === 0) return !interacted || idleT > 2.5; return idleT > 4; }
+function updGuide(dt){
+  if (!guideActive()) { guide.auto = false; return; }
+  guide.t += dt;
+  var row = dirtiestRow(), y = RY + row * CELL, ph = guide.t * 0.9, sw = (Math.sin(ph * Math.PI) + 1) / 2;
+  var gx = RX + 30 + sw * (RW - 60), gy = y + Math.sin(ph * 2.3) * 14;
+  if (!VIDEO && !(level === 0 && !interacted && guide.t < 2.6)) { ph = guide.t * 0.7; sw = (Math.sin(ph * Math.PI) + 1) / 2; gx = RX + 60 + sw * (RW - 120); }
+  var autoScrub = VIDEO || (level === 0 && !interacted && guide.t > 0.8 && guide.t < 2.6 && cleanPct < 22);   // kisa gosterim, sonra sira oyuncuda
+  if (autoScrub) { if (!guide.auto) { lastPX = gx; lastPY = gy; guide.auto = true; } strokeTo(gx, gy, false); } else guide.auto = false;
+  guide.x = gx; guide.y = gy;
+}
+
+// ---------- cizim yardimcilari ----------
+function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+var FONT = "'Nunito','Trebuchet MS','Segoe UI',Roboto,Arial,sans-serif";
+function txt(s, x, y, size, col, align, stroke, scol){
+  cx.font = "900 " + size + "px " + FONT; cx.textAlign = align || "center"; cx.textBaseline = "middle";
+  if (stroke) { cx.lineJoin = "round"; cx.lineWidth = stroke; cx.strokeStyle = scol || "rgba(14,44,58,0.95)"; cx.strokeText(s, x, y); }
+  cx.fillStyle = col || "#fff"; cx.fillText(s, x, y);
+}
+function wrap(s, maxW, size){ cx.font = "900 " + size + "px " + FONT; var w = s.split(" "), lines = [], cur = "";
+  w.forEach(function(x){ var t = cur ? cur + " " + x : x; if (cx.measureText(t).width > maxW && cur) { lines.push(cur); cur = x; } else cur = t; }); if (cur) lines.push(cur); return lines; }
+function drawHand(x, y, press){
+  cx.save(); cx.translate(x, y); cx.rotate(-0.35); var s = press ? 0.9 : 1; cx.scale(s, s);
+  cx.fillStyle = "rgba(0,0,0,0.25)"; cx.beginPath(); cx.ellipse(6, 52, 26, 10, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#FFE1C4"; cx.strokeStyle = "#17344A"; cx.lineWidth = 4;
+  cx.beginPath(); cx.moveTo(-9, 0); cx.lineTo(-9, -46); cx.quadraticCurveTo(0, -60, 9, -46); cx.lineTo(9, -8);
+  cx.lineTo(22, -12); cx.quadraticCurveTo(32, -10, 31, 2); cx.lineTo(33, 4); cx.quadraticCurveTo(42, 6, 40, 18);
+  cx.quadraticCurveTo(40, 46, 18, 52); cx.lineTo(-6, 52); cx.quadraticCurveTo(-24, 40, -26, 14); cx.quadraticCurveTo(-26, 2, -9, 4); cx.closePath(); cx.fill(); cx.stroke();
+  cx.restore();
+}
+
+// ---------- ana dongu ----------
+var last = 0, lastDt = 1 / 60;
+function frame(ts){
+  var dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; lastDt = dt; totalT += dt; idleT += dt; if (endShown) endT += dt;
+  if (sfxT > 0) sfxT -= dt; if (brushT > 0) brushT -= dt;
+  updGuide(dt); updParts(dt);
+  if (!VIDEO && !endShown && interacted && totalT > 50) showEnd(true);          // guvenlik: bitis karti
+  if (!VIDEO && !endShown && !interacted && totalT > 28) showEnd(true);
+  if (VIDEO && endShown && totalT < 1) endShown = false;
+  if (dirtChanged) redrawDirt();
+  draw(); requestAnimationFrame(frame);
+}
+function draw(){
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  var bw = im.bg.width, bh = im.bg.height, sc = Math.max(cv.width / bw, cv.height / bh);
+  cx.drawImage(im.bg, (cv.width - bw * sc) / 2, (cv.height - bh * sc) / 2, bw * sc, bh * sc);
+  cx.fillStyle = "rgba(14,44,58,0.30)"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.setTransform(DPR * S, 0, 0, DPR * S, DPR * OX, DPR * OY);
+  // logo
+  var lg = im.logo, lw = 230, lh = lw * lg.height / lg.width;
+  if (!VIDEO) cx.drawImage(lg, VW / 2 - lw / 2, 68, lw, lh);
+  // su deposu + temizlik
+  var hy = 262;
+  cx.fillStyle = "rgba(14,44,58,0.72)"; rr(70, hy - 22, 400, 44, 22); cx.fill();
+  cx.drawImage(im.tank, 62, hy - 30, 52, 59);
+  var wf = Math.max(0, water / waterMax), bwid = 190;
+  cx.fillStyle = "rgba(255,255,255,0.18)"; rr(118, hy - 10, bwid, 20, 10); cx.fill();
+  if (wf > 0) { var gr = cx.createLinearGradient(0, hy - 10, 0, hy + 10); gr.addColorStop(0, wf < 0.25 ? "#FF8A7A" : "#7FD8FF"); gr.addColorStop(1, wf < 0.25 ? "#E0605A" : "#2E9BD6");
+    cx.fillStyle = gr; rr(118, hy - 10, Math.max(20, bwid * wf), 20, 10); cx.fill(); }
+  txt("%" + cleanPct + " / %" + TARGET, 392, hy + 1, 22, cleanPct >= TARGET ? "#9CF0E0" : "#ffffff");
+  // hali + golge
+  var rug = im[LEVELS[level].rug];
+  cx.fillStyle = "rgba(0,0,0,0.30)"; rr(RX + 8, RY + 12, RW, RH, 8); cx.fill();
+  cx.drawImage(rug, RX, RY, RW, RH);
+  // hazine (kirin altinda)
+  if (treasure) { var tsz = 58, tp = treasure.found ? Math.min(1, treasure.t * 3) : 0; treasure.t += lastDt;
+    cx.save(); cx.translate(treasure.x, treasure.y - tp * 24); var tsc = 1 + (treasure.found ? Math.max(0, 0.4 - treasure.t) : 0); cx.scale(tsc, tsc);
+    cx.drawImage(im.ring, -tsz / 2, -tsz * 0.43, tsz, tsz * 0.86); cx.restore();
+    if (treasure.found && treasure.t < 1.5) { cx.globalAlpha = 1 - treasure.t / 1.5; cx.drawImage(im.sparkle, treasure.x - 50, treasure.y - 70, 100, 100); cx.globalAlpha = 1; } }
+  // kir
+  cx.imageSmoothingEnabled = true; cx.drawImage(dirtCv, RX, RY, RW, RH);
+  // kopukler
+  bubbles.forEach(function(b){ var a = 1 - b.t / b.life; cx.globalAlpha = a * 0.85; cx.fillStyle = "rgba(235,250,255,0.55)"; cx.strokeStyle = "#ffffff"; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill(); cx.stroke(); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.25, 0, 7); cx.fill(); });
+  cx.globalAlpha = 1;
+  // pirilti
+  sparks.forEach(function(s){ s.t += lastDt; if (s.t < 0 || s.t > 0.9) return; var a = Math.sin(s.t / 0.9 * Math.PI), z = 40 + 50 * s.t; cx.globalAlpha = a; cx.drawImage(im.sparkle, s.x - z / 2, s.y - z / 2, z, z); });
+  cx.globalAlpha = 1; sparks = sparks.filter(function(s){ return s.t < 0.9; });
+  // firca (dokunurken)
+  if (brushPos && brushT > 0 && !guide.auto) { cx.globalAlpha = Math.min(1, brushT * 6); cx.drawImage(im.brush, brushPos.x - 46, brushPos.y - 52, 92, 69); cx.globalAlpha = 1; }
+  // damga
+  if (stamp) { stamp.t += lastDt; var st = stamp.t, ss = st < 0.22 ? 2.2 - st * 5.5 : 1, sa = Math.min(1, st * 5);
+    cx.save(); cx.globalAlpha = sa; cx.translate(RX + RW - 90, RY + 110); cx.rotate(-0.28); cx.scale(ss, ss);
+    cx.strokeStyle = "#E0605A"; cx.lineWidth = 7; cx.beginPath(); cx.arc(0, 0, 70, 0, 7); cx.stroke(); cx.lineWidth = 3; cx.beginPath(); cx.arc(0, 0, 58, 0, 7); cx.stroke();
+    txt(T.stamp, 0, 2, T.stamp.length > 8 ? 19 : 22, "#E0605A"); cx.restore(); cx.globalAlpha = 1; }
+  // parcaciklar
+  parts.forEach(function(p){ cx.globalAlpha = Math.max(0, 1 - p.t / p.life); cx.fillStyle = p.c; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }); cx.globalAlpha = 1;
+  // Pamuk + balon
+  if (!endShown) {
+    var bob = Math.sin(totalT * 2.4) * 4, pimg = won ? im.pamuk_cheer : im.pamuk_talk;
+    cx.drawImage(pimg, 8, 770 + bob, 180, 182);
+    if (!VIDEO) { var msg = level === 0 ? T.scrub : T.yourTurnShort;
+      if (failed) msg = T.noWater;
+      var lines = wrap(msg, 270, 26), bx = 190, by = 815, bwd = 310, bht = 33 * lines.length + 30;
+      cx.fillStyle = "rgba(0,0,0,0.25)"; rr(bx + 4, by + 6, bwd, bht, 22); cx.fill();
+      cx.fillStyle = "#F1FAFA"; rr(bx, by, bwd, bht, 22); cx.fill();
+      cx.beginPath(); cx.moveTo(bx + 4, by + bht * 0.55); cx.lineTo(bx - 18, by + bht * 0.75); cx.lineTo(bx + 10, by + bht * 0.78); cx.fill();
+      cx.strokeStyle = "#22AE97"; cx.lineWidth = 3; rr(bx, by, bwd, bht, 22); cx.stroke();
+      lines.forEach(function(s, k){ txt(s, bx + bwd / 2, by + 31 + k * 33, 26, "#17344A"); }); }
+  }
+  // rehber el
+  if (guideActive() && !guide.auto) { var press = Math.sin(totalT * 6) > 0; drawHand(guide.x + 18, guide.y + 22, press); }
+  else if (guide.auto && !VIDEO) drawHand(guide.x + 18, guide.y + 22, true);
+  // afis
+  if (banner) { banner.t += lastDt; var bt = banner.t, sc2 = bt < 0.25 ? 0.6 + bt * 1.6 + Math.sin(bt * 30) * 0.02 : 1;
+    if (bt < 1.7) { cx.save(); cx.translate(VW / 2, 525); cx.scale(sc2, sc2); txt(banner.text, 0, 0, 62, "#FFFFFF", "center", 13, "#17344A"); cx.restore(); }
+    else banner = null; }
+  // ust cubuk
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var u = Math.min(1.2, Math.max(0.75, S * 1.05));
+  if (!endShown && !VIDEO) {
+    var bh2 = 46 * u, bw2 = 132 * u, bxx = CW - bw2 - 12 * u, byy = 12 * u; btnTop = { x: bxx, y: byy, w: bw2, h: bh2 };
+    var pulse = 1 + Math.sin(totalT * 5) * 0.03;
+    cx.save(); cx.translate(bxx + bw2 / 2, byy + bh2 / 2); cx.scale(pulse, pulse);
+    cx.fillStyle = "#177E70"; rr(-bw2 / 2, -bh2 / 2 + 4, bw2, bh2, bh2 / 2); cx.fill();
+    cx.fillStyle = "#22AE97"; rr(-bw2 / 2, -bh2 / 2, bw2, bh2, bh2 / 2); cx.fill();
+    txt(T.install, 0, 1, 20 * u, "#fff"); cx.restore();
+    cx.save(); rr(12 * u, 10 * u, 50 * u, 50 * u, 12 * u); cx.clip(); cx.drawImage(im.icon, 12 * u, 10 * u, 50 * u, 50 * u); cx.restore();
+    txt(T.appName, 72 * u, 35 * u, 20 * u, "#fff", "left", 5 * u);
+  }
+  if (!VIDEO) {
+    btnSnd = { x: 30 * u, y: CH - 30 * u, r: 20 * u };
+    cx.fillStyle = "rgba(0,0,0,0.35)"; cx.beginPath(); cx.arc(btnSnd.x, btnSnd.y, btnSnd.r, 0, 7); cx.fill();
+    cx.strokeStyle = "#fff"; cx.fillStyle = "#fff"; cx.lineWidth = 2.5 * u; var sx = btnSnd.x - 8 * u, sy = btnSnd.y;
+    cx.beginPath(); cx.moveTo(sx - 4 * u, sy - 5 * u); cx.lineTo(sx, sy - 5 * u); cx.lineTo(sx + 6 * u, sy - 10 * u); cx.lineTo(sx + 6 * u, sy + 10 * u); cx.lineTo(sx, sy + 5 * u); cx.lineTo(sx - 4 * u, sy + 5 * u); cx.closePath(); cx.fill();
+    if (muted || !AC) { cx.beginPath(); cx.moveTo(sx + 10 * u, sy - 6 * u); cx.lineTo(sx + 20 * u, sy + 6 * u); cx.moveTo(sx + 20 * u, sy - 6 * u); cx.lineTo(sx + 10 * u, sy + 6 * u); cx.stroke(); }
+    else { cx.beginPath(); cx.arc(sx + 8 * u, sy, 8 * u, -0.8, 0.8); cx.stroke(); }
+  }
+  if (endShown) drawEnd();
+}
+function drawEnd(){
+  var a = Math.min(1, endT * 3);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = "rgba(14,44,58," + (0.88 * a) + ")"; cx.fillRect(0, 0, CW, CH);
+  cx.setTransform(DPR * S, 0, 0, DPR * S, DPR * OX, DPR * OY);
+  cx.globalAlpha = a;
+  var pop = endT < 0.4 ? 0.7 + endT * 0.75 : 1;
+  cx.save(); cx.translate(VW / 2, 480); cx.scale(pop, pop); cx.translate(-VW / 2, -480);
+  var lg = im.logo, lw = 360, lh = lw * lg.height / lg.width; cx.drawImage(lg, VW / 2 - lw / 2, 70, lw, lh);
+  var isz = 170, ix = VW / 2 - isz / 2, iy = 350 + Math.sin(endT * 3) * 5;
+  cx.fillStyle = "rgba(0,0,0,0.35)"; rr(ix + 4, iy + 8, isz, isz, 38); cx.fill();
+  cx.save(); rr(ix, iy, isz, isz, 38); cx.clip(); cx.drawImage(im.icon, ix, iy, isz, isz); cx.restore();
+  var head = endWin ? T.endWin : T.endFail;
+  wrap(head, 470, 40).forEach(function(s, k){ txt(s, VW / 2, 572 + k * 48, 40, "#9CF0E0", "center", 9); });
+  wrap(T.endSub, 470, 25).forEach(function(s, k){ txt(s, VW / 2, 660 + k * 32, 25, "#fff", "center", 6); });
+  cx.drawImage(im.pamuk_proud, 4, 735, 170, 172);
+  var pulse = 1 + Math.sin(endT * 6) * 0.045, bw = 320, bh = 90, by = 780;
+  cx.save(); cx.translate(VW / 2 + 50, by + bh / 2); cx.scale(pulse, pulse);
+  cx.fillStyle = "#A93C43"; rr(-bw / 2, -bh / 2 + 7, bw, bh, bh / 2); cx.fill();
+  var gr = cx.createLinearGradient(0, -bh / 2, 0, bh / 2); gr.addColorStop(0, "#F27A72"); gr.addColorStop(1, "#E0605A");
+  cx.fillStyle = gr; rr(-bw / 2, -bh / 2, bw, bh, bh / 2); cx.fill();
+  txt(T.cta, 0, 2, 36, "#fff", "center", 7, "#7E2A30"); cx.restore();
+  cx.restore();
+  var rx = VW - 54, ry = 915; btnRetry = { x: OX + rx * S, y: OY + ry * S, r: 30 * S };
+  cx.fillStyle = "rgba(255,255,255,0.18)"; cx.beginPath(); cx.arc(rx, ry, 30, 0, 7); cx.fill();
+  cx.strokeStyle = "#fff"; cx.lineWidth = 5; cx.beginPath(); cx.arc(rx, ry, 15, -2.6, 2.2); cx.stroke();
+  cx.fillStyle = "#fff"; cx.beginPath(); cx.moveTo(rx - 22, ry - 14); cx.lineTo(rx - 8, ry - 18); cx.lineTo(rx - 16, ry - 4); cx.fill();
+  cx.globalAlpha = 1;
+}
+
+var started = false;
+function ready(){
+  if (started) return; var go = function(){ if (started) return; started = true; start(); };
+  try { document.fonts.load("900 30px Nunito").then(go, go); setTimeout(go, 1200); } catch (e) { go(); }
+}
+function start(){
+  if (VIDEO) window.__ph = { pct: function(){ return cleanPct; }, lvl: function(){ return level; } };
+  resize(); loadLevel(VIDEO && /lvl=1/.test(location.search) ? 1 : 0);
+  window.addEventListener("resize", resize);
+  requestAnimationFrame(frame);
+}
+function boot(){ if (toLoad === 0) ready(); }
+if (window.mraid && mraid.getState && mraid.getState() === "loading") mraid.addEventListener("ready", boot); else boot();
+})();
+</script>
+</body>
+</html>
