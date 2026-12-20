@@ -11,13 +11,13 @@ CREAM = (255, 246, 226); GOLD1 = (255, 214, 120); GOLD2 = (222, 150, 40); INK = 
 
 # (ekran, zemin, usta, egim, usta tarafi)
 SCENES = [
-    ("ana_sayfa", "", "pamuk_cheer", -4, "R"),
+    ("magaza_ana", "", "pamuk_cheer", -4, "R"),
     ("magaza_oyun1", "", "pamuk_surprise", 4, "L"),
     ("magaza_oyun2", "", "pamuk_think", -4, "R"),
-    ("yolculuk", "", "pamuk_wink", 4, "L"),
-    ("kazandin", "", "pamuk_proud", -4, "R"),
-    ("dukkan", "", "pamuk_cheer", 4, "L"),
-    ("album", "", "pamuk_wink", -4, "R"),
+    ("magaza_yolculuk", "", "pamuk_wink", 4, "L"),
+    ("magaza_kazan", "", "pamuk_proud", -4, "R"),
+    ("magaza_dukkan", "", "pamuk_cheer", 4, "L"),
+    ("magaza_album", "", "pamuk_wink", -4, "R"),
 ]
 CAP = {
  "tr": [("Halıları yıka,", "pırıl pırıl yap!"), ("Doğru aleti seç,", "her lekeyi çıkar"), ("Kirin altında", "kayıp hazineler!"),

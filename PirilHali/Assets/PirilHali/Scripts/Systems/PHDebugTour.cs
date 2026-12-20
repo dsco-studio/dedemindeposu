@@ -96,9 +96,14 @@ namespace PirilHali
                 Step("onay", () => PHConfirm.Show(PHLoc2.T("b.bomb.t"), PHLoc2.T("b.bomb.b"), "steambomb", 200, () => { }, () => { })),
                 Step("ogretici", () => { PHSave.tutorialDone &= ~(1 << 21); app.PlayLevel(1); }),
                 // magaza gorselleri icin temiz oyun ekranlari (tanitim kartsiz, baslangic guclendiricisiz)
-                Step("magaza_oyun1", () => { Clean(); app.PlayLevel(468); }),
-                Step("magaza_oyun2", () => { Clean(); app.PlayLevel(110); }),
-                Step("magaza_oyun3", () => { Clean(); app.PlayLevel(45); }),
+                Step("magaza_oyun1", () => { Clean(); app.PlayLevel(26); app.Board.DebugShowcase(0.55f); }),
+                Step("magaza_oyun2", () => { Clean(); app.PlayLevel(101); app.Board.DebugShowcase(0.5f); }),
+                Step("magaza_oyun3", () => { Clean(); app.PlayLevel(41); app.Board.DebugShowcase(0.45f); }),
+                Step("magaza_kazan", () => { Clean(); app.PlayLevel(26); app.Board.DebugShowcase(1.2f); PHWin.Show(26, false, 35, 14, 6, 3, null); }),
+                Step("magaza_dukkan", () => { Showcase(); app.OpenCollection(); }),
+                Step("magaza_album", () => { Showcase(); PHBookPanel.Show(); }),
+                Step("magaza_yolculuk", () => { Showcase(); PHJourneyMap.Show(); }),
+                Step("magaza_ana", () => { Showcase(); app.ShowHome(); }),
             };
             int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bStartWater, oldSG = PHSave.bStartWide;
             count = 0; seen.Clear();
@@ -218,6 +223,14 @@ namespace PirilHali
             ClearModals(); yield return null;
             yield return new WaitForSeconds(1.8f);
             Debug.Log("VIDEO_BITTI");
+        }
+
+        // magaza gorselleri icin ilerlemis oyuncu gorunumu (yalniz CI turunda; kayit tarayicida kalir)
+        static void Showcase()
+        {
+            PHSave.level = Mathf.Max(PHSave.level, 196); PHSave.coins = 2450; PHSave.decor = 0x1FFF; PHSave.album = 0x2F7B;
+            if (PHSave.stars.Length < 195) { var sb = new System.Text.StringBuilder(); for (int i = 0; i < 195; i++) sb.Append(i % 5 == 3 ? '2' : '3'); PHSave.stars = sb.ToString(); }
+            PHSave.bookSeen = PHSave.album; PHSave.Save(); PHApp.I.RefreshHome();
         }
 
         static void Clean() { PHSave.tutorialDone = 0x7FFFFFFF; PHSave.bStartWater = 0; PHSave.bStartWide = 0; }

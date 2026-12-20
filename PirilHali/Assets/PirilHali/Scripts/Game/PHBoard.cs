@@ -998,6 +998,19 @@ namespace PirilHali
             CheckWin();
         }
 
+        // magaza gorselleri: halinin sol-ust kismi yariya kadar temizlenmis gibi (capraz sinir), su biraz harcanmis
+        public void DebugShowcase(float frac = 0.5f)
+        {
+            if (C == null) return;
+            for (float y = 0; y < Carpet.GH; y += 1.2f)
+            {
+                float lim = Carpet.GW * frac * 1.5f - (Carpet.GH - y) * 0.45f;
+                for (float x = 0; x < lim && x < Carpet.GW; x += 0.35f) C.Stamp(Tool.Brush, x, Carpet.GH - y, true);
+            }
+            C.Water = C.WaterMax * 0.62f;
+            Changed?.Invoke();
+        }
+
         public void DebugEmptyWater() { if (C != null) { C.Water = 0.0f; Changed?.Invoke(); Run(RanOutSoon()); } }
     }
 
