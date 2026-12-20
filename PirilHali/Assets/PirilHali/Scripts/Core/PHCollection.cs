@@ -14,8 +14,11 @@ namespace PirilHali
             public int price, level;
             public float x, y, w;    // sahne: alt-orta taban (0..1, alttan), genislik orani
             public int z;            // cizim sirasi
+            public int room;         // 0 dukkan, 1 avlu (280-480), 2 nadir halilar (Usta modu, 500+)
+            public int carpet = -1;  // room 2: PHCarpetArt sirasi
             public string NameKey => "shop." + id;
-            public string Sprite => "Shop/" + id;
+            public string DisplayName => room == 2 ? PHAlbum.Title(carpet) : PHLoc2.T(NameKey);
+            public string Sprite => room == 2 ? "Carpets/" + PHCarpetArt.Name(carpet) : "Shop/" + id;
         }
 
         // yerlesim: tools/art yerlesim onizlemesi; fiyatlar: tools/sim/ekonomi.py (toplam ~11.900 jeton, 270. bolume kadar)
@@ -37,14 +40,34 @@ namespace PirilHali
             new Item { id = "d_yarn",     level = 190, price = 1300, x = 0.08f, y = 0.02f,  w = 0.17f, z = 7 },
             new Item { id = "d_door",     level = 230, price = 1450, x = 0.06f, y = 0.40f,  w = 0.20f, z = 1 },
             new Item { id = "d_cushion",  level = 270, price = 1600, x = 0.83f, y = 0.00f,  w = 0.21f, z = 8 },
+            // 21 Ara 2026: jeton harcama alani genisledi. Avlu (bolum 285-475, toplam 28.500 jeton)
+            new Item { room = 1, id = "y_arch",     level = 285, price = 1800, x = 0.18f, y = 0.330f, w = 0.36f, z = 1 },
+            new Item { room = 1, id = "y_fountain", level = 305, price = 2100, x = 0.82f, y = 0.335f, w = 0.32f, z = 1 },
+            new Item { room = 1, id = "y_lemon",    level = 325, price = 2400, x = 0.10f, y = 0.080f, w = 0.22f, z = 3 },
+            new Item { room = 1, id = "y_bench",    level = 350, price = 2700, x = 0.67f, y = 0.210f, w = 0.38f, z = 2 },
+            new Item { room = 1, id = "y_lanterns", level = 375, price = 3000, x = 0.24f, y = 0.210f, w = 0.36f, z = 2 },
+            new Item { room = 1, id = "y_catbed",   level = 400, price = 3400, x = 0.38f, y = 0.070f, w = 0.28f, z = 4 },
+            new Item { room = 1, id = "y_cauldron", level = 425, price = 3800, x = 0.88f, y = 0.070f, w = 0.26f, z = 4 },
+            new Item { room = 1, id = "y_awning",   level = 450, price = 4300, x = 0.52f, y = 0.335f, w = 0.48f, z = 0 },
+            new Item { room = 1, id = "y_wringer",  level = 475, price = 5000, x = 0.60f, y = 0.025f, w = 0.28f, z = 5 },
+            // Usta modu: nadir halilar galerisi (her 20 bolumde bir, 3.000 jeton)
+            new Item { room = 2, id = "r_hereke",   carpet = 3,  level = 500, price = 3000, x = 0.20f, y = 0.60f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_saray",    carpet = 8,  level = 520, price = 3000, x = 0.50f, y = 0.60f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_istanbul", carpet = 17, level = 540, price = 3000, x = 0.80f, y = 0.60f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_hereke2",  carpet = 12, level = 560, price = 3000, x = 0.20f, y = 0.30f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_ladik",    carpet = 16, level = 580, price = 3000, x = 0.50f, y = 0.30f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_kayseri",  carpet = 5,  level = 600, price = 3000, x = 0.80f, y = 0.30f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_konya",    carpet = 4,  level = 620, price = 3000, x = 0.50f, y = 0.02f, w = 0.27f, z = 1 },
         };
 
         static PHCollection() { for (int i = 0; i < All.Length; i++) All[i].idx = i; }
 
         public static int CompletedLevels => PHSave.level - 1;
         public static bool Unlocked(Item it) => CompletedLevels >= it.level;
-        public static bool Owned(Item it) => (PHSave.decor & (1 << it.idx)) != 0;
+        public static bool Owned(Item it) => (PHSave.decor & (1 << it.idx)) != 0;   // 32 bit: en fazla 32 esya
         public static int OwnedCount { get { int n = 0; foreach (var it in All) if (Owned(it)) n++; return n; } }
+        public static int RoomCount(int room) { int n = 0; foreach (var it in All) if (it.room == room) n++; return n; }
+        public static int RoomOwned(int room) { int n = 0; foreach (var it in All) if (it.room == room && Owned(it)) n++; return n; }
 
         public static void Own(Item it)
         {

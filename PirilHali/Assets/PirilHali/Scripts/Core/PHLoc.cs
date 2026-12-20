@@ -323,6 +323,22 @@ namespace PirilHali
             { "order.open", new[] { "Siparişi aç", "Open order", "Auftrag öffnen", "Sifarişi aç" } },
             { "order.next", new[] { "Sıradaki sipariş", "Next order", "Nächster Auftrag", "Növbəti sifariş" } },
             { "win.stamp", new[] { "TERTEMİZ", "SPOTLESS", "BLITZSAUBER", "TƏRTƏMİZ" } },
+            { "shopd.tab0", new[] { "Dükkân", "Shop", "Laden", "Dükan" } },
+            { "shopd.tab1", new[] { "Avlu", "Courtyard", "Hof", "Həyət" } },
+            { "shopd.tab2", new[] { "Nadir", "Rare", "Selten", "Nadir" } },
+            { "shopd.buyQ1", new[] { "Avluya yerleştirilsin mi?", "Place it in the courtyard?", "Im Hof aufstellen?", "Həyətə qoyulsun?" } },
+            { "shopd.buyQ2", new[] { "Bu nadir halı galeriye asılsın mı?", "Hang this rare rug in the gallery?", "Diesen seltenen Teppich in die Galerie hängen?", "Bu nadir xalça qalereyaya asılsın?" } },
+            { "album.earlyT", new[] { "Halıyı şimdi aç", "Unlock this rug now", "Teppich jetzt freischalten", "Xalçanı indi aç" } },
+            { "album.earlyB", new[] { "Bu halı türünü albüme hemen eklemek ister misin?", "Add this rug type to your album right away?", "Diese Teppichart sofort ins Album aufnehmen?", "Bu xalça növünü albomuna dərhal əlavə etmək istəyirsən?" } },
+            { "shop.y_arch", new[] { "Begonvil kemeri", "Bougainvillea arch", "Bougainvillea-Bogen", "Begonvil tağı" } },
+            { "shop.y_fountain", new[] { "Çinili çeşme", "Tiled fountain", "Gekachelter Brunnen", "Kaşılı bulaq" } },
+            { "shop.y_lemon", new[] { "Limon ağacı", "Lemon tree", "Zitronenbaum", "Limon ağacı" } },
+            { "shop.y_bench", new[] { "Kilim minderli bank", "Bench with kilim cushions", "Bank mit Kelimkissen", "Kilim döşəkçəli skamya" } },
+            { "shop.y_lanterns", new[] { "Renkli fenerler", "Colourful lanterns", "Bunte Laternen", "Rəngli fənərlər" } },
+            { "shop.y_catbed", new[] { "Pamuk'un yatağı", "Pamuk's bed", "Pamuks Bett", "Pamukun yatağı" } },
+            { "shop.y_cauldron", new[] { "Bakır kazan", "Copper cauldron", "Kupferkessel", "Mis qazan" } },
+            { "shop.y_awning", new[] { "Çizgili tente", "Striped awning", "Gestreifte Markise", "Zolaqlı çardaq" } },
+            { "shop.y_wringer", new[] { "Antika halı sıkacağı", "Antique rug wringer", "Antike Teppichmangel", "Antik xalça sıxacağı" } },
         };
 
         static readonly string[][] months =

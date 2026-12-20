@@ -272,6 +272,22 @@ T = {
 "order.open": ["Siparişi aç", "Open order", "Auftrag öffnen", "Sifarişi aç"],
 "order.next": ["Sıradaki sipariş", "Next order", "Nächster Auftrag", "Növbəti sifariş"],
 "win.stamp": ["TERTEMİZ", "SPOTLESS", "BLITZSAUBER", "TƏRTƏMİZ"],
+"shopd.tab0": ["Dükkân", "Shop", "Laden", "Dükan"],
+"shopd.tab1": ["Avlu", "Courtyard", "Hof", "Həyət"],
+"shopd.tab2": ["Nadir", "Rare", "Selten", "Nadir"],
+"shopd.buyQ1": ["Avluya yerleştirilsin mi?", "Place it in the courtyard?", "Im Hof aufstellen?", "Həyətə qoyulsun?"],
+"shopd.buyQ2": ["Bu nadir halı galeriye asılsın mı?", "Hang this rare rug in the gallery?", "Diesen seltenen Teppich in die Galerie hängen?", "Bu nadir xalça qalereyaya asılsın?"],
+"album.earlyT": ["Halıyı şimdi aç", "Unlock this rug now", "Teppich jetzt freischalten", "Xalçanı indi aç"],
+"album.earlyB": ["Bu halı türünü albüme hemen eklemek ister misin?", "Add this rug type to your album right away?", "Diese Teppichart sofort ins Album aufnehmen?", "Bu xalça növünü albomuna dərhal əlavə etmək istəyirsən?"],
+"shop.y_arch": ["Begonvil kemeri", "Bougainvillea arch", "Bougainvillea-Bogen", "Begonvil tağı"],
+"shop.y_fountain": ["Çinili çeşme", "Tiled fountain", "Gekachelter Brunnen", "Kaşılı bulaq"],
+"shop.y_lemon": ["Limon ağacı", "Lemon tree", "Zitronenbaum", "Limon ağacı"],
+"shop.y_bench": ["Kilim minderli bank", "Bench with kilim cushions", "Bank mit Kelimkissen", "Kilim döşəkçəli skamya"],
+"shop.y_lanterns": ["Renkli fenerler", "Colourful lanterns", "Bunte Laternen", "Rəngli fənərlər"],
+"shop.y_catbed": ["Pamuk'un yatağı", "Pamuk's bed", "Pamuks Bett", "Pamukun yatağı"],
+"shop.y_cauldron": ["Bakır kazan", "Copper cauldron", "Kupferkessel", "Mis qazan"],
+"shop.y_awning": ["Çizgili tente", "Striped awning", "Gestreifte Markise", "Zolaqlı çardaq"],
+"shop.y_wringer": ["Antika halı sıkacağı", "Antique rug wringer", "Antike Teppichmangel", "Antik xalça sıxacağı"],
 }
 
 def cs_escape(s): return s.replace('\\', '\\\\').replace('"', '\\"')

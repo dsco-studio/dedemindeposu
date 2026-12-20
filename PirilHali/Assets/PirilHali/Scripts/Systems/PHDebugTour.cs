@@ -101,6 +101,8 @@ namespace PirilHali
                 Step("magaza_oyun3", () => { Clean(); app.PlayLevel(41); app.Board.DebugShowcase(0.45f); }),
                 Step("magaza_kazan", () => { Clean(); app.PlayLevel(26); app.Board.DebugShowcase(1.2f); PHWin.Show(26, false, 35, 14, 6, 3, null); }),
                 Step("magaza_dukkan", () => { Showcase(); app.OpenCollection(); }),
+                Step("avlu", () => { Showcase(); PHSave.level = 560; PHSave.coins = 4200; PHSave.decor = 0x00DFFFFF; app.OpenCollection(); }),
+                Step("nadir", () => { Showcase(); PHSave.level = 560; PHSave.coins = 4200; PHSave.decor = 0x0FFFFFFF; app.OpenCollection(); }),
                 Step("magaza_album", () => { Showcase(); PHBookPanel.Show(); }),
                 Step("magaza_yolculuk", () => { Showcase(); PHJourneyMap.Show(); }),
                 Step("magaza_ana", () => { Showcase(); app.ShowHome(); }),

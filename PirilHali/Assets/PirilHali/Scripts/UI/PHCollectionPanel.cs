@@ -9,7 +9,11 @@ namespace PirilHali
     public class PHCollectionPanel : PHModal
     {
         RectTransform scene;
+        Image sceneBg, veil;
         Text coinText, progText;
+        int room;
+        readonly Image[] tabs = new Image[3];
+        readonly Text[] tabTexts = new Text[3];
 
         public static void Show()
         {
@@ -26,7 +30,12 @@ namespace PirilHali
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             var bg = PHUI.Img(frame.transform, "Zemin", PHArt.Get("bg_shop"), Color.white);
             PHUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 1529));
-            scene = bg.rectTransform;
+            sceneBg = bg;
+            veil = PHUI.Img(frame.transform, "Ortu", PHArt.Px, new Color(0.04f, 0.12f, 0.18f, 0.62f));
+            PHUI.Stretch(veil.rectTransform);
+            var sc = PHUI.Rect(frame.transform, "Esyalar");
+            PHUI.Place(sc, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 1529));
+            scene = sc;
             var br = PHUI.Img(cardBg.transform, "Cerceve", PHArt.CardBorder, PHColors.A(PHColors.Wood, 0.8f));
             PHUI.Place(br.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(866, 1426));
 
@@ -46,6 +55,25 @@ namespace PirilHali
             PHUI.Place(prog.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 90), new Vector2(560, 70));
             progText = PHUI.Txt(prog.transform, "", 30, PHColors.Cream, true);
             PHUI.Stretch(progText.rectTransform, 10, 2, 10, 0);
+            // oda sekmeleri: Dukkan / Avlu / Nadir halilar (Usta modu)
+            bool rare = PHCollection.CompletedLevels >= 480;
+            int nTabs = rare ? 3 : 2;
+            for (int r = 0; r < nTabs; r++)
+            {
+                int rr = r;
+                var tb = PHUI.Img(cardBg.transform, "Sekme" + r, PHArt.Pill, PHColors.CreamDark, true);
+                PHUI.Place(tb.rectTransform, new Vector2(1, 1), new Vector2(-110 - (nTabs - 1 - r) * 196, -165), new Vector2(186, 72));
+                var b = tb.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => { PHAudio.Tap(); room = rr; Rebuild(-1); });
+                tabs[r] = tb;
+                tabTexts[r] = PHUI.Txt(tb.transform, PHLoc2.T("shopd.tab" + r), 28, PHColors.Ink, true);
+                PHUI.Stretch(tabTexts[r].rectTransform, 10, 2, 10, 0);
+                PHUI.Fit(tabTexts[r], 18);
+            }
+            room = 0;
+            if (PHCollection.RoomOwned(0) >= PHCollection.RoomCount(0) && PHCollection.CompletedLevels >= 270) room = 1;
+            if (rare && PHCollection.RoomOwned(1) >= PHCollection.RoomCount(1)) room = 2;
             Rebuild(-1);
         }
 
@@ -53,14 +81,32 @@ namespace PirilHali
         {
             coinText.text = PHSave.coins.ToString();
             foreach (Transform c in scene) Destroy(c.gameObject);
+            sceneBg.sprite = PHArt.Get(room == 1 ? "bg_avlu" : "bg_shop");
+            veil.gameObject.SetActive(room == 2);
+            for (int r = 0; r < tabs.Length; r++)
+            {
+                if (tabs[r] == null) continue;
+                tabs[r].color = r == room ? PHColors.Green : PHColors.CreamDark;
+                tabTexts[r].color = r == room ? PHColors.Cream : PHColors.Ink;
+            }
             float W = scene.sizeDelta.x, H = scene.sizeDelta.y;
             PHCollection.Item next = null;
             foreach (var it in PHCollection.ByZ())
             {
+                if (it.room != room) continue;
                 bool owned = PHCollection.Owned(it), open = PHCollection.Unlocked(it);
                 if (!owned && !open) { if (next == null || it.level < next.level) next = it; continue; }
                 var spr = PHArt.Get(it.Sprite);
                 float w = it.w * W, h = w * spr.rect.height / spr.rect.width;
+                if (room == 2)
+                {
+                    // nadir hali: beyaz paspartulu cerceve + altinda ad
+                    var fr = PHUI.Img(scene, "Cerceve", PHArt.CardBg, owned ? Color.white : PHColors.A(Color.white, 0.25f));
+                    PHUI.Place(fr.rectTransform, new Vector2(0, 0), new Vector2(it.x * W, it.y * H - 18), new Vector2(w + 36, h + 36), new Vector2(0.5f, 0));
+                    var nm = PHUI.Txt(scene, owned ? PHAlbum.Title(it.carpet) : "", 24, PHColors.Cream, true);
+                    PHUI.Place(nm.rectTransform, new Vector2(0, 0), new Vector2(it.x * W, it.y * H - 40), new Vector2(w + 40, 36));
+                    PHUI.Fit(nm, 16);
+                }
                 var img = PHUI.Img(scene, it.id, spr, owned ? Color.white : new Color(0.25f, 0.2f, 0.16f, 0.55f), !owned);
                 PHUI.Place(img.rectTransform, new Vector2(0, 0), new Vector2(it.x * W, it.y * H), new Vector2(w, h), new Vector2(0.5f, 0));
                 if (owned && it.id == "d_sign")
@@ -87,14 +133,15 @@ namespace PirilHali
                 }
                 if (it.idx == celebrate) StartCoroutine(Celebrate(img.rectTransform));
             }
-            int n = PHCollection.OwnedCount;
-            progText.text = PHLoc2.F("shopd.prog", n, PHCollection.All.Length) + (next != null ? "  ·  " + PHLoc2.F("shopd.next", next.level) : "");
+            int n = PHCollection.RoomOwned(room);
+            progText.text = PHLoc2.F("shopd.prog", n, PHCollection.RoomCount(room)) + (next != null ? "  ·  " + PHLoc2.F("shopd.next", next.level) : "");
             PHUI.Fit(progText, 18);
         }
 
         void Buy(PHCollection.Item it)
         {
-            PHConfirm.Show(PHLoc2.T(it.NameKey), PHLoc2.T("shopd.buyQ"), "collection", it.price, () =>
+            string nm = it.DisplayName;
+            PHConfirm.Show(nm, PHLoc2.T(it.room == 0 ? "shopd.buyQ" : it.room == 1 ? "shopd.buyQ1" : "shopd.buyQ2"), "collection", it.price, () =>
             {
                 if (!PHApp.I.Spend(it.price)) return;
                 PHCollection.Own(it);

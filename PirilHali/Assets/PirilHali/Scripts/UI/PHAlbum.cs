@@ -207,7 +207,7 @@ namespace PirilHali
                 int idx = i, col = i % 3, row = i / 3;
                 bool open = PHAlbum.Unlocked(i), unseen = open && !PHAlbum.Seen(i);
                 var b = PHUI.Btn(content, "Hali" + (i + 1), new Vector2(W, H), open ? PHColors.Cream : PHColors.CreamDark,
-                                 open ? (Action)(() => Close(() => PHBookCard.Show(idx))) : () => PHToast.Show(PHLoc2.T("album.locked"), 1.6f), PHArt.CardBg, true);
+                                 open ? (Action)(() => Close(() => PHBookCard.Show(idx))) : () => BuyEarly(idx), PHArt.CardBg, true);
                 PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 1), new Vector2((col - 1) * (W + G), -10 - row * (H + G)), new Vector2(W, H), new Vector2(0.5f, 1));
                 var face = b.transform.Find("Yuz");
                 var img = PHUI.Img(face, "Gorsel", PHArt.Get("Carpets/" + PHCarpetArt.Name(i)), open ? Color.white : new Color(0.18f, 0.14f, 0.12f, 0.55f));
@@ -232,6 +232,20 @@ namespace PirilHali
                 }
             }
             content.sizeDelta = new Vector2(0, 20 + ((PHAlbum.Count + 2) / 3) * (H + G));
+        }
+
+        // 21 Ara 2026: kilitli halı kartı jetonla erken açılabilir (jeton harcama alanı)
+        public const int EarlyPrice = 500;
+        void BuyEarly(int idx)
+        {
+            PHConfirm.Show(PHLoc2.T("album.earlyT"), PHLoc2.T("album.earlyB"), "book", EarlyPrice, () =>
+            {
+                if (!PHApp.I.Spend(EarlyPrice)) return;
+                PHAlbum.Collect(idx);
+                PHAudio.Play("sfx_buy", 0.85f, 0f);
+                PHAchievements.Check();
+                Close(() => PHBookCard.Show(idx));
+            });
         }
     }
 }

@@ -415,7 +415,7 @@ namespace PirilHali
                     Board.InputLocked = false;
                     Hud.Refresh();
                     OnLevelStarted();
-                    if (unlocked != null) PHToast.Show(PHLoc2.F("shopd.unlocked", PHLoc2.T(unlocked.NameKey)), 2.4f);
+                    if (unlocked != null) PHToast.Show(PHLoc2.F("shopd.unlocked", unlocked.DisplayName), 2.4f);
                     PHAchievements.Check();
                     MaybeAskReview(n, replay);
                 });
