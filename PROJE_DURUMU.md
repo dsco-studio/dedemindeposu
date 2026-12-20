@@ -101,6 +101,7 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+- **2026-12-20 21:55 · Bulut oturumu** — Anahtar sınaması başarılı (keystore 4214 bayt, ANAHTAR TAMAM). Android derleme başlatıldı (run 50665423238, surum_kodu 2). iOS: ios-xcode dalındaki CI derleme 10 Xcode parçaları dedemindeposu-ios/xcode'a kondu, push → TestFlight run 50665930503; ad-hoc IPA artık `PirilHali.ipa` (release `adhoc`). Test kurulum sayfası: https://dsco-studio.github.io/pirilhali/indir/ (site deposunda `pirilhali/indir/`, manifest com.dsco.dedemindeposu 2.0.0).
 ### 20 Ara 2026 03:20 — bulut (Claude) — Pırıl Halı 2.0 oynanışı
 - Yeni çekirdek `PHCarpet.cs` (kurallar + üretici + bot), `PHBoard.cs` (piksel kir dokusu, giriş, nesneler, efekt, otomatik oynama), `PHHud.cs` (su deposu, hedefler, alet çubuğu, güçlendiriciler, Pamuk ipucu).
 - `PHCollection`/`PHCollectionPanel` → Pamuk'un Dükkânı (16 eşya, sahneye yerleşir); `PHAlbum.cs` (18 halı türü + doğru bilgiler); `PHTutorial` (ilk bölüm), `PHIntroCard` (12 mekanik + su), `PHOutOfMoves` → Su bitti.
