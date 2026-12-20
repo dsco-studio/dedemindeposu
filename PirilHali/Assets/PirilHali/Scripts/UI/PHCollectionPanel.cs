@@ -27,7 +27,7 @@ namespace PirilHali
             var bg = PHUI.Img(frame.transform, "Zemin", PHArt.Get("bg_shop"), Color.white);
             PHUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 1529));
             scene = bg.rectTransform;
-            var br = PHUI.Img(cardBg.transform, "Cerceve", PHArt.CardBorder, PHColors.A(PHColors.GoldDark, 0.8f));
+            var br = PHUI.Img(cardBg.transform, "Cerceve", PHArt.CardBorder, PHColors.A(PHColors.Wood, 0.8f));
             PHUI.Place(br.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(866, 1426));
 
             var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 92, PHColors.CreamDark, PHColors.Ink, () => Close());
@@ -36,7 +36,7 @@ namespace PirilHali
             PHUI.Ribbon(cardBg.transform, t, false);
 
             var pill = PHUI.Img(cardBg.transform, "Jeton", PHArt.Pill, PHColors.CreamDark);
-            PHUI.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(140, -60), new Vector2(200, 80));
+            PHUI.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(150, -165), new Vector2(200, 80));
             var sg = PHUI.Icon(pill.transform, "coin", new Vector2(62, 62), Color.white);
             PHUI.Place(sg.rectTransform, new Vector2(0, 0.5f), new Vector2(40, 2), new Vector2(62, 62));
             coinText = PHUI.Txt(pill.transform, "", 38, PHColors.Ink, true);

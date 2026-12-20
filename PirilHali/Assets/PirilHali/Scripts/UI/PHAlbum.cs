@@ -206,7 +206,7 @@ namespace PirilHali
             {
                 int idx = i, col = i % 3, row = i / 3;
                 bool open = PHAlbum.Unlocked(i), unseen = open && !PHAlbum.Seen(i);
-                var b = PHUI.Btn(content, "Hali" + (i + 1), new Vector2(W, H), open ? new Color(1f, 0.97f, 0.9f) : new Color(0.93f, 0.89f, 0.82f),
+                var b = PHUI.Btn(content, "Hali" + (i + 1), new Vector2(W, H), open ? PHColors.Cream : PHColors.CreamDark,
                                  open ? (Action)(() => Close(() => PHBookCard.Show(idx))) : () => PHToast.Show(PHLoc2.T("album.locked"), 1.6f), PHArt.CardBg, true);
                 PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 1), new Vector2((col - 1) * (W + G), -10 - row * (H + G)), new Vector2(W, H), new Vector2(0.5f, 1));
                 var face = b.transform.Find("Yuz");

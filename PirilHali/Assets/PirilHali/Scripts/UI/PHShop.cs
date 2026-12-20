@@ -211,11 +211,11 @@ namespace PirilHali
                 int r = d / cols, c = d % cols;
                 bool done = d < today, isToday = d == today, big = Big(d);
                 var x = Days[d];
-                Color bg = big ? new Color(0.96f, 0.86f, 0.70f) : x.k == 's' ? new Color(1f, 0.97f, 0.90f) : new Color(0.90f, 0.95f, 0.88f);
+                Color bg = big ? new Color(1f, 0.86f, 0.82f) : x.k == 's' ? PHColors.Cream : new Color(0.86f, 0.95f, 0.94f);
                 var cell = PHUI.Img(cardBg.transform, "Gun" + d, PHArt.CardBg, bg);
                 PHUI.Place(cell.rectTransform, new Vector2(0.5f, 1), new Vector2((c - (cols - 1) * 0.5f) * cw, -330 - r * ch), new Vector2(cw - 10, ch - 12), new Vector2(0.5f, 1));
                 var brd = PHUI.Img(cell.transform, "Cerceve", PHArt.CardBorder,
-                    isToday && ready ? PHColors.Gold : big ? PHColors.A(PHColors.TeaDark, 0.8f) : PHColors.A(PHColors.GoldDark, 0.45f));
+                    isToday && ready ? PHColors.Gold : big ? PHColors.A(PHColors.TeaDark, 0.8f) : PHColors.A(PHColors.Wood, 0.45f));
                 PHUI.Stretch(brd.rectTransform, isToday && ready ? -4 : 0, isToday && ready ? -4 : 0, isToday && ready ? -4 : 0, isToday && ready ? -4 : 0);
                 // gun seridi
                 var rib = PHUI.Img(cell.transform, "Gun", PHArt.Pill, big ? PHColors.TeaDark : isToday && ready ? PHColors.Green : PHColors.A(PHColors.InkSoft, 0.75f));
@@ -229,7 +229,7 @@ namespace PirilHali
                 if (done)
                 {
                     // alinmis: soluk + yesil onay
-                    var veil = PHUI.Img(cell.transform, "Ortu", PHArt.CardBg, new Color(0.25f, 0.18f, 0.10f, 0.45f));
+                    var veil = PHUI.Img(cell.transform, "Ortu", PHArt.CardBg, new Color(0.05f, 0.17f, 0.23f, 0.45f));
                     PHUI.Stretch(veil.rectTransform);
                     var ok = PHUI.Img(cell.transform, "Onay", PHArt.Circle, PHColors.Green);
                     PHUI.Place(ok.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(64, 64));

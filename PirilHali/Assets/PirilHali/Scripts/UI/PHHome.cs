@@ -191,7 +191,7 @@ namespace PirilHali
             PHUI.Place(cityName.rectTransform, new Vector2(0, 1), new Vector2(248, -72), new Vector2(480, 70), new Vector2(0, 1));
             var cno = cityName.gameObject.AddComponent<Shadow>();
             cno.effectColor = new Color(0, 0, 0, 0.5f); cno.effectDistance = new Vector2(0, -3);
-            var bar = PHUI.Img(jc.transform, "Cubuk", PHArt.Pill, new Color(0.10f, 0.05f, 0.03f, 0.75f));
+            var bar = PHUI.Img(jc.transform, "Cubuk", PHArt.Pill, new Color(0.03f, 0.12f, 0.17f, 0.75f));
             PHUI.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(248, 38), new Vector2(470, 48), new Vector2(0, 0));
             var fill = PHUI.Img(bar.transform, "Dolu", PHArt.Pill, PHColors.Gold);
             cityFill = fill.rectTransform;

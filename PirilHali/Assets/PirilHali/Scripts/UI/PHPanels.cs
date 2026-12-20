@@ -229,7 +229,7 @@ namespace PirilHali
             var bub = PHUI.Img(row, "Balon", PHArt.Panel, Color.white);
             bub.pixelsPerUnitMultiplier = 2.4f;
             PHUI.Place(bub.rectTransform, new Vector2(0, 0.5f), new Vector2(140, 0), new Vector2(580, 118), new Vector2(0, 0.5f));
-            var tailIn = PHUI.Img(row, "KuyrukIc", PHArt.Px, new Color(0.95f, 0.84f, 0.68f, 1f));
+            var tailIn = PHUI.Img(row, "KuyrukIc", PHArt.Px, new Color(0.84f, 0.94f, 0.95f, 1f));
             PHUI.Place(tailIn.rectTransform, new Vector2(0, 0.5f), new Vector2(144, -6), new Vector2(20, 20));
             tailIn.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             var t = PHUI.Txt(bub.transform, text, 32, PHColors.Ink, true, TextAnchor.MiddleCenter);
@@ -736,7 +736,7 @@ namespace PirilHali
 
         void Apply(bool v, Image track, Image knob, Text state, bool animate)
         {
-            track.color = v ? PHColors.Green : new Color(0.72f, 0.66f, 0.58f);
+            track.color = v ? PHColors.Green : new Color(0.58f, 0.70f, 0.74f);
             state.text = PHLoc.T(v ? "set.on" : "set.off");
             float to = v ? 37 : -37;
             if (!animate) { knob.rectTransform.anchoredPosition = new Vector2(to, 0); return; }
@@ -841,7 +841,7 @@ namespace PirilHali
                 PHUI.Place(dust.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150, 150));
                 if (kind == Mech.Tear)
                 {
-                    var tear = PHUI.Img(patch.transform, "Yirtik", PHArt.Px, new Color(0.16f, 0.1f, 0.07f, 0.95f));
+                    var tear = PHUI.Img(patch.transform, "Yirtik", PHArt.Px, new Color(0.05f, 0.14f, 0.19f, 0.95f));
                     PHUI.Place(tear.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(130, 14));
                     tear.rectTransform.localRotation = Quaternion.Euler(0, 0, 25);
                 }

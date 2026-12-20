@@ -461,7 +461,7 @@ namespace PirilHali
                     sr.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
                     float pxs = PHArt.Px.bounds.size.x;
                     sr.transform.localScale = new Vector3((d.magnitude + CellW * 0.25f) / pxs, CellW * (t.sewn[s] ? 0.28f : 0.42f) / pxs, 1);
-                    sr.color = t.sewn[s] ? new Color(0.93f, 0.8f, 0.5f) : new Color(0.16f, 0.1f, 0.07f, 0.95f);
+                    sr.color = t.sewn[s] ? new Color(0.93f, 0.8f, 0.5f) : new Color(0.05f, 0.14f, 0.19f, 0.95f);
                     tearSR.Add(sr);
                     if (t.sewn[s])
                     {
@@ -912,13 +912,13 @@ namespace PirilHali
                 effAcc = 0;
                 Color c = lay switch
                 {
-                    (int)Lay.Mud => new Color(0.4f, 0.3f, 0.2f),
-                    (int)Lay.Coffee => new Color(0.55f, 0.36f, 0.2f),
+                    (int)Lay.Mud => new Color(0.15f, 0.30f, 0.38f),
+                    (int)Lay.Coffee => new Color(0.16f, 0.42f, 0.50f),
                     (int)Lay.Hair => new Color(hairCol.r / 255f, hairCol.g / 255f, hairCol.b / 255f),
                     (int)Lay.Mold => new Color(0.45f, 0.55f, 0.3f),
                     (int)Lay.Paint => new Color(paintCol.r / 255f, paintCol.g / 255f, paintCol.b / 255f),
                     (int)Lay.Stubborn => new Color(0.5f, 0.15f, 0.2f),
-                    _ => new Color(0.8f, 0.72f, 0.6f),
+                    _ => new Color(0.62f, 0.78f, 0.82f),
                 };
                 Crumbs(at, c, 2);
             }

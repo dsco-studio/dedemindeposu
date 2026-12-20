@@ -73,7 +73,7 @@ namespace PirilHali
             var bg = Img(root, "Zemin", PHArt.CardBg, c, true);
             Stretch(bg.rectTransform);
             // ince altin cerceve
-            var br = Img(bg.transform, "Cerceve", PHArt.CardBorder, PHColors.A(PHColors.GoldDark, 0.85f));
+            var br = Img(bg.transform, "Cerceve", PHArt.CardBorder, PHColors.A(PHColors.Wood, 0.85f));
             Stretch(br.rectTransform);
             return bg;
         }
@@ -185,7 +185,7 @@ namespace PirilHali
             title.color = PHColors.Cream;
             var o = title.GetComponent<Outline>();
             if (o == null) o = title.gameObject.AddComponent<Outline>();
-            o.effectColor = new Color(0.25f, 0.05f, 0.02f, 0.7f);
+            o.effectColor = new Color(0.04f, 0.13f, 0.20f, 0.7f);
             o.effectDistance = new Vector2(2, -2);
             return r;
         }

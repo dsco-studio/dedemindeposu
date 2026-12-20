@@ -45,7 +45,7 @@ namespace PirilHali
             Body(PHLoc.T("map.sub"), -222, 50, 30).alignment = TextAnchor.MiddleCenter;
 
             // durak gorseli (kaydirilmaz) + uzerinde kivrilan bolum yolu (asagidan yukari)
-            var frame = PHUI.Img(cardBg.transform, "Cerceve", PHArt.Round, PHColors.GoldDark);
+            var frame = PHUI.Img(cardBg.transform, "Cerceve", PHArt.Round, PHColors.Wood);
             var frt = frame.rectTransform;
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one;
             frt.offsetMin = new Vector2(18, 18); frt.offsetMax = new Vector2(-18, -278);

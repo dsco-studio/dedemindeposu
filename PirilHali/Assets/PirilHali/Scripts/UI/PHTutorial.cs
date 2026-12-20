@@ -41,11 +41,11 @@ namespace PirilHali
             var bg = PHUI.Img(bubble, "Zemin", PHArt.Panel, Color.white);
             bg.pixelsPerUnitMultiplier = 1.8f;
             PHUI.Place(bg.rectTransform, new Vector2(1, 0.5f), new Vector2(-350, 0), new Vector2(700, 190));
-            var tail = PHUI.Img(bubble, "Kuyruk", PHArt.Px, new Color(0.45f, 0.24f, 0.13f, 1f));
+            var tail = PHUI.Img(bubble, "Kuyruk", PHArt.Px, new Color(0.11f, 0.31f, 0.40f, 1f));
             PHUI.Place(tail.rectTransform, new Vector2(1, 0.5f), new Vector2(-700, -8), new Vector2(44, 44));
             tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             tail.transform.SetSiblingIndex(bg.transform.GetSiblingIndex());
-            var tailIn = PHUI.Img(bubble, "KuyrukIc", PHArt.Px, new Color(0.95f, 0.84f, 0.68f, 1f));
+            var tailIn = PHUI.Img(bubble, "KuyrukIc", PHArt.Px, new Color(0.84f, 0.94f, 0.95f, 1f));
             PHUI.Place(tailIn.rectTransform, new Vector2(1, 0.5f), new Vector2(-694, -8), new Vector2(30, 30));
             tailIn.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             bubbleText = PHUI.Txt(bg.transform, "", 36, PHColors.Ink, true);

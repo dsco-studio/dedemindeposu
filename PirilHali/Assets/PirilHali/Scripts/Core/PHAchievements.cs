@@ -189,9 +189,9 @@ namespace PirilHali
                 var a = list[i];
                 bool has = PHAchievements.Has(a.id);
                 int r = i / cols, c = i % cols;
-                var tile = PHUI.Img(content, a.id, PHArt.CardBg, has ? new Color(1f, 0.94f, 0.78f) : new Color(1f, 0.97f, 0.91f));
+                var tile = PHUI.Img(content, a.id, PHArt.CardBg, has ? new Color(1f, 0.94f, 0.78f) : PHColors.Cream);
                 PHUI.Place(tile.rectTransform, new Vector2(0.5f, 1), new Vector2((c - 1) * gx, -8 - r * gy), new Vector2(tw, th), new Vector2(0.5f, 1));
-                var tb = PHUI.Img(tile.transform, "Cerceve", PHArt.CardBorder, has ? PHColors.Gold : PHColors.A(PHColors.GoldDark, 0.4f));
+                var tb = PHUI.Img(tile.transform, "Cerceve", PHArt.CardBorder, has ? PHColors.Gold : PHColors.A(PHColors.Wood, 0.4f));
                 PHUI.Stretch(tb.rectTransform);
                 // madalyon
                 var med = PHUI.Img(tile.transform, "Madalyon", PHArt.Node(has ? "gold" : "locked"), Color.white);
