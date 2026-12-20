@@ -408,6 +408,7 @@ namespace PirilHali
         public void Hide()
         {
             group.blocksRaycasts = false;
+            if (!gameObject.activeInHierarchy) return;
             StopAllCoroutines();
             StartCoroutine(HideRoutine());
         }

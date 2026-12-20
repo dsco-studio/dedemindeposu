@@ -958,7 +958,7 @@ namespace PirilHali
                 }
                 // bolgeyi yatay surterek gec
                 float r = PHRules.Radius(tool) * 1.2f;
-                Vector2 a = new Vector2(Mathf.Max(0, hx - 4f), hy), b = new Vector2(Mathf.Min(Carpet.GW, hx + 4f), hy);
+                Vector2 a = new Vector2(Mathf.Max(0, hx - 7f), hy), b = new Vector2(Mathf.Min(Carpet.GW, hx + 7f), hy);
                 for (int pass = 0; pass < 3 && !Won; pass++)
                 {
                     float yy = hy + (pass - 1) * r;

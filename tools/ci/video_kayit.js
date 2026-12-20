@@ -36,12 +36,9 @@ const fs = require('fs'), path = require('path');
   console.log('basladi', started, Math.round((Date.now() - t0) / 1000), 'sn');
   // kayit: her adimda bir kare
   while (!done && frame < 60 * 30) {
-    const data = await page.evaluate(() => {
-      window.__step();
-      const c = document.querySelector('#unity-canvas');
-      return c.toDataURL('image/jpeg', 0.92);
-    });
-    fs.writeFileSync(path.join(dir, String(frame).padStart(5, '0') + '.jpg'), Buffer.from(data.split(',')[1], 'base64'));
+    await page.evaluate(() => window.__step());
+    // toDataURL bazi projelerde (preserveDrawingBuffer yok) siyah donuyordu: birlesik sayfa goruntusu al
+    await page.screenshot({ path: path.join(dir, String(frame).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 92 });
     frame++;
     if (frame % 150 === 0) console.log('kare', frame);
   }

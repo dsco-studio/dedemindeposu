@@ -187,19 +187,21 @@ namespace PirilHali
             // A: camur (hortum + firca)
             Clean(); app.PlayLevel(12);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(5, 0.1f);
+            yield return app.Board.VideoPlay(3, 0.1f);
             // B: sakiz + kahve
             ClearModals(); yield return null; Clean(); app.PlayLevel(45);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(5, 0.1f);
+            yield return app.Board.VideoPlay(3, 0.1f);
             // C: kayip esyalar
             ClearModals(); yield return null; Clean(); app.PlayLevel(110);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(5, 0.1f);
-            // D: kisa bolum bastan sona + kazandin karti
+            yield return app.Board.VideoPlay(3, 0.1f);
+            // D: kisa bolum (super firca ile hizli) + kazandin karti
             ClearModals(); yield return null; Clean(); app.PlayLevel(3);
             yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(40, 0.05f);
+            app.Board.AddSuperStrokes(30);
+            yield return app.Board.VideoPlay(14, 0.03f);
+            if (!app.Board.Won) app.Board.DebugWin();
             yield return new WaitForSeconds(3.2f);
             // E: yolculuk haritasi
             ClearModals(); yield return null;
