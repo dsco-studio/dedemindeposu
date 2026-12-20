@@ -87,7 +87,7 @@ namespace PirilHali
         {
             get
             {
-                if (uiFont == null) uiFont = Resources.Load<Font>("Fonts/Baloo2-SemiBold") ?? Builtin();
+                if (uiFont == null) uiFont = Resources.Load<Font>("Fonts/Nunito-Bold") ?? Builtin();
                 return uiFont;
             }
         }
@@ -96,7 +96,7 @@ namespace PirilHali
         {
             get
             {
-                if (boldFont == null) boldFont = Resources.Load<Font>("Fonts/Baloo2-ExtraBold") ?? Builtin();
+                if (boldFont == null) boldFont = Resources.Load<Font>("Fonts/Nunito-Black") ?? Builtin();
                 return boldFont;
             }
         }
@@ -104,22 +104,22 @@ namespace PirilHali
         static Font Builtin() => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
-    // Renk paleti (arayuz)
+    // Renk paleti (arayuz) - Piril Hali: turkuaz/kopuk/mercan (20 Ara 2026, Cay paletinden ayrildi)
     public static class PHColors
     {
-        public static readonly Color Cream = Hex("F7EEDC");
-        public static readonly Color CreamDark = Hex("E8D9BC");
-        public static readonly Color Ink = Hex("3B2416");
-        public static readonly Color InkSoft = Hex("7A5A43");
-        public static readonly Color Tea = Hex("B8341E");
-        public static readonly Color TeaDark = Hex("7E1F12");
+        public static readonly Color Cream = Hex("F1FAFA");
+        public static readonly Color CreamDark = Hex("D3ECEE");
+        public static readonly Color Ink = Hex("17344A");
+        public static readonly Color InkSoft = Hex("4D6E80");
+        public static readonly Color Tea = Hex("E0605A");
+        public static readonly Color TeaDark = Hex("A93C43");
         public static readonly Color Gold = Hex("E9B44C");
         public static readonly Color GoldDark = Hex("B9822A");
-        public static readonly Color Green = Hex("4E8F5A");
-        public static readonly Color GreenDark = Hex("356A40");
-        public static readonly Color Night = Hex("17302A");
-        public static readonly Color NightPanel = Hex("23463D");
-        public static readonly Color Wood = Hex("5A341F");
+        public static readonly Color Green = Hex("22AE97");
+        public static readonly Color GreenDark = Hex("177E70");
+        public static readonly Color Night = Hex("0E2C3A");
+        public static readonly Color NightPanel = Hex("1A4558");
+        public static readonly Color Wood = Hex("1F4E62");
 
         public static Color Hex(string hex)
         {

@@ -59,7 +59,7 @@ namespace PirilHali
             irt.anchoredPosition = new Vector2(0, -d * 0.02f);
             var ring = PHUI.Img(root, "Halka", PHArt.Get("portrait_ring"), Color.white);
             ring.preserveAspect = true;
-            PHUI.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 1.05f, size * 1.05f));
+            PHUI.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 1.31f, size * 1.31f));
             return root;
         }
 

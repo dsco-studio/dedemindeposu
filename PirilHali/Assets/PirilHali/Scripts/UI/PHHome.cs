@@ -184,7 +184,7 @@ namespace PirilHali
             cityThumb.preserveAspect = false;
             var mring = PHUI.Img(jc.transform, "Halka", PHArt.Get("portrait_ring"), Color.white);
             mring.preserveAspect = true;
-            PHUI.Place(mring.rectTransform, new Vector2(0, 0.5f), new Vector2(128, 4), new Vector2(214, 214));
+            PHUI.Place(mring.rectTransform, new Vector2(0, 0.5f), new Vector2(128, 4), new Vector2(268, 268));
             stopLabel = PHUI.Txt(jc.transform, "", 26, new Color(0.98f, 0.82f, 0.48f), true, TextAnchor.MiddleLeft);
             PHUI.Place(stopLabel.rectTransform, new Vector2(0, 1), new Vector2(248, -40), new Vector2(480, 36), new Vector2(0, 1));
             cityName = PHUI.Txt(jc.transform, "", 56, PHColors.Cream, true, TextAnchor.MiddleLeft);
