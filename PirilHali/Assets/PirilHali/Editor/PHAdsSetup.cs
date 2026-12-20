@@ -86,6 +86,7 @@ namespace PirilHali.EditorTools
 "        <action android:name=\"android.intent.action.BOOT_COMPLETED\" />\n" +
 "      </intent-filter>\n" +
 "    </receiver>\n" +
+PirilHali.EditorTools.PHOlcum.AndroidManifestMeta() +
 "  </application>\n" +
 "</manifest>\n";
             string path = Dir + "/AndroidManifest.xml";
