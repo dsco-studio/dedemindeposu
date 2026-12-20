@@ -228,7 +228,7 @@ namespace PirilHali
         {
             PHSave.level = Mathf.Max(PHSave.level, 196); PHSave.coins = 2450; PHSave.decor = 0x1FFF; PHSave.album = 0x2F7B;
             if (PHSave.stars.Length < 195) { var sb = new System.Text.StringBuilder(); for (int i = 0; i < 195; i++) sb.Append(i % 5 == 3 ? '2' : '3'); PHSave.stars = sb.ToString(); }
-            PHSave.bookSeen = PHSave.album; PHSave.Save(); PHApp.I.RefreshHome();
+            PHSave.bookSeen = PHSave.album; PHSave.InvalidateStars(); PHSave.Save(); PHApp.I.RefreshHome();
         }
 
         static void Clean() { PHSave.tutorialDone = 0x7FFFFFFF; PHSave.bStartWater = 0; PHSave.bStartWide = 0; }
