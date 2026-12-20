@@ -41,14 +41,14 @@
 - Ödüllü reklamlar: su bitti → +su; bölüm sonu ödülü ×2; günlük hediye ×2; Çarşı'da günlük ücretsiz jeton (sınırlı).
 - Geçiş reklamı: bölüm 10'dan sonra her 3 bölümde (reklamsız alana yok).
 - IAP (Çay ile aynı yapı, mevcut ürün kimlikleri korunur): `dd_remove_ads`, `dd_master_pack`, `dd_coins_small/medium/large`.
-- Denge: `Araclar/ekonomi/sim.py` (oyuncu tipleri × 30 gün) — kazanma/harcama oranı, takılma noktaları.
+- Denge: `tools/sim/ekonomi.py` (oyuncu tipleri × 30 gün) — kazanma/harcama oranı, takılma noktaları.
 
 ## Zorluk
 - Bölümler kodla üretilir (`DDLevels`): halı deseni, kir haritası (gürültü + şekiller), engel yerleşimi, hedefler; 12'lik dalgalar (kolay-orta-zor-çok zor) Çay/Lokum ile aynı.
-- **Bot** (`Araclar/bot`): temizleme yolunu açgözlü kapsama ile simüle eder → gereken su; su sınırı = bot × katsayı (zorluk sınıfına göre). Hedef kazanma oranları Lokum'daki tablo.
+- **Bot** (`PHBot` + `tools/sim`): temizleme yolunu açgözlü kapsama ile simüle eder → gereken su; su sınırı = bot × katsayı (zorluk sınıfına göre). Hedef kazanma oranları Lokum'daki tablo.
 
 ## Teknik
-- Unity 6000.6.12f1, kod tabanı yeniden yazılır (`PH*` yerine mevcut `DD*` önekiyle devam), sahne koddan kurulur.
+- Unity 6000.6.12f1, kod tabanı Çay Ocağı 2.0'dan çatallandı (önek `PH*`, ad alanı `PirilHali`), sahne koddan kurulur.
 - Bulut derleme: `.github/workflows/derle.yml` (Çay'dan uyarlanır: webgl/android/ios/ekran/video), iOS `dedemindeposu-ios`.
 - Dil: TR, EN, DE, AZ.
 - Ekran turu + yazı taşması denetimi, mağaza görselleri (Lokum tarzı panorama), tanıtım videosu (kare kare kayıt).

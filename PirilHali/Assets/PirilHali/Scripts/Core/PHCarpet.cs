@@ -699,7 +699,7 @@ namespace PirilHali
 
         // ------------------- su siniri (bot) -------------------
         // Zorluk sinifina gore katsayi: bot (verimli serit taramasi) x katsayi. Dusuk katsayi = sikisik su.
-        public static readonly float[] TierFactor = { 2.1f, 1.75f, 1.5f, 1.4f };
+        public static readonly float[] TierFactor = { 2.1f, 1.62f, 1.52f, 1.5f };
 
         public static int WaterFor(LevelDef d)
         {
@@ -721,7 +721,7 @@ namespace PirilHali
     // Insan benzeri mod (human=true): seritler daha sik, kenarlarda tasma ve rastgele sapma (kazanma orani tahmini).
     public static class PHBot
     {
-        public static float Solve(LevelDef d, bool human, int seed = 1, int maxRounds = 14)
+        public static float Solve(LevelDef d, bool human, int seed = 1, int maxRounds = 14, float sloppy = 0f)
         {
             var c = new Carpet(d);
             float used = 0;
@@ -753,11 +753,11 @@ namespace PirilHali
                 if (c.Won) break;
                 bool did = false;
                 // sira: tuy (rulo) -> islat (hortum) -> kopuk (sprey) -> buhar -> firca
-                did |= Sweep(c, Tool.Roller, i => c.lay[(int)Lay.Hair][i] > 0, ref used, human, rng);
-                did |= Sweep(c, Tool.Hose, i => c.lay[(int)Lay.Mud][i] > 0 && !c.wet[i], ref used, human, rng);
-                did |= Sweep(c, Tool.Spray, i => c.lay[(int)Lay.Coffee][i] > 0 || c.lay[(int)Lay.Stubborn][i] > 0 || (c.lay[(int)Lay.Paint][i] > 0 && !c.foam[i]), ref used, human, rng);
-                did |= Sweep(c, Tool.Steam, i => c.lay[(int)Lay.Mold][i] > 0, ref used, human, rng);
-                did |= Sweep(c, Tool.Brush, i => c.lay[(int)Lay.Dust][i] > 0 || (c.wet[i] && c.lay[(int)Lay.Mud][i] > 0) || (c.foam[i] && c.lay[(int)Lay.Paint][i] > 0), ref used, human, rng);
+                did |= Sweep(c, Tool.Roller, i => c.lay[(int)Lay.Hair][i] > 0, ref used, human, rng, sloppy);
+                did |= Sweep(c, Tool.Hose, i => c.lay[(int)Lay.Mud][i] > 0 && !c.wet[i], ref used, human, rng, sloppy);
+                did |= Sweep(c, Tool.Spray, i => c.lay[(int)Lay.Coffee][i] > 0 || c.lay[(int)Lay.Stubborn][i] > 0 || (c.lay[(int)Lay.Paint][i] > 0 && !c.foam[i]), ref used, human, rng, sloppy);
+                did |= Sweep(c, Tool.Steam, i => c.lay[(int)Lay.Mold][i] > 0, ref used, human, rng, sloppy);
+                did |= Sweep(c, Tool.Brush, i => c.lay[(int)Lay.Dust][i] > 0 || (c.wet[i] && c.lay[(int)Lay.Mud][i] > 0) || (c.foam[i] && c.lay[(int)Lay.Paint][i] > 0), ref used, human, rng, sloppy);
                 if (!did) break;
                 // hedef temizlik yuzdesine ulasildiysa ve nesneler tamamsa bitir
             }
@@ -767,10 +767,10 @@ namespace PirilHali
 
         static float Dist(float ax, float ay, float bx, float by) => (float)Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 
-        static bool Sweep(Carpet c, Tool tool, Func<int, bool> need, ref float used, bool human, Random rng)
+        static bool Sweep(Carpet c, Tool tool, Func<int, bool> need, ref float used, bool human, Random rng, float sloppy = 0f)
         {
             int GW = Carpet.GW, GH = Carpet.GH;
-            float lane = PHRules.Radius(tool) * (human ? 0.95f : 1.25f);
+            float lane = PHRules.Radius(tool) * (human ? 0.95f - 0.2f * sloppy : 1.25f);
             bool did = false, dir = true;
             for (float y = lane * 0.5f; y < GH + lane * 0.4f; y += lane)
             {
@@ -782,7 +782,7 @@ namespace PirilHali
                         if (!c.shield[Carpet.Idx(gx, gy)] && need(Carpet.Idx(gx, gy))) { if (gx < xmin) xmin = gx; if (gx > xmax) xmax = gx; }
                 if (xmax < 0) continue;
                 float a = xmin - 0.2f, b = xmax + 1.2f;
-                if (human) { a -= 1.0f + (float)rng.NextDouble() * 1.5f; b += 1.0f + (float)rng.NextDouble() * 1.5f; }
+                if (human) { a -= 1.0f + (float)rng.NextDouble() * (1.5f + 3f * sloppy); b += 1.0f + (float)rng.NextDouble() * (1.5f + 3f * sloppy); }
                 a = Math.Max(0, a); b = Math.Min(GW, b);
                 float jy = human ? ((float)rng.NextDouble() - 0.5f) * 0.8f : 0f;
                 if (dir) StrokeLine(c, tool, a, yy + jy, b, yy - jy, ref used, human, rng);
@@ -790,6 +790,8 @@ namespace PirilHali
                 dir = !dir;
                 c.Stroke++;
                 did = true;
+                // dikkatsiz oyuncu: ara sira yanlis yere/alete harcanan surtme
+                if (sloppy > 0 && rng.NextDouble() < 0.25 * sloppy) used += (b - a) * PHRules.Cost(tool) * 0.6f;
             }
             return did;
         }

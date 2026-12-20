@@ -3,6 +3,19 @@
 > Bir sonraki Claude: önce bu dosyayı oku. Kullanıcıyla her zaman Türkçe konuş.
 > Kullanıcı: Serkan Karahan, D&S Co. (bireysel geliştirici, yayıncı yok).
 
+## ⚡ 2.0 — PIRIL HALI (Aralık 2026, bulut oturumu) — ÖNCE BUNU OKU
+Oyun baştan yapıldı (kullanıcı isteği: kısa/basit oynanış, hikâye kalksın, görseller+fontlar+ses yeni, ad değişsin, Lokum/Çay ile aynı görsel dil).
+Aşağıdaki eski bölümler (DD* kodu, DDBuild, hikâye) **1.x içindir**, 2.0'da geçersiz. Tasarım: `TASARIM_2.md`.
+- **Ad:** TR "Pırıl Halı: Halı Yıkama" · EN "Rug Shine: Carpet Cleaning" · DE "Teppich-Glanz: Reinigung" · AZ "Parıl Xalça: Xalça Yuma". Paket kimliği aynı (`com.dsco.dedemindeposu`).
+- **Unity projesi:** `PirilHali/` (eski `Dedemin Deposu/` klasörü taşındı). Kod `PirilHali/Assets/PirilHali` — Çay Ocağı 2.0 kod tabanından çatallandı, önek `PH*`, ad alanı `PirilHali`.
+- **Çekirdek:** `Scripts/Core/PHCarpet.cs` (UnityEngine KULLANMAZ): 32x40 hücre ızgarası, 7 kir katmanı (toz, çamur, kahve, tüy, inatçı leke, küf, boya), ıslak/köpük bayrakları, nesneler (sakız, taş, kayıp eşya, saçak düğümü), yırtık; 8 alet (fırça, hortum, sprey, rulo, kazıyıcı, buhar, tarak, iğne). Su deposu = hamle sınırı. Bölümler koddan üretilir (`PHRules.Generate`, 480 bölüm + Usta modu), su sınırı bot ile (`PHBot.Solve` × zorluk katsayısı).
+- **Zorluk testi:** `tools/sim` (NuGet'siz `./derle.sh` → `dotnet out/sim.dll bas son deneme dikkatsizlik`). Dikkatsizlik 0.5 oyuncu ilk deneme: kolay %100, orta %87, zor %52, çok zor %33. Katsayılar `PHRules.TierFactor`.
+- **Ekonomi:** `tools/sim/ekonomi.py` (30 gün × 3 oyuncu tipi). Dükkân 16 eşya ~11.900 jeton (270. bölüme kadar), su paketi 400/600/800, güçlendiriciler 150–200 (3'lü paketler Çarşı'da).
+- **Görsel/ses (ElevenLabs, ~5.600 kredi / 15.000):** kaynaklar bulutta `/home/claude/ph_art` (sprite sayfaları → `tools/art/kes.py`, diptikler → `tools/art/ikiye.py`, yerleştirme `tools/art/yerlestir_ph.py`). Müzik `mus_menu/mus_game.ogg` (döngü dikişli), efektler `sfx_*.ogg`.
+- **Metinler:** `tools/loc/ph_metinler.py` → `Core/PHLoc.cs` tablosunu yazar (4 dil). `PHLoc2` artık boş köprü.
+- **Bulut derleme:** `.github/workflows/derle.yml` (webgl / android / ios / ekran / video). `ekran` hedefi ekran turunu `ekran` dalına koyar.
+- **Mağaza kimlikleri:** AdMob ve IAP (`dd_remove_ads`, `dd_master_pack`, `dd_coins_small/medium/large`) değişmedi; eski oyuncunun "reklamsız" alımı `dd3_noAds` anahtarından taşınır, eski oyuncuya 500 jeton hoş geldin.
+
 ## Çalışma kuralları
 - Ücret, mağazaya gönderim ya da büyük karar gerektiren adımlar: önce kullanıcıya sor.
 - Git commit'lerini Claude hazırlar; push'u kullanıcı kendi terminalinde yapar (komutu ona söyle).
@@ -87,6 +100,14 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+
+### 20 Ara 2026 03:20 — bulut (Claude) — Pırıl Halı 2.0 oynanışı
+- Yeni çekirdek `PHCarpet.cs` (kurallar + üretici + bot), `PHBoard.cs` (piksel kir dokusu, giriş, nesneler, efekt, otomatik oynama), `PHHud.cs` (su deposu, hedefler, alet çubuğu, güçlendiriciler, Pamuk ipucu).
+- `PHCollection`/`PHCollectionPanel` → Pamuk'un Dükkânı (16 eşya, sahneye yerleşir); `PHAlbum.cs` (18 halı türü + doğru bilgiler); `PHTutorial` (ilk bölüm), `PHIntroCard` (12 mekanik + su), `PHOutOfMoves` → Su bitti.
+- `PHSave` yeni alanlar (`ph2_` öneki), `PHLevels` üretici tabanlı, `PHJourney` Uşak→Kapalıçarşı, rozetler, istatistik, Çarşı/hediye güçlendirici eşlemesi, ekran turu + video senaryosu.
+- Görseller: 18 halı, Pamuk (6 ruh hali), 16 alet/güçlendirici ikonu, 16 engel/eşya, 16 dükkân eşyası, 8 durak + avlu + dükkân arka planı, logo TR/EN, uygulama ikonu, açılış. Ses: 2 müzik + 16 efekt (hepsi yeni).
+- Zorluk/ekonomi: `tools/sim` (bot) + `tools/sim/ekonomi.py`.
+
 - **2026-12-11 20:50** — **YEREL DOSYALAR SİLİNECEK (kullanıcı isteği, disk yeri).** Silmeden önce denetlendi: `dedemindeposu` (b720d74→bu commit) ve `dedemindeposu-ios` (5c47da8) GitHub ile birebir; inceleme videosu `magaza/app_store/DedeminDeposu_inceleme.mp4` depoya eklendi. GitHub'da OLMAYANLAR: `gizli/` (dsco.keystore + keystore.txt, app_store/AuthKey_YQNNG2286S.p8, DSCo_Distribution.p12, Dedemin_Deposu_AppStore.mobileprovision) → **kullanıcı Google Drive'a alıyor**; `Build/` (AAB 1.0.0-1 Play'e yüklendi, Xcode çıktısı) ve Unity `Library/` yeniden üretilir.
   - **Android sürüm sayacı:** `Dedemin Deposu/Build/android_build.txt` = **1** (git'te yok). Sonraki AAB için dosyayı **2** yap (Play aynı versionCode'u kabul etmez).
   - **Geri kurulum:** `git clone https://github.com/dsco-studio/dedemindeposu "C:\Dedemin Deposu"` → `cd "C:\Dedemin Deposu" && git clone https://github.com/dsco-studio/dedemindeposu-ios ios-ci` → `gizli\` klasörünü Drive'dan geri koy → `Dedemin Deposu\Build\android_build.txt` = 2 → Unity Hub'dan projeyi aç (Library ilk açılışta 10–20 dk yeniden oluşur).

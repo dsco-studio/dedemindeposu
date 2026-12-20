@@ -18,25 +18,25 @@ namespace PirilHali
             public string Sprite => "Shop/" + id;
         }
 
-        // tools/art yerlesim onizlemesiyle ayarlandi (/tmp/dukkan_yer.json)
+        // yerlesim: tools/art yerlesim onizlemesi; fiyatlar: tools/sim/ekonomi.py (toplam ~11.900 jeton, 270. bolume kadar)
         public static readonly Item[] All =
         {
-            new Item { id = "d_sign",     level = 3,   price = 150,  x = 0.50f, y = 0.80f,  w = 0.40f, z = 1 },
-            new Item { id = "d_lamp",     level = 8,   price = 250,  x = 0.80f, y = 0.70f,  w = 0.13f, z = 1 },
-            new Item { id = "d_counter",  level = 15,  price = 400,  x = 0.48f, y = 0.26f,  w = 0.36f, z = 3 },
-            new Item { id = "d_shelf",    level = 22,  price = 500,  x = 0.17f, y = 0.30f,  w = 0.32f, z = 2 },
-            new Item { id = "d_hanging",  level = 28,  price = 600,  x = 0.28f, y = 0.56f,  w = 0.27f, z = 1 },
-            new Item { id = "d_samovar",  level = 36,  price = 700,  x = 0.40f, y = 0.375f, w = 0.12f, z = 4 },
-            new Item { id = "d_geranium", level = 45,  price = 800,  x = 0.86f, y = 0.555f, w = 0.15f, z = 2 },
-            new Item { id = "d_rack",     level = 60,  price = 1000, x = 0.84f, y = 0.27f,  w = 0.32f, z = 2 },
-            new Item { id = "d_stack",    level = 75,  price = 1100, x = 0.66f, y = 0.13f,  w = 0.26f, z = 5 },
-            new Item { id = "d_tiles",    level = 90,  price = 1200, x = 0.56f, y = 0.58f,  w = 0.15f, z = 1 },
-            new Item { id = "d_stool",    level = 110, price = 1300, x = 0.47f, y = 0.08f,  w = 0.15f, z = 6 },
-            new Item { id = "d_coffee",   level = 130, price = 1500, x = 0.30f, y = 0.02f,  w = 0.28f, z = 7 },
-            new Item { id = "d_loom",     level = 160, price = 1800, x = 0.86f, y = 0.12f,  w = 0.30f, z = 4 },
-            new Item { id = "d_yarn",     level = 190, price = 2000, x = 0.08f, y = 0.02f,  w = 0.17f, z = 7 },
-            new Item { id = "d_door",     level = 230, price = 2200, x = 0.06f, y = 0.40f,  w = 0.20f, z = 1 },
-            new Item { id = "d_cushion",  level = 270, price = 2500, x = 0.83f, y = 0.00f,  w = 0.21f, z = 8 },
+            new Item { id = "d_sign",     level = 3,   price = 100,  x = 0.50f, y = 0.80f,  w = 0.40f, z = 1 },
+            new Item { id = "d_lamp",     level = 8,   price = 180,  x = 0.80f, y = 0.70f,  w = 0.13f, z = 1 },
+            new Item { id = "d_counter",  level = 15,  price = 280,  x = 0.48f, y = 0.26f,  w = 0.36f, z = 3 },
+            new Item { id = "d_shelf",    level = 22,  price = 350,  x = 0.17f, y = 0.30f,  w = 0.32f, z = 2 },
+            new Item { id = "d_hanging",  level = 28,  price = 420,  x = 0.28f, y = 0.56f,  w = 0.27f, z = 1 },
+            new Item { id = "d_samovar",  level = 36,  price = 480,  x = 0.40f, y = 0.375f, w = 0.12f, z = 4 },
+            new Item { id = "d_geranium", level = 45,  price = 550,  x = 0.86f, y = 0.555f, w = 0.15f, z = 2 },
+            new Item { id = "d_rack",     level = 60,  price = 650, x = 0.84f, y = 0.27f,  w = 0.32f, z = 2 },
+            new Item { id = "d_stack",    level = 75,  price = 720, x = 0.66f, y = 0.13f,  w = 0.26f, z = 5 },
+            new Item { id = "d_tiles",    level = 90,  price = 800, x = 0.56f, y = 0.58f,  w = 0.15f, z = 1 },
+            new Item { id = "d_stool",    level = 110, price = 880, x = 0.47f, y = 0.08f,  w = 0.15f, z = 6 },
+            new Item { id = "d_coffee",   level = 130, price = 1000, x = 0.30f, y = 0.02f,  w = 0.28f, z = 7 },
+            new Item { id = "d_loom",     level = 160, price = 1150, x = 0.86f, y = 0.12f,  w = 0.30f, z = 4 },
+            new Item { id = "d_yarn",     level = 190, price = 1300, x = 0.08f, y = 0.02f,  w = 0.17f, z = 7 },
+            new Item { id = "d_door",     level = 230, price = 1450, x = 0.06f, y = 0.40f,  w = 0.20f, z = 1 },
+            new Item { id = "d_cushion",  level = 270, price = 1600, x = 0.83f, y = 0.00f,  w = 0.21f, z = 8 },
         };
 
         static PHCollection() { for (int i = 0; i < All.Length; i++) All[i].idx = i; }
