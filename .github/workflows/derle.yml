@@ -64,7 +64,7 @@ jobs:
           AL: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           KP: ${{ secrets.ANDROID_KEYALIAS_PASS }}
         run: |
-          python3 -c "import os,base64,re;t=os.environ['KS'].strip().strip('\"\'');t=t.split('base64,')[-1];t=re.sub(r'[^A-Za-z0-9+/_-]','',t).replace('-','+').replace('_','/');t+='='*(-len(t)%4);open('/tmp/k.ks','wb').write(base64.b64decode(t))"
+          python3 -c "import os,base64,re;t=os.environ['KS'].strip().strip('\"\'');t=t.split('base64,')[-1];t=chr(10).join(l for l in t.splitlines() if '-----' not in l);t=re.sub(r'[^A-Za-z0-9+/_-]','',t).replace('-','+').replace('_','/');t+='='*(-len(t)%4);open('/tmp/k.ks','wb').write(base64.b64decode(t))"
           echo "anahtar dosyasi: $(stat -c %s /tmp/k.ks) bayt; alias uzunlugu ${#AL}; keypass dolu: $([ -n "$KP" ] && echo evet || echo hayir); keypass==storepass: $([ "$KP" = "$SP" ] && echo evet || echo hayir)"
           keytool -list -keystore /tmp/k.ks -storepass "$SP" 2>&1 | sed -E 's/(SHA-?256|SHA1)[^ ]*: .*/\1: (gizlendi)/' | head -20 || true
           echo "--- anahtar sinamasi (alias + keypass) ---"

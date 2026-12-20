@@ -27,6 +27,10 @@ namespace PirilHali.EditorTools
             string t = raw.Trim().Trim('"', '\'');
             int comma = t.IndexOf("base64,", StringComparison.Ordinal);
             if (comma >= 0) t = t.Substring(comma + 7);
+            // certutil -encode ciktisindaki "-----BEGIN/END CERTIFICATE-----" satirlarini at (harfleri base64 sanilip anahtari bozuyordu)
+            var keep = new System.Text.StringBuilder();
+            foreach (var line in t.Split('\n')) if (!line.Contains("-----")) keep.Append(line).Append('\n');
+            t = keep.ToString();
             var sb = new System.Text.StringBuilder(t.Length);
             int bad = 0;
             foreach (char c in t)
