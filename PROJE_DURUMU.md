@@ -101,6 +101,8 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+- **2026-12-21 02:10 · Bulut oturumu** — **Mağaza görselleri + metinleri yeni yapıya göre yenilendi.** `magaza/v2/magaza_ph.py`: Nunito Black, yeni palet (beyaz + nane yeşili başlık, lacivert gölge/çerçeve), sahneler: ana sayfa, oyun×2, kazandın, Sipariş Defteri, Avlu, Albüm; Play öne çıkan görsel zemini `bg_home`, App Store header zemini `pano_a` (bg_home 810 px bulanık); kurdeledeki yazı dikey ortalandı (0.434). Çıktı `magaza/v2/out` (ios 1290×2796 ×7 ×4 dil, play 1080×1920 ×7 ×4 dil, play öne çıkan 1024×500, ios header 3840×1646). `metinler.md`: Uşak→Kapalıçarşı yolculuğu yerine Sipariş Defteri / çamaşır ipi / avlu / nadir halılar (4 dil).
+
 - **2026-12-21 01:55 · Bulut oturumu** — Android AAB **2.0.0 (3)** ölçümlü (Facebook + Firebase manifestte doğrulandı) → `android` dalı `PirilHali-2.0.0-3.aab.part-*` (birleştir: `cat part-* > x.aab`), Play'e Serkan yükleyecek. App Store gizlilik etiketine **Purchases (Satın alma geçmişi)** eklendi (3. taraf reklam + analitik, kimliğe bağlı, izleme: evet) — Publish düğmesi Serkan'da. AdMob: IDFA açıklayıcı ve AB (GDPR) mesajları Pırıl Halı'yı (iOS+Android) zaten kapsıyor.
 
 - **2026-12-21 01:20 · Bulut oturumu** — **Reklam ölçümü (Firebase + Meta) — review'den ÖNCE kodda hazır.**

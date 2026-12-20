@@ -5,29 +5,30 @@ import sys, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
 SHOT, OUT = sys.argv[1], sys.argv[2]
 ROOT = os.path.dirname(os.path.abspath(__file__)) + "/../../PirilHali/Assets/PirilHali/Resources/"
-ART, FONT = ROOT + "Art/", ROOT + "Fonts/Baloo2-ExtraBold.ttf"
+ART, FONT = ROOT + "Art/", ROOT + "Fonts/Nunito-Black.ttf"
 os.makedirs(OUT, exist_ok=True)
-CREAM = (255, 246, 226); GOLD1 = (255, 214, 120); GOLD2 = (222, 150, 40); INK = (60, 24, 8)
+CREAM = (255, 255, 255); GOLD1 = (150, 240, 222); GOLD2 = (34, 174, 151); INK = (14, 44, 58)   # 21 Ara: yeni palet (Green 22AE97, Night 0E2C3A)
+CREAM2 = (225, 246, 246)
 
 # (ekran, zemin, usta, egim, usta tarafi)
 SCENES = [
     ("magaza_ana", "", "pamuk_cheer", -4, "R"),
     ("magaza_oyun1", "", "pamuk_surprise", 4, "L"),
     ("magaza_oyun2", "", "pamuk_think", -4, "R"),
-    ("magaza_yolculuk", "", "pamuk_wink", 4, "L"),
-    ("magaza_kazan", "", "pamuk_proud", -4, "R"),
-    ("magaza_dukkan", "", "pamuk_cheer", 4, "L"),
+    ("magaza_kazan", "", "pamuk_proud", 4, "L"),
+    ("magaza_yolculuk", "", "pamuk_wink", -4, "R"),
+    ("avlu", "", "pamuk_cheer", 4, "L"),
     ("magaza_album", "", "pamuk_wink", -4, "R"),
 ]
 CAP = {
  "tr": [("Halıları yıka,", "pırıl pırıl yap!"), ("Doğru aleti seç,", "her lekeyi çıkar"), ("Kirin altında", "kayıp hazineler!"),
-        ("Uşak'tan Kapalıçarşı'ya", "halı yolculuğu"), ("Suyu idareli kullan,", "yıldızları topla!"), ("Pamuk'un dükkânını", "adım adım döşe"), ("Türkiye'nin halıları", "albümünde")],
+        ("Suyu idareli kullan,", "yıldızları topla!"), ("Mahallenin halıları", "sana emanet!"), ("Dükkânı ve avluyu", "jetonlarla döşe"), ("Türkiye'nin halıları", "albümünde")],
  "en": [("Wash the rugs,", "make them shine!"), ("Pick the right tool,", "beat every stain"), ("Lost treasures", "under the dirt!"),
-        ("A rug journey to", "the Grand Bazaar"), ("Save water,", "collect the stars!"), ("Furnish Pamuk's", "rug shop"), ("Turkey's famous rugs", "in your album")],
+        ("Save water,", "collect the stars!"), ("Deliver every", "customer's order!"), ("Decorate the shop", "and the courtyard"), ("Turkey's famous rugs", "in your album")],
  "de": [("Wasch die Teppiche,", "bring sie zum Glänzen!"), ("Wähle das Werkzeug,", "besiege jeden Fleck"), ("Verlorene Schätze", "unter dem Schmutz!"),
-        ("Eine Teppichreise", "zum Großen Basar"), ("Spar Wasser,", "sammle Sterne!"), ("Richte Pamuks", "Teppichladen ein"), ("Türkische Teppiche", "in deinem Album")],
+        ("Spar Wasser,", "sammle Sterne!"), ("Erfülle jede", "Kundenbestellung!"), ("Richte Laden", "und Innenhof ein"), ("Türkische Teppiche", "in deinem Album")],
  "az": [("Xalçaları yu,", "parıl-parıl et!"), ("Düzgün aləti seç,", "hər ləkəni çıxar"), ("Kirin altında", "itmiş xəzinələr!"),
-        ("Uşakdan Qapalı Çarşıya", "xalça səyahəti"), ("Suya qənaət et,", "ulduzları topla!"), ("Pamukun dükanını", "addım-addım döşə"), ("Türkiyə xalçaları", "albomunda")],
+        ("Suya qənaət et,", "ulduzları topla!"), ("Məhəllənin xalçaları", "sənə əmanət!"), ("Dükanı və həyəti", "jetonlarla bəzə"), ("Türkiyə xalçaları", "albomunda")],
 }
 
 def cover(im, W, H):
@@ -48,7 +49,7 @@ def text_img(s, size, fill_top, fill_bot, stroke):
     grad = grad.resize((w, h))
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     # golge
-    sh = Image.new("RGBA", (w, h), (20, 6, 0, 0)); sh.putalpha(smask.filter(ImageFilter.GaussianBlur(6)).point(lambda v: v * 0.7))
+    sh = Image.new("RGBA", (w, h), (4, 20, 28, 0)); sh.putalpha(smask.filter(ImageFilter.GaussianBlur(6)).point(lambda v: v * 0.7))
     out.alpha_composite(sh, (0, 0)) if False else None
     base = Image.new("RGBA", (w, h), INK + (0,)); base.putalpha(smask)
     fillim = grad.convert("RGBA"); fillim.putalpha(mask)
@@ -69,9 +70,9 @@ def phone(shot, w):
     W, H = w + 2 * b, h + 2 * b
     ph = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, W - 1, H - 1], R, fill=255)
-    body = Image.new("RGBA", (W, H), (28, 18, 12, 255)); body.putalpha(m)
+    body = Image.new("RGBA", (W, H), (14, 44, 58, 255)); body.putalpha(m)
     ph.alpha_composite(body)
-    ImageDraw.Draw(ph).rounded_rectangle([3, 3, W - 4, H - 4], R - 2, outline=(214, 168, 86, 255), width=max(4, b // 5))
+    ImageDraw.Draw(ph).rounded_rectangle([3, 3, W - 4, H - 4], R - 2, outline=(34, 174, 151, 255), width=max(4, b // 5))
     sm = Image.new("L", (w, h), 0); ImageDraw.Draw(sm).rounded_rectangle([0, 0, w - 1, h - 1], R - b, fill=255)
     sc = shot.convert("RGBA").resize((w, h), Image.LANCZOS); sc.putalpha(sm)
     ph.alpha_composite(sc, (b, b))
@@ -89,7 +90,7 @@ def bubble(d):
 def shadowed(im, blur, off, alpha=0.55):
     pad = blur * 3
     c = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
-    sh = Image.new("RGBA", im.size, (10, 4, 0, 0)); sh.putalpha(im.split()[3].point(lambda v: v * alpha))
+    sh = Image.new("RGBA", im.size, (4, 20, 28, 0)); sh.putalpha(im.split()[3].point(lambda v: v * alpha))
     c.alpha_composite(sh, (pad + off[0], pad + off[1])); c = c.filter(ImageFilter.GaussianBlur(blur))
     c.alpha_composite(im, (pad, pad))
     return c, pad
@@ -122,7 +123,7 @@ def panorama(W, H, n):
     # ust kararti (baslik okunur)
     g = Image.new("L", (1, H))
     for y in range(H): g.putpixel((0, y), round(max(0, 1 - y / (H * 0.40)) ** 1.4 * 170))
-    dark = Image.new("RGBA", (need, H), (40, 16, 4, 255)); dark.putalpha(g.resize((need, H))); P.alpha_composite(dark)
+    dark = Image.new("RGBA", (need, H), (14, 44, 58, 255)); dark.putalpha(g.resize((need, H))); P.alpha_composite(dark)
     _pano[key] = P
     return P
 
@@ -132,7 +133,7 @@ def compose(lang, idx, W, H):
     can = panorama(W, H, len(SCENES)).crop((idx * W, 0, idx * W + W, H)).copy()
     # baslik
     l1, l2 = CAP[lang][idx]
-    t1 = fit_text(l1, W * 0.92, round(W * 0.105), CREAM, (255, 232, 196), round(W * 0.009))
+    t1 = fit_text(l1, W * 0.92, round(W * 0.105), CREAM, CREAM2, round(W * 0.009))
     t2 = fit_text(l2, W * 0.92, round(W * 0.105), GOLD1, GOLD2, round(W * 0.009))
     y0 = round(H * 0.035)
     can.alpha_composite(t1, ((W - t1.width) // 2, y0))
@@ -162,11 +163,11 @@ TAG = {"tr": "HALI YIKAMA", "en": "CARPET CLEANING", "de": "TEPPICHREINIGUNG", "
 
 def header(lang, W=1024, H=500):
     """Google Play one cikan gorsel: manzara + logo + kirmizi serit + Usta."""
-    A = Image.open(HERE + "/pano_a.jpg").convert("RGB")
+    A = Image.open(ART + "bg_home.png").convert("RGB")
     can = cover(A, W, H).convert("RGBA")
     g = Image.new("L", (W, 1))
     for x in range(W): g.putpixel((x, 0), round(max(0, 1 - abs(x - W * 0.35) / (W * 0.45)) * 120))
-    dk = Image.new("RGBA", (W, H), (40, 16, 4, 255)); dk.putalpha(g.resize((W, H))); can.alpha_composite(dk)
+    dk = Image.new("RGBA", (W, H), (14, 44, 58, 255)); dk.putalpha(g.resize((W, H))); can.alpha_composite(dk)
     logo = Image.open(ART + ("logo_tr" if lang == "tr" else "logo_en") + ".png").convert("RGBA")
     lw = round(W * 0.44); logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
     ls, lp = shadowed(logo, 8, (0, 6), 0.6)
@@ -176,8 +177,8 @@ def header(lang, W=1024, H=500):
     rw = round(W * 0.50); rib = rib.resize((rw, round(rib.height * rw / rib.width)), Image.LANCZOS)
     ry = ly + logo.height - round(H * 0.02)
     can.alpha_composite(rib, (round(W * 0.35 - rw / 2), ry))
-    t = fit_text(TAG[lang], rw * 0.62, round(H * 0.075), CREAM, (255, 232, 196), 3)
-    can.alpha_composite(t, (round(W * 0.35 - t.width / 2), ry + round(rib.height * 0.32) - t.height // 2))
+    t = fit_text(TAG[lang], rw * 0.62, round(H * 0.075), CREAM, CREAM2, 3)
+    can.alpha_composite(t, (round(W * 0.35 - t.width / 2), ry + round(rib.height * 0.434) - (t.height - 10) // 2))
     u = Image.open(ART + "pamuk_cheer.png").convert("RGBA")
     uw = round(W * 0.38); uh = round(u.height * uw / u.width); u = u.resize((uw, uh), Image.LANCZOS)
     us, up = shadowed(u, 8, (0, 6), 0.5)
@@ -187,7 +188,7 @@ def header(lang, W=1024, H=500):
 def header_asc(lang, W=3840, H=1646):
     """App Store urun sayfasi basligi (Header): manzara + ortada logo/serit + yaninda Usta.
     Telefonda yanlar kirpilabildigi icin her sey ortadaki ~%55'lik bantta."""
-    A = Image.open(HERE + "/pano_a.jpg").convert("RGB")
+    A = Image.open(HERE + "/pano_a.jpg").convert("RGB")   # bg_home 810 px: 3840 icin fazla bulanik
     can = cover(A, W, H).convert("RGBA")
     g = Image.new("L", (W, H))
     for y in range(0, H, 2):
@@ -195,7 +196,7 @@ def header_asc(lang, W=3840, H=1646):
             d = ((x - W * 0.5) / (W * 0.42)) ** 2 + ((y - H * 0.45) / (H * 0.55)) ** 2
             g.putpixel((x, y), round(max(0, 1 - d) * 110))
     g = g.resize((W // 8, H // 2)).resize((W, H), Image.BILINEAR)
-    dk = Image.new("RGBA", (W, H), (40, 16, 4, 255)); dk.putalpha(g); can.alpha_composite(dk)
+    dk = Image.new("RGBA", (W, H), (14, 44, 58, 255)); dk.putalpha(g); can.alpha_composite(dk)
     cx = W * 0.38
     logo = Image.open(ART + ("logo_tr" if lang == "tr" else "logo_en") + ".png").convert("RGBA")
     lw = round(W * 0.28); logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
@@ -206,8 +207,8 @@ def header_asc(lang, W=3840, H=1646):
     rw = round(W * 0.30); rib = rib.resize((rw, round(rib.height * rw / rib.width)), Image.LANCZOS)
     ry = ly + logo.height - round(H * 0.02)
     can.alpha_composite(rib, (round(cx - rw / 2), ry))
-    t = fit_text(TAG[lang], rw * 0.62, round(H * 0.075), CREAM, (255, 232, 196), 6)
-    can.alpha_composite(t, (round(cx - t.width / 2), ry + round(rib.height * 0.32) - t.height // 2))
+    t = fit_text(TAG[lang], rw * 0.62, round(H * 0.075), CREAM, CREAM2, 6)
+    can.alpha_composite(t, (round(cx - t.width / 2), ry + round(rib.height * 0.434) - (t.height - 10) // 2))
     u = Image.open(ART + "pamuk_cheer.png").convert("RGBA")
     uh = round(H * 0.80); uw = round(u.width * uh / u.height); u = u.resize((uw, uh), Image.LANCZOS)
     us, up = shadowed(u, 18, (0, 14), 0.5)
