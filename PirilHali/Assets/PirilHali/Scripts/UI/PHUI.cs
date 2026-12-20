@@ -337,7 +337,7 @@ namespace PirilHali
             if (Target == null) return;
             // yay: hizli inis, sekerek donus
             float k = 520f, d = 22f;
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
+            float dt = Mathf.Min(PHTime.Dt, 0.033f);
             vel += ((goal - cur) * k - vel * d) * dt;
             cur += vel * dt;
             Target.localScale = new Vector3(cur, cur, 1f);
@@ -418,7 +418,7 @@ namespace PirilHali
                 g.alpha = t;
                 card.anchoredPosition = new Vector2(0, Mathf.Lerp(-250, -300, PHAnim.OutBack(t)));
             });
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return PHTime.Wait(seconds);
             yield return PHAnim.Run(0.25f, t => g.alpha = 1f - t);
             co = null;
         }

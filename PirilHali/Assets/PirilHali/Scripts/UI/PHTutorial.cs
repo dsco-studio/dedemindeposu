@@ -88,7 +88,7 @@ namespace PirilHali
 
         IEnumerator Begin()
         {
-            yield return new WaitForSecondsRealtime(0.8f);
+            yield return PHTime.Wait(0.8f);
             Say("tut.1");
             StartCoroutine(Ghost());
         }
@@ -109,8 +109,8 @@ namespace PirilHali
             float t = 0;
             while (step == 0)
             {
-                t += Time.unscaledDeltaTime;
-                ghostGroup.alpha = Mathf.Min(1f, ghostGroup.alpha + Time.unscaledDeltaTime * 3f);
+                t += PHTime.Dt;
+                ghostGroup.alpha = Mathf.Min(1f, ghostGroup.alpha + PHTime.Dt * 3f);
                 float k = 0.5f - 0.5f * Mathf.Cos(t * 2.4f);
                 ghost.position = Vector3.Lerp(a, b, k);
                 ghost.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.4f) * 12f);
@@ -144,7 +144,7 @@ namespace PirilHali
     {
         void Update()
         {
-            float t = Mathf.Repeat(Time.unscaledTime * 1.2f, 1f);
+            float t = Mathf.Repeat(PHTime.T * 1.2f, 1f);
             transform.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.15f, t);
             var img = GetComponent<Image>();
             if (img) { var c = img.color; c.a = 0.55f * (1f - t); img.color = c; }

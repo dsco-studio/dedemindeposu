@@ -208,7 +208,7 @@ namespace PirilHali
     {
         void Update()
         {
-            float s = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 3.2f);
+            float s = 1f + 0.06f * Mathf.Sin(PHTime.T * 3.2f);
             transform.localScale = new Vector3(s, s, 1);
         }
     }

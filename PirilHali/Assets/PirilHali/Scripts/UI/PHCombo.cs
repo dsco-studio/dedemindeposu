@@ -66,7 +66,7 @@ namespace PirilHali
                 g.alpha = Mathf.Clamp01(t * 3f);
                 glow.color = new Color(1f, 0.78f, 0.35f, 0.55f * t);
             });
-            yield return new WaitForSecondsRealtime(lvl == 3 ? 0.55f : 0.35f);
+            yield return PHTime.Wait(lvl == 3 ? 0.55f : 0.35f);
             // yukari suzul ve son
             yield return PHAnim.Run(0.45f, t =>
             {

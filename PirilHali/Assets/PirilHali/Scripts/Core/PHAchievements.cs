@@ -137,7 +137,7 @@ namespace PirilHali
                 float topInset = (Screen.height - Screen.safeArea.yMax) / Mathf.Max(1f, ((RectTransform)transform).lossyScale.y);
                 float down = -110 - topInset;
                 yield return PHAnim.Run(0.4f, k => rt.anchoredPosition = new Vector2(0, Mathf.LerpUnclamped(140, down, PHAnim.OutBack(k, 1.6f))));
-                yield return new WaitForSecondsRealtime(2.4f);
+                yield return PHTime.Wait(2.4f);
                 yield return PHAnim.Run(0.3f, k => rt.anchoredPosition = new Vector2(0, Mathf.Lerp(down, 160, PHAnim.InCubic(k))));
                 Destroy(card.gameObject);
             }

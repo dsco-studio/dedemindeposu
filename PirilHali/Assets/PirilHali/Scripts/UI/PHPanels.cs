@@ -269,7 +269,7 @@ namespace PirilHali
             hi.rectTransform.anchoredPosition = new Vector2(-sz * 0.04f, sz * 0.05f);
             sh.transform.localRotation = st.transform.localRotation = Quaternion.Euler(0, 0, rot);
             sh.transform.localScale = st.transform.localScale = Vector3.zero;
-            yield return new WaitForSecondsRealtime(delay);
+            yield return PHTime.Wait(delay);
             PHAudio.Play("sfx_star", 0.8f, 0f, 1f + 0.12f * i);
             PHHaptics.Play(PHHaptics.Kind.Light);
             yield return PHAnim.Run(0.42f, t =>
@@ -319,7 +319,7 @@ namespace PirilHali
 
         protected IEnumerator CountUp(int total)
         {
-            yield return new WaitForSecondsRealtime(0.35f);
+            yield return PHTime.Wait(0.35f);
             int last = 0;
             yield return PHAnim.Run(0.6f, t =>
             {
@@ -341,10 +341,10 @@ namespace PirilHali
                 var c = PHUI.Icon(PHApp.I.ModalRoot, "coin", new Vector2(80, 80), Color.white);
                 c.transform.position = rewardIcon.position;
                 PHApp.I.StartCoroutine(Fly(c.rectTransform, target, i == n - 1));
-                yield return new WaitForSecondsRealtime(0.04f);
+                yield return PHTime.Wait(0.04f);
             }
             PHApp.I.Hud.AnimateCoinsTo(PHSave.coins, 0.4f);
-            yield return new WaitForSecondsRealtime(0.25f);
+            yield return PHTime.Wait(0.25f);
             done?.Invoke();
         }
 
@@ -442,7 +442,7 @@ namespace PirilHali
             glow.rectTransform.anchoredPosition = slot.anchoredPosition;
             glow.rectTransform.sizeDelta = new Vector2(220, 220);
             glow.transform.SetSiblingIndex(slot.GetSiblingIndex());
-            yield return new WaitForSecondsRealtime(delay);
+            yield return PHTime.Wait(delay);
             PHAudio.Play("sfx_reveal", 0.7f, 0f, 1.2f);
             PHHaptics.Play(PHHaptics.Kind.Light);
             yield return PHAnim.Run(0.45f, t =>
@@ -528,7 +528,7 @@ namespace PirilHali
         void Update()
         {
             if (countdown == null) return;
-            tick -= Time.unscaledDeltaTime;
+            tick -= PHTime.Dt;
             if (tick <= 0f) { tick = 0.5f; UpdateCountdown(); }
         }
 
@@ -965,6 +965,6 @@ namespace PirilHali
         RectTransform rt;
         Vector2 basePos;
         void Start() { rt = (RectTransform)transform; basePos = rt.anchoredPosition; }
-        void Update() { if (rt) rt.anchoredPosition = basePos + new Vector2(0, Mathf.Sin(Time.unscaledTime * Speed) * Amp); }
+        void Update() { if (rt) rt.anchoredPosition = basePos + new Vector2(0, Mathf.Sin(PHTime.T * Speed) * Amp); }
     }
 }

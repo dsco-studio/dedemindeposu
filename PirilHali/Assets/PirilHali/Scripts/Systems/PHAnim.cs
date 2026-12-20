@@ -35,7 +35,7 @@ namespace PirilHali
             {
                 step(e / duration);
                 yield return null;
-                e += unscaled ? Time.unscaledDeltaTime : Time.deltaTime;
+                e += unscaled ? PHTime.Dt : Time.deltaTime;
             }
             step(1f);
         }
@@ -68,7 +68,7 @@ namespace PirilHali
 
         public static IEnumerator Delay(float seconds, Action a)
         {
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return PHTime.Wait(seconds);
             a?.Invoke();
         }
     }
@@ -77,6 +77,6 @@ namespace PirilHali
     public class PHSpin : MonoBehaviour
     {
         public float Speed = 12f;
-        void Update() { transform.Rotate(0, 0, -Speed * Time.unscaledDeltaTime); }
+        void Update() { transform.Rotate(0, 0, -Speed * PHTime.Dt); }
     }
 }

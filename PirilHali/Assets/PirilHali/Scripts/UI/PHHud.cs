@@ -403,7 +403,7 @@ namespace PirilHali
 
         IEnumerator Pulse(Transform tr, int n)
         {
-            for (int i = 0; i < n; i++) { yield return PHAnim.Punch(tr, 0.2f, 0.32f); yield return new WaitForSecondsRealtime(0.08f); }
+            for (int i = 0; i < n; i++) { yield return PHAnim.Punch(tr, 0.2f, 0.32f); yield return PHTime.Wait(0.08f); }
         }
 
         // ---- butonlar ----
@@ -416,8 +416,8 @@ namespace PirilHali
         void OnHint()
         {
             if (board.Won || board.TutorialMode) return;
-            if (Time.unscaledTime < hintReadyAt) { PHToast.Show(PHLoc2.F("hint.wait", Mathf.CeilToInt(hintReadyAt - Time.unscaledTime)), 1.2f); return; }
-            if (board.ShowHint()) { hintReadyAt = Time.unscaledTime + HintCooldown; PHAudio.Meow(); }
+            if (PHTime.T < hintReadyAt) { PHToast.Show(PHLoc2.F("hint.wait", Mathf.CeilToInt(hintReadyAt - PHTime.T)), 1.2f); return; }
+            if (board.ShowHint()) { hintReadyAt = PHTime.T + HintCooldown; PHAudio.Meow(); }
             else PHToast.Show(PHLoc.T("hint.none"), 1.6f);
         }
 
@@ -459,7 +459,7 @@ namespace PirilHali
 
         IEnumerator CoinRoutine(int target, float delay)
         {
-            if (delay > 0) yield return new WaitForSecondsRealtime(delay);
+            if (delay > 0) yield return PHTime.Wait(delay);
             int from = shownCoins;
             float dur = Mathf.Clamp(Mathf.Abs(target - from) * 0.04f, 0.25f, 0.9f);
             int last = from;

@@ -577,7 +577,7 @@ namespace PirilHali
                     if (!overUI && inArea && (TapFilter == null || TapFilter(w)))
                     {
                         stroking = true; strokeMoved = false; strokeLen = 0;
-                        downCell = lastCell = WorldToCell(w); downT = Time.unscaledTime;
+                        downCell = lastCell = WorldToCell(w); downT = PHTime.T;
                         strokeOnCarpet = false;
                         HideHint();
                     }
@@ -649,7 +649,7 @@ namespace PirilHali
         void EndStroke()
         {
             stroking = false;
-            bool tap = !strokeMoved && Time.unscaledTime - downT < 0.45f;
+            bool tap = !strokeMoved && PHTime.T - downT < 0.45f;
             if (tap) DoTap(downCell);
             else if (strokeOnCarpet)
             {
@@ -715,9 +715,9 @@ namespace PirilHali
 
         void CheckWrongTool()
         {
-            if (C.wrongToolHits < 25 || Time.unscaledTime < wrongCooldown) return;
+            if (C.wrongToolHits < 25 || PHTime.T < wrongCooldown) return;
             C.wrongToolHits = 0;
-            wrongCooldown = Time.unscaledTime + 6f;
+            wrongCooldown = PHTime.T + 6f;
             // aletin altindaki hucre icin dogru alet
             int ix = Mathf.Clamp((int)lastCell.x, 0, Carpet.GW - 1), iy = Mathf.Clamp((int)lastCell.y, 0, Carpet.GH - 1);
             var best = PHRules.BestToolAt(C, Carpet.Idx(ix, iy));

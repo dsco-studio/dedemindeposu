@@ -104,9 +104,9 @@ namespace PirilHali
         {
             if (amb == null) return;
             // muzik: kazanma sesinde kisa sureligine kisilir
-            duckTimer -= Time.unscaledDeltaTime;
-            duck = Mathf.MoveTowards(duck, duckTimer > 0 ? 0.25f : 1f, Time.unscaledDeltaTime * 1.5f);
-            float dt = Time.unscaledDeltaTime;
+            duckTimer -= PHTime.Dt;
+            duck = Mathf.MoveTowards(duck, duckTimer > 0 ? 0.25f : 1f, PHTime.Dt * 1.5f);
+            float dt = PHTime.Dt;
             float mt = PHSave.music ? 0.30f * duck : 0f;
             musVol = Mathf.MoveTowards(musVol, mt, dt * 0.4f);
             var a = mus[cur];
@@ -141,7 +141,7 @@ namespace PirilHali
                 if (musVol <= 0.001f && !PHSave.music && mus[i].isPlaying) mus[i].Pause();
             }
             float target = PHSave.ambience ? (PHSave.music ? 0.22f : 0.5f) : 0f;
-            amb.volume = Mathf.MoveTowards(amb.volume, target, Time.unscaledDeltaTime * 0.5f);
+            amb.volume = Mathf.MoveTowards(amb.volume, target, PHTime.Dt * 0.5f);
             if (amb.volume <= 0.001f && !PHSave.ambience && amb.isPlaying) amb.Pause();
             if (PHSave.ambience && !amb.isPlaying && amb.clip != null) amb.Play();
         }
@@ -163,7 +163,7 @@ namespace PirilHali
         float nextScrub;
         public static void Scrub(Tool t, float intensity)
         {
-            if (I == null || intensity <= 0.02f || Time.unscaledTime < I.nextScrub) return;
+            if (I == null || intensity <= 0.02f || PHTime.T < I.nextScrub) return;
             string c; float gap;
             switch (t)
             {
@@ -173,7 +173,7 @@ namespace PirilHali
                 case Tool.Comb: case Tool.Needle: c = "sfx_brush"; gap = 0.5f; break;
                 default: c = "sfx_brush"; gap = 0.32f; break;
             }
-            I.nextScrub = Time.unscaledTime + gap;
+            I.nextScrub = PHTime.T + gap;
             Play(c, Mathf.Lerp(0.25f, 0.75f, Mathf.Clamp01(intensity)), 0.1f, t == Tool.Roller ? 0.8f : 1f);
         }
     }

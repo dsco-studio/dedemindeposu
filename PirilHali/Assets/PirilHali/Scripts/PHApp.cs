@@ -97,8 +97,8 @@ namespace PirilHali
             yield return null;
             float a = canvasRt.rect.width / Mathf.Max(1f, canvasRt.rect.height), ta = (float)tex.texture.width / tex.texture.height;
             img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a);
-            yield return new WaitForSecondsRealtime(0.45f);
-            for (float t = 0; t < 0.6f; t += Time.unscaledDeltaTime)
+            yield return PHTime.Wait(0.45f);
+            for (float t = 0; t < 0.6f; t += PHTime.Dt)
             {
                 grp.alpha = 1f - Mathf.SmoothStep(0f, 1f, t / 0.6f);
                 yield return null;
@@ -174,13 +174,13 @@ namespace PirilHali
         static bool VideoRec => PHDebugTour.VideoMode;
         int curFps = -1, curSleep = -99;
         float playAcc;
-        public static void Wake() => lastActive = Time.unscaledTime;
+        public static void Wake() => lastActive = PHTime.T;
 
         void PowerTick()
         {
             var ptr = UnityEngine.InputSystem.Pointer.current;
-            if (ptr != null && ptr.press.isPressed) lastActive = Time.unscaledTime;
-            float idle = Time.unscaledTime - lastActive;
+            if (ptr != null && ptr.press.isPressed) lastActive = PHTime.T;
+            float idle = PHTime.T - lastActive;
             bool menu = HomeOpen || ModalCount() > 0;
             int fps = idle < (menu ? 4f : 20f) ? 60 : 30;
             // video kaydinda kare hizina dokunma: targetFrameRate>0 olunca WebGL dongusu setTimeout'a gecip rAF disinda da kare uretir
@@ -191,7 +191,7 @@ namespace PirilHali
             // istatistik: oyunda gecen sure (ana sayfa haric, bosta 60 sn'den fazlasi sayilmaz)
             if (!HomeOpen && idle < 60f)
             {
-                playAcc += Time.unscaledDeltaTime;
+                playAcc += PHTime.Dt;
                 if (playAcc >= 1f) { int s = (int)playAcc; PHSave.stSeconds += s; playAcc -= s; }
             }
         }
@@ -532,7 +532,7 @@ namespace PirilHali
         System.Collections.IEnumerator OfferNoAdsCo()
         {
             float t = 0;
-            while (ModalCount() > 0 && t < 2f) { t += Time.unscaledDeltaTime; yield return null; }
+            while (ModalCount() > 0 && t < 2f) { t += PHTime.Dt; yield return null; }
             if (PHSave.noAds || ModalCount() > 0) yield break;
             string price = PHStore.NoAdsPrice;
             string body = PHLoc.T("iap.noadsB") + (string.IsNullOrEmpty(price) ? "" : "\n" + price);
