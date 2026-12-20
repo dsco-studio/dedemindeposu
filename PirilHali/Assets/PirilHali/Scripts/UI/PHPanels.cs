@@ -198,8 +198,8 @@ namespace PirilHali
             var sub = Body(PHLevels.Title(null, level), -692, 50, 34);
             sub.alignment = TextAnchor.MiddleCenter;
 
-            StarRow(-830, stars);
-            RewardRow(-930, -1020);
+            StarRow(-812, stars);
+            RewardRow(-912, -1024);
 
             PHUsta.Mood mood; string say;
             if (hard) { mood = PHUsta.Mood.Proud; say = "usta.hard"; }
@@ -233,7 +233,7 @@ namespace PirilHali
                 StartCoroutine(FlyCoins(() => Close(onNext)));
             });
             StartCoroutine(CountUp(baseReward + bonus));
-            AdDouble(-1020, baseReward + bonus);
+            AdDouble(-1024, baseReward + bonus);
         }
 
         // damga: buyukten kucuge carparak oturur

@@ -85,7 +85,7 @@ namespace PirilHali
             if (current)
             {
                 var story = PHUI.Txt(paper.transform, PHJourney.Fact(stop), 24, PHColors.InkSoft, false, TextAnchor.UpperLeft);
-                PHUI.Place(story.rectTransform, new Vector2(0, 1), new Vector2(270, -156), new Vector2(580, 66), new Vector2(0, 1));
+                PHUI.Place(story.rectTransform, new Vector2(0, 1), new Vector2(270, -156), new Vector2(400, 70), new Vector2(0, 1));
                 PHUI.Fit(story, 18);
             }
             // sayac
@@ -118,7 +118,7 @@ namespace PirilHali
         static void Stamp(Transform parent, string text, Color c, float rot)
         {
             var s = PHUI.Img(parent, "Damga", PHArt.Ring, PHColors.A(c, 0.85f));
-            PHUI.Place(s.rectTransform, new Vector2(1, 0), new Vector2(-118, 108), new Vector2(190, 190));
+            PHUI.Place(s.rectTransform, new Vector2(1, 0), new Vector2(-104, 104), new Vector2(170, 170));
             s.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
             var t = PHUI.Txt(s.transform, text.ToUpperInvariant(), 26, c, true);
             PHUI.Stretch(t.rectTransform, 22, 0, 22, 0);
