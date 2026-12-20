@@ -6,7 +6,7 @@
 ## ⚡ 2.0 — PIRIL HALI (Aralık 2026, bulut oturumu) — ÖNCE BUNU OKU
 Oyun baştan yapıldı (kullanıcı isteği: kısa/basit oynanış, hikâye kalksın, görseller+fontlar+ses yeni, ad değişsin, Lokum/Çay ile aynı görsel dil).
 Aşağıdaki eski bölümler (DD* kodu, DDBuild, hikâye) **1.x içindir**, 2.0'da geçersiz. Tasarım: `TASARIM_2.md`.
-- **Ad:** TR "Pırıl Halı: Halı Yıkama" · EN "Rug Shine: Carpet Cleaning" · DE "Teppich-Glanz: Reinigung" · AZ "Parıl Xalça: Xalça Yuma". Paket kimliği aynı (`com.dsco.dedemindeposu`).
+- **Ad:** TR "Pırıl Halı: Halı Yıkama" · EN "Rug Shine: Carpet Cleaning" · DE "Rug Shine: Teppichreinigung" · AZ "Rug Shine: Xalça Yuma" (logo: TR ve EN). Paket kimliği aynı (`com.dsco.dedemindeposu`).
 - **Unity projesi:** `PirilHali/` (eski `Dedemin Deposu/` klasörü taşındı). Kod `PirilHali/Assets/PirilHali` — Çay Ocağı 2.0 kod tabanından çatallandı, önek `PH*`, ad alanı `PirilHali`.
 - **Çekirdek:** `Scripts/Core/PHCarpet.cs` (UnityEngine KULLANMAZ): 32x40 hücre ızgarası, 7 kir katmanı (toz, çamur, kahve, tüy, inatçı leke, küf, boya), ıslak/köpük bayrakları, nesneler (sakız, taş, kayıp eşya, saçak düğümü), yırtık; 8 alet (fırça, hortum, sprey, rulo, kazıyıcı, buhar, tarak, iğne). Su deposu = hamle sınırı. Bölümler koddan üretilir (`PHRules.Generate`, 480 bölüm + Usta modu), su sınırı bot ile (`PHBot.Solve` × zorluk katsayısı).
 - **Zorluk testi:** `tools/sim` (NuGet'siz `./derle.sh` → `dotnet out/sim.dll bas son deneme dikkatsizlik`). Dikkatsizlik 0.5 oyuncu ilk deneme: kolay %100, orta %87, zor %52, çok zor %33. Katsayılar `PHRules.TierFactor`.

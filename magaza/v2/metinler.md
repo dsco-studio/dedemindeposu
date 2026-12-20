@@ -94,14 +94,14 @@ Available in English, Turkish, German and Azerbaijani. Play offline.
 
 ## DEUTSCH (de)
 
-**Name (30):** Teppich-Glanz: Reinigung
+**Name (30):** Rug Shine: Teppichreinigung
 **Untertitel (30):** Teppiche waschen und glänzen
 **Kurzbeschreibung (80):** Bürsten, sprühen, glänzen! Reinige Teppiche auf einer Reise zum Großen Basar.
 **Werbetext (170):** Ein ganz neues Spiel! Hunderte Level, die flauschige Katze Pamuk und eine Teppichreise durch die Türkei bis zum Großen Basar in Istanbul.
 **Schlüsselwörter (100):** teppich,reinigung,waschen,putzen,fleck,bürste,entspannend,katze,asmr,puzzle,offline,kelim
 
 **Neuigkeiten (2.0):**
-Das Spiel wurde komplett neu gebaut: Willkommen bei Teppich-Glanz!
+Das Spiel wurde komplett neu gebaut: Willkommen bei Rug Shine!
 • Neues Gameplay: putzen mit Wassertank, Wasser sparen, Sterne sammeln
 • 8 Werkzeuge: Bürste, Schlauch, Spray, Fusselrolle, Schaber, Dampfer, Kamm und Nadel
 • Schlamm, Kaffeeflecken, Katzenhaare, Kaugummi, Schimmel, Farbe, Risse und Schätze unter dem Schmutz
@@ -135,10 +135,10 @@ Auf Deutsch, Englisch, Türkisch und Aserbaidschanisch. Offline spielbar.
 
 ## AZƏRBAYCAN (az)
 
-**Ad (30):** Parıl Xalça: Xalça Yuma
+**Ad (30):** Rug Shine: Xalça Yuma
 **Qısa təsvir (80):** Fırçala, sprey sık, parıldat! Uşakdan Qapalı Çarşıya xalça səyahətinə çıx.
 **Yeniliklər (2.0):**
-Oyun tamamilə yeniləndi: Parıl Xalçaya xoş gəldin!
+Oyun tamamilə yeniləndi: Rug Shine-a xoş gəldin!
 • Yeni oyun: su çəni ilə təmizlə, suya qənaət et, ulduzları topla
 • 8 alət, yüzlərlə bölmə, 8 dayanacaqlı xalça səyahəti
 • Pamukun dükanı, Xalça Albomu, Günün Xalçası və hədiyyə təqvimi

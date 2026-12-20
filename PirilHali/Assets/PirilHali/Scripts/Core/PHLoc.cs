@@ -54,7 +54,7 @@ namespace PirilHali
 
         static readonly Dictionary<string, string[]> t = new Dictionary<string, string[]>
         {
-            { "app.title", new[] { "Pırıl Halı", "Rug Shine", "Teppich-Glanz", "Parıl Xalça" } },
+            { "app.title", new[] { "Pırıl Halı", "Rug Shine", "Rug Shine", "Rug Shine" } },
             { "app.sub", new[] { "Halı Yıkama", "Carpet Cleaning", "Teppichreinigung", "Xalça Yuma" } },
             { "home.play", new[] { "Oyna", "Play", "Spielen", "Oyna" } },
             { "home.gift", new[] { "Hediye", "Gift", "Geschenk", "Hədiyyə" } },
@@ -195,7 +195,7 @@ namespace PirilHali
             { "purse", new[] { "Jeton kesesi +{0}", "Coin purse +{0}", "Münzbeutel +{0}", "Jeton kisəsi +{0}" } },
             { "col.btn", new[] { "Dükkânım", "My Shop", "Mein Laden", "Dükanım" } },
             { "shopd.title", new[] { "Pamuk'un Dükkânı", "Pamuk's Rug Shop", "Pamuks Teppichladen", "Pamukun Dükanı" } },
-            { "shopd.sign", new[] { "Pırıl Halı", "Rug Shine", "Teppich-Glanz", "Parıl Xalça" } },
+            { "shopd.sign", new[] { "Pırıl Halı", "Rug Shine", "Rug Shine", "Rug Shine" } },
             { "shopd.buyQ", new[] { "Dükkâna yerleştirilsin mi?", "Place it in the shop?", "Im Laden aufstellen?", "Dükana qoyulsun?" } },
             { "shopd.prog", new[] { "{0} / {1} eşya", "{0} / {1} items", "{0} / {1} Dinge", "{0} / {1} əşya" } },
             { "shopd.next", new[] { "Sıradaki: Bölüm {0}", "Next: level {0}", "Nächstes: Level {0}", "Növbəti: Bölmə {0}" } },
@@ -309,7 +309,7 @@ namespace PirilHali
             { "share.copied", new[] { "Sonuç panoya kopyalandı", "Result copied to clipboard", "Ergebnis kopiert", "Nəticə kopyalandı" } },
             { "share.days", new[] { "{0} gün", "{0} days", "{0} Tage", "{0} gün" } },
             { "share.moves", new[] { "{0} sürtme", "{0} strokes", "{0} Striche", "{0} sürtmə" } },
-            { "share.daily", new[] { "Pırıl Halı · Günün Halısı {0}", "Rug Shine · Daily Rug {0}", "Teppich-Glanz · Tagesteppich {0}", "Parıl Xalça · Günün Xalçası {0}" } },
+            { "share.daily", new[] { "Pırıl Halı · Günün Halısı {0}", "Rug Shine · Daily Rug {0}", "Rug Shine · Tagesteppich {0}", "Rug Shine · Günün Xalçası {0}" } },
             { "push.title", new[] { "Günün halısı hazır 🧹", "Today's rug is ready 🧹", "Der Tagesteppich ist da 🧹", "Günün xalçası hazırdır 🧹" } },
             { "push.body", new[] { "Pamuk yeni bir halıyla seni bekliyor.", "Pamuk is waiting with a fresh rug.", "Pamuk wartet mit einem neuen Teppich.", "Pamuk yeni bir xalça ilə səni gözləyir." } },
             { "push.bodyStreak", new[] { "{0} günlük serini bozma, bugünün halısını temizle!", "Keep your {0}-day streak: clean today's rug!", "Halte deine {0}-Tage-Serie: putz den heutigen Teppich!", "{0} günlük seriyanı pozma, bugünün xalçasını təmizlə!" } },

@@ -5,7 +5,7 @@
 > Kredi sınırı: 15.000 (ElevenLabs; görseller toplu/sprite sayfası olarak üretilip koddan ayrılır). Müzik/efekt de yeni.
 
 ## Kimlik
-- **Ad:** TR "Pırıl Halı: Halı Yıkama" · EN "Rug Shine: Carpet Cleaning" · DE "Teppich-Glanz: Reinigung" · AZ "Parıl Xalça: Xalça Yuma"
+- **Ad:** TR "Pırıl Halı: Halı Yıkama" · EN "Rug Shine: Carpet Cleaning" · DE "Rug Shine: Teppichreinigung" · AZ "Rug Shine: Xalça Yuma" (logo TR ve EN olarak iki tane; uluslararası marka tek: Rug Shine)
 - Paket kimliği değişmez: `com.dsco.dedemindeposu` (mağaza kayıtları aynı uygulama olarak devam eder).
 - **Maskot:** Pamuk — beyaz, tombul, kocaman gözlü bir kedi (kirden kaçar, temiz halıya bayılır). Ruh halleri: sevinçli, şaşkın, düşünceli, gururlu, uykulu.
 - Görsel dil: Çay Ocağı / Lokum Ustası ile ortak (sıcak, yumuşak gölgeli 3B-çizgi, altın çerçeveli kartlar, kırmızı/yeşil kurdele, krem panel, yuvarlak altın halkalı düğmeler). Yazı tipi ailesi aynı (Baloo 2 ExtraBold başlık + Nunito gövde).
