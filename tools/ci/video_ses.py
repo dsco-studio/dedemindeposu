@@ -36,7 +36,8 @@ def vid_len(p):
 L = dur or vid_len(vid)
 N = int(L * SR)
 mix = np.zeros((N, 2), np.float32)
-mus = load(f"{adir}/mus_cayocagi.wav")
+import os
+mus = load(f"{adir}/" + os.environ.get("MUZIK", "mus_cayocagi") + ".wav")
 while len(mus) < N:
     mus = np.concatenate([mus, mus])
 mus = mus[:N] * 0.42

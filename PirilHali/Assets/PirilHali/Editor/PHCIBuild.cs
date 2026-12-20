@@ -21,6 +21,25 @@ namespace PirilHali.EditorTools
             return null;
         }
 
+        // gizli bilgi kopyalanirken eklenen bosluk/satir/tirnak/"base64," oneki ve base64url karakterlerine dayanikli cozum
+        static byte[] DecodeB64(string raw)
+        {
+            string t = raw.Trim().Trim('"', '\'');
+            int comma = t.IndexOf("base64,", StringComparison.Ordinal);
+            if (comma >= 0) t = t.Substring(comma + 7);
+            var sb = new System.Text.StringBuilder(t.Length);
+            int bad = 0;
+            foreach (char c in t)
+            {
+                char ch = c == '-' ? '+' : c == '_' ? '/' : c;
+                if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '+' || ch == '/') sb.Append(ch);
+                else if (ch != '=' && !char.IsWhiteSpace(ch)) bad++;
+            }
+            while (sb.Length % 4 != 0) sb.Append('=');
+            Debug.Log("PHCIBuild: anahtar metni " + raw.Length + " karakter, base64 disi karakter " + bad);
+            return Convert.FromBase64String(sb.ToString());
+        }
+
         static string Env(string k) => Environment.GetEnvironmentVariable(k);
 
         static string[] Scenes => Array.ConvertAll(EditorBuildSettings.scenes, s => s.path);
@@ -119,7 +138,7 @@ namespace PirilHali.EditorTools
             {
                 // Unity 6.6 proje disindaki (gecici klasor) anahtar yolunu bulamiyor -> proje kokune yaz (git'te *.keystore yok sayilir)
                 ksPath = Path.GetFullPath("dd-upload.keystore");
-                var bytes = Convert.FromBase64String(ksB64.Trim().Replace("\r", "").Replace("\n", "").Replace(" ", ""));
+                var bytes = DecodeB64(ksB64);
                 File.WriteAllBytes(ksPath, bytes);
                 Debug.Log("PHCIBuild: anahtar " + bytes.Length + " bayt -> " + ksPath + " var=" + File.Exists(ksPath));
                 PlayerSettings.Android.useCustomKeystore = true;
