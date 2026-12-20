@@ -396,6 +396,7 @@ namespace PirilHali
             PHSave.levelsPlayed++;
             PHSave.stCarpets++;
             PHSave.stStubborn += Board.C.StubTotal;
+            if (n == 1) PHSave.tutorialDone |= 1 << 21;
             if (stars >= 3) PHSave.stPerfect++;
             int albumNew = PHAlbum.Collect(Board.Def.carpet);
             PHSave.Save();

@@ -53,6 +53,7 @@ namespace PirilHali
         float[] grain, hairMask, speck, crack;
         Color32 hairCol, paintCol;
         readonly Dictionary<CarpetObj, SpriteRenderer> objSR = new Dictionary<CarpetObj, SpriteRenderer>();
+        readonly Dictionary<CarpetObj, float> objSize = new Dictionary<CarpetObj, float>();
         readonly List<SpriteRenderer> tearSR = new List<SpriteRenderer>();
         float tearsDirtyT = -1;
 
@@ -197,9 +198,15 @@ namespace PirilHali
             if (!v) { cursorSR.color = new Color(1, 1, 1, 0); hintSR.enabled = false; }
         }
 
+        // bolume bagli coroutine'ler (yeni bolum yuklenince durdurulur; NextRoutine gibi disaridakiler etkilenmez)
+        readonly List<Coroutine> levelCos = new List<Coroutine>();
+        Coroutine Run(IEnumerator e) { var c = StartCoroutine(e); levelCos.Add(c); return c; }
+
         void LoadDef(int number, LevelDef d)
         {
-            StopAllCoroutines();
+            foreach (var c in levelCos) if (c != null) StopCoroutine(c);
+            levelCos.Clear();
+            ranOutPending = false;
             Def = d;
             LevelNumber = number;
             Won = false;
@@ -224,7 +231,7 @@ namespace PirilHali
             BuildObjects();
             SetVisible(true);
             FitCamera();
-            StartCoroutine(DropIn());
+            Run(DropIn());
             Changed?.Invoke();
         }
 
@@ -398,7 +405,7 @@ namespace PirilHali
         void BuildObjects()
         {
             foreach (var kv in objSR) if (kv.Value) Destroy(kv.Value.gameObject);
-            objSR.Clear();
+            objSR.Clear(); objSize.Clear();
             foreach (var o in C.objs)
             {
                 string spr; Transform parent = objRoot; int order = 20; float size = 1.6f;
@@ -413,7 +420,7 @@ namespace PirilHali
                 sr.sprite = PHArt.Get(spr);
                 objSR[o] = sr;
                 sr.transform.localRotation = Quaternion.Euler(0, 0, (o.variant * 37 + (int)(o.x * 13)) % 40 - 20);
-                sr.gameObject.name = o.kind + "_" + size.ToString("0.0");
+                objSize[o] = size;
                 PlaceObj(o, sr);
             }
             BuildTears();
@@ -422,8 +429,7 @@ namespace PirilHali
         void PlaceObj(CarpetObj o, SpriteRenderer sr)
         {
             if (sr == null || sr.sprite == null) return;
-            float size = 1.6f;
-            float.TryParse(sr.gameObject.name.Substring(sr.gameObject.name.IndexOf('_') + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out size);
+            if (!objSize.TryGetValue(o, out float size)) size = 1.6f;
             float cell = CellW;
             var bs = sr.sprite.bounds.size;
             float k = size * cell / Mathf.Max(bs.x, bs.y);
@@ -485,7 +491,7 @@ namespace PirilHali
                 case ObjKind.Knot: PHAudio.Found(); PHSave.stKnots++; break;
             }
             PHHaptics.Play(o.kind == ObjKind.Item ? PHHaptics.Kind.Medium : PHHaptics.Kind.Light);
-            if (sr) StartCoroutine(Collect(o, sr));
+            if (sr) Run(Collect(o, sr));
             ObjCollected?.Invoke(o, p);
             Changed?.Invoke();
         }
@@ -535,7 +541,7 @@ namespace PirilHali
             if (!objSR.TryGetValue(o, out var sr) || sr == null) return;
             PHAudio.Gum();
             PlaceObj(o, sr);
-            StartCoroutine(PHAnim.Punch(sr.transform, 0.2f, 0.2f));
+            Run(PHAnim.Punch(sr.transform, 0.2f, 0.2f));
             Crumbs(sr.transform.position, o.variant == 0 ? new Color(0.55f, 0.8f, 0.5f) : new Color(0.95f, 0.65f, 0.75f), 6);
         }
 
@@ -562,7 +568,7 @@ namespace PirilHali
                 Vector3 w = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, 10f)); w.z = 0;
                 if (pressed && !stroking && p.press.wasPressedThisFrame)
                 {
-                    bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                    bool overUI = OverUI(sp);
                     bool inArea = CarpetRect.Contains(new Vector2(w.x, w.y)) || Expand(CarpetRect, 0.6f).Contains(new Vector2(w.x, w.y));
                     if (!overUI && inArea && (TapFilter == null || TapFilter(w)))
                     {
@@ -591,6 +597,18 @@ namespace PirilHali
             PHAudio.Scrub(CurrentTool, working ? Mathf.Clamp01(removedNow / 60f + 0.15f) : 0f);
             RedrawDirt(false);
             if (tearsDirtyT >= 0) { tearsDirtyT = -1; BuildTears(); }
+        }
+
+        // basilan nokta bir arayuz ogesinin ustunde mi (dugme, panel): EventSystem guncellemesinin sirasina bagli kalmadan
+        static readonly List<RaycastResult> rayHits = new List<RaycastResult>();
+        static bool OverUI(Vector2 sp)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            var ped = new PointerEventData(es) { position = sp };
+            rayHits.Clear();
+            es.RaycastAll(ped, rayHits);
+            return rayHits.Count > 0;
         }
 
         static Rect Expand(Rect r, float m) => new Rect(r.x - m, r.y - m, r.width + 2 * m, r.height + 2 * m);
@@ -640,7 +658,7 @@ namespace PirilHali
             C.Stroke++;
             Changed?.Invoke();
             CheckWin();
-            if (!Won && C.Water <= 0.001f) StartCoroutine(RanOutSoon());
+            if (!Won && C.Water <= 0.001f) Run(RanOutSoon());
         }
 
         bool ranOutPending;
@@ -676,7 +694,7 @@ namespace PirilHali
                 }
                 Changed?.Invoke();
                 CheckWin();
-                if (!Won && C.Water <= 0.001f) StartCoroutine(RanOutSoon());
+                if (!Won && C.Water <= 0.001f) Run(RanOutSoon());
                 return;
             }
             if (CurrentTool == Tool.Scraper) { PHAudio.Error(); return; }
@@ -721,7 +739,8 @@ namespace PirilHali
         {
             if (Won || !C.Won) return;
             Won = true;
-            StartCoroutine(WinRoutine());
+            Changed?.Invoke();
+            Run(WinRoutine());
         }
 
         IEnumerator WinRoutine()
@@ -809,12 +828,13 @@ namespace PirilHali
             if (!C.Hint(out float hx, out float hy, out var tool)) return false;
             if (Tools.Contains(tool) && tool != CurrentTool) ToolSuggested?.Invoke(tool);
             var w = CellToWorld(hx, hy);
-            StopCoroutine(nameof(HintRoutine));
-            StartCoroutine(HintRoutine(w));
+            if (hintCo != null) StopCoroutine(hintCo);
+            hintCo = Run(HintRoutine(w));
             PHSave.stHints++;
             return true;
         }
 
+        Coroutine hintCo;
         IEnumerator HintRoutine(Vector3 w)
         {
             hintSR.enabled = true;
@@ -852,7 +872,7 @@ namespace PirilHali
                 for (int i = 0; i < C.lay[(int)l].Length; i++) if (C.lay[(int)l][i] > best) { best = C.lay[(int)l][i]; bi = i; }
                 if (bi >= 0) at = CellToWorld(bi % Carpet.GW + 0.5f, bi / Carpet.GW + 0.5f);
             }
-            if (at != null) { StopCoroutine(nameof(HintRoutine)); StartCoroutine(HintRoutine(at.Value)); }
+            if (at != null) { if (hintCo != null) StopCoroutine(hintCo); hintCo = Run(HintRoutine(at.Value)); }
             var tool = mech switch { Mech.Mud => Tool.Hose, Mech.Coffee => Tool.Spray, Mech.Hair => Tool.Roller, Mech.Gum => Tool.Scraper, Mech.Stubborn => Tool.Spray, Mech.Mold => Tool.Steam, Mech.Knot => Tool.Comb, Mech.Paint => Tool.Spray, Mech.Tear => Tool.Needle, _ => Tool.Brush };
             if (Tools.Contains(tool)) ToolSuggested?.Invoke(tool);
         }
@@ -916,7 +936,7 @@ namespace PirilHali
 
         // ---------------- otomatik oynama (video / test) ----------------
         public IEnumerator VideoPlay(int maxStrokes, float gap) => AutoPlay(maxStrokes, gap, 0.55f);
-        public void DebugAutoSolve() { StopCoroutine(nameof(AutoSolveCo)); StartCoroutine(nameof(AutoSolveCo)); }
+        public void DebugAutoSolve() { Run(AutoSolveCo()); }
         IEnumerator AutoSolveCo() => AutoPlay(400, 0.05f, 0.3f);
 
         IEnumerator AutoPlay(int maxStrokes, float gap, float strokeTime)
@@ -974,7 +994,7 @@ namespace PirilHali
             CheckWin();
         }
 
-        public void DebugEmptyWater() { if (C != null) { C.Water = 0.0f; Changed?.Invoke(); StartCoroutine(RanOutSoon()); } }
+        public void DebugEmptyWater() { if (C != null) { C.Water = 0.0f; Changed?.Invoke(); Run(RanOutSoon()); } }
     }
 
     // hali gorselleri ve alet ikonlari
