@@ -101,6 +101,8 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+- **2026-12-21 01:55 · Bulut oturumu** — Android AAB **2.0.0 (3)** ölçümlü (Facebook + Firebase manifestte doğrulandı) → `android` dalı `PirilHali-2.0.0-3.aab.part-*` (birleştir: `cat part-* > x.aab`), Play'e Serkan yükleyecek. App Store gizlilik etiketine **Purchases (Satın alma geçmişi)** eklendi (3. taraf reklam + analitik, kimliğe bağlı, izleme: evet) — Publish düğmesi Serkan'da. AdMob: IDFA açıklayıcı ve AB (GDPR) mesajları Pırıl Halı'yı (iOS+Android) zaten kapsıyor.
+
 - **2026-12-21 01:20 · Bulut oturumu** — **Reklam ölçümü (Firebase + Meta) — review'den ÖNCE kodda hazır.**
   - Firebase projesi `piril-hali` (GA4 mülkü 571093633, hesap a421649591); `Editor/Olcum/GoogleService-Info.plist` + `google-services.json` (com.dsco.dedemindeposu).
   - Meta uygulaması "Pırıl Halı" ID **1021922913837722** (client token `PHOlcumAyar.cs`'de); Meta'da iOS platformu kaydedildi (bundle + Store ID 6843465348). Android platformu Play yayına çıkınca eklenecek.
