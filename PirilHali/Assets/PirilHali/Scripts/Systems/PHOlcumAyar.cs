@@ -6,8 +6,8 @@ namespace PirilHali
     // Firebase: Editor/Olcum/GoogleService-Info.plist (iOS) ve Editor/Olcum/google-services.json (Android).
     public static class PHOlcumAyar
     {
-        public const string FacebookAppId = "";
-        public const string FacebookClientToken = "";
+        public const string FacebookAppId = "1021922913837722";
+        public const string FacebookClientToken = "739b5e056e669a3eeb490abfa60c7ffc";
         public static bool FacebookVar => FacebookAppId.Length > 0 && FacebookClientToken.Length > 0;
     }
 }
