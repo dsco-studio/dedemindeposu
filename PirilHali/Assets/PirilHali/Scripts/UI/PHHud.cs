@@ -50,32 +50,32 @@ namespace PirilHali
             group = PHUI.Group(gameObject);
 
             // ---- ust cubuk ----
-            var set = PHUI.RoundButton(root, "Ayarlar", "settings", 108, PHColors.Cream, PHColors.Ink, () => PHApp.I.OpenSettings(true));
-            PHUI.Place((RectTransform)set.transform, new Vector2(0, 1), new Vector2(90, -86), new Vector2(108, 108));
+            var set = PHUI.RoundButton(root, "Ayarlar", "settings", 100, PHColors.Cream, PHColors.Ink, () => PHApp.I.OpenSettings(true));
+            PHUI.Place((RectTransform)set.transform, new Vector2(1, 1), new Vector2(-440, -86), new Vector2(100, 100));
             var rs = PHUI.RoundButton(root, "Bastan", "restart", 92, PHColors.Cream, PHColors.TeaDark, OnRestart);
-            PHUI.Place((RectTransform)rs.transform, new Vector2(0, 1), new Vector2(206, -86), new Vector2(92, 92));
+            PHUI.Place((RectTransform)rs.transform, new Vector2(1, 1), new Vector2(-328, -86), new Vector2(92, 92));
 
-            var plate = PHUI.Img(root, "BolumPlakasi", PHArt.Pill, PHColors.A(PHColors.Cream, 0.96f));
-            PHUI.Place(plate.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -86), new Vector2(340, 96));
-            var pb = PHUI.Img(plate.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Gold, 0.7f));
+            var plate = PHUI.Img(root, "BolumPlakasi", PHArt.Pill, PHColors.A(PHColors.Night, 0.86f));
+            PHUI.Place(plate.rectTransform, new Vector2(0, 1), new Vector2(206, -86), new Vector2(340, 96));
+            var pb = PHUI.Img(plate.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Cream, 0.55f));
             PHUI.Stretch(pb.rectTransform);
-            levelText = PHUI.Txt(plate.transform, "", 42, PHColors.Ink, true);
+            levelText = PHUI.Txt(plate.transform, "", 42, PHColors.Cream, true);
             PHUI.Stretch(levelText.rectTransform, 10, 2, 10, 0);
             PHUI.Fit(levelText, 24);
 
             hardBadge = PHUI.Img(root, "ZorRozeti", PHArt.Pill, PHColors.Tea);
-            PHUI.Place(hardBadge.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(150, 44));
+            PHUI.Place(hardBadge.rectTransform, new Vector2(0, 1), new Vector2(206, -24), new Vector2(150, 44));
             hardText = PHUI.Txt(hardBadge.transform, "", 26, PHColors.Cream, true);
             PHUI.Stretch(hardText.rectTransform, 0, 1, 0, 0);
             hardText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            var coin = PHUI.Img(root, "Jeton", PHArt.Pill, PHColors.A(PHColors.Cream, 0.96f));
+            var coin = PHUI.Img(root, "Jeton", PHArt.Pill, PHColors.A(PHColors.Night, 0.86f));
             coinPill = coin.rectTransform;
             PHUI.Place(coinPill, new Vector2(1, 1), new Vector2(-140, -86), new Vector2(220, 92));
-            PHUI.Stretch(PHUI.Img(coin.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Gold, 0.7f)).rectTransform);
+            PHUI.Stretch(PHUI.Img(coin.transform, "Cerceve", PHArt.PillBorder, PHColors.A(PHColors.Cream, 0.55f)).rectTransform);
             var ci = PHUI.Icon(coin.transform, "coin", new Vector2(74, 74), Color.white);
             PHUI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 2), new Vector2(74, 74));
-            coinText = PHUI.Txt(coin.transform, "0", 42, PHColors.Ink, true);
+            coinText = PHUI.Txt(coin.transform, "0", 42, PHColors.Cream, true);
             PHUI.Stretch(coinText.rectTransform, 78, 2, 12, 0);
 
             // ---- su deposu ----

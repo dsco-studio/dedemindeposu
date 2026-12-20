@@ -62,7 +62,7 @@ namespace PirilHali
                 Step("ana_sayfa", () => { }),
                 Step("yolculuk", () => PHJourneyMap.Show()),
                 Step("durak_karti", () => PHStopCard.Show(2, null)),
-                Step("bolum_haritasi", () => PHLevelMap.Show(1, 60, "Uşak")),
+                Step("bolum_haritasi", () => PHLevelMap.Show(1, 60, PHJourney.Name(0) + " · " + PHJourney.Order(0))),
                 Step("carsi", () => PHShop.Show()),
                 Step("hediye", () => PHGift.Show()),
                 Step("ayarlar", () => PHSettings.Show(false)),

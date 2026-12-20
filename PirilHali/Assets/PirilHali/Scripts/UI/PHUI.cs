@@ -247,15 +247,20 @@ namespace PirilHali
             return img;
         }
 
-        // yuvarlak ikon butonu (alt cubuk)
+        // ikon butonu: Piril Hali'da yuvarlak degil, yumusak koseli "sabun kalibi" (turkuaz cerceveli)
         public static Button RoundButton(Transform parent, string name, string icon, float d, Color c, Color iconColor, Action onClick)
         {
-            var b = Btn(parent, name, new Vector2(d, d), c, onClick, PHArt.BtnCircle);
+            var b = Btn(parent, name, new Vector2(d, d), c, onClick, PHArt.Round);
             var face = b.transform.Find("Yuz");
-            var ring = Img(face, "Halka", PHArt.Ring, PHColors.A(PHColors.Gold, 0.85f));
+            float ppm = Mathf.Max(1f, 120f / d);
+            face.GetComponent<Image>().pixelsPerUnitMultiplier = ppm;
+            var shd = b.transform.Find("Golge");
+            if (shd != null) shd.GetComponent<Image>().pixelsPerUnitMultiplier = ppm;
+            var ring = Img(face, "Halka", PHArt.CardBorder, PHColors.A(PHColors.Wood, 0.9f));
+            ring.pixelsPerUnitMultiplier = 128f / Mathf.Max(60f, d);
             Stretch(ring.rectTransform);
-            var ic = Icon(face, icon, new Vector2(d * 0.50f, d * 0.50f), iconColor);
-            ic.rectTransform.anchoredPosition = new Vector2(0, d * 0.03f);
+            var ic = Icon(face, icon, new Vector2(d * 0.62f, d * 0.62f), iconColor);
+            ic.rectTransform.anchoredPosition = new Vector2(0, d * 0.02f);
             return b;
         }
 

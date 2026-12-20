@@ -2,61 +2,76 @@ using UnityEngine;
 
 namespace PirilHali
 {
-    // v2.0 Piril Hali yolculugu: Usak -> Istanbul Kapalicarsi. 8 durak x 60 bolum; bir duragin son bolumu bitince
-    // durak odulu (jeton + her guclendiriciden 1) bir kez verilir. Her 10 bolumde kucuk kese.
-    // Gorseller: Resources/Art/map_1..8 (tools/art/ikiye.py ile diptiklerden).
+    // Piril Hali siparisleri (20 Ara 2026, Cay'in sehir yolculugunun yerine): 8 musteri x 60 bolum. Bir musterinin son
+    // bolumu bitince siparis teslim edilir; odul (jeton + her guclendiriciden 1) bir kez verilir. Her 10 bolumde kucuk kese.
+    // Gorseller: Resources/Art/cust_1..8 (musteri portreleri). Sinif adi eski kayitlarla uyum icin PHJourney kaldi.
     public static class PHJourney
     {
         public const int StopBonus = 600, PurseEvery = 10, PurseCoins = 60;
         public static int[] StopEnd => PHRules.StopEnd;
         public static int Count => StopEnd.Length;
 
+        // musteri adi
         static readonly string[][] names =
         {
-            new[] { "Uşak", "Uşak", "Uşak", "Uşak" },
-            new[] { "Kula", "Kula", "Kula", "Kula" },
-            new[] { "Milas", "Milas", "Milas", "Milas" },
-            new[] { "Isparta", "Isparta", "Isparta", "Isparta" },
-            new[] { "Konya", "Konya", "Konya", "Konya" },
-            new[] { "Kayseri", "Kayseri", "Kayseri", "Qeysəri" },
-            new[] { "Hereke", "Hereke", "Hereke", "Hereke" },
-            new[] { "Kapalıçarşı", "Grand Bazaar", "Großer Basar", "Qapalı Çarşı" },
+            new[] { "Ayşe Nine", "Granny Ayşe", "Oma Ayşe", "Ayşə nənə" },
+            new[] { "Leman Hanım", "Mrs. Leman", "Frau Leman", "Ləman xanım" },
+            new[] { "Hasan Hoca", "Imam Hasan", "Imam Hasan", "Həsən hoca" },
+            new[] { "Otelci Kemal Bey", "Kemal the hotelier", "Hotelier Kemal", "Otelçi Kamal bəy" },
+            new[] { "Gelin Zeynep", "Zeynep the bride", "Braut Zeynep", "Gəlin Zeynəb" },
+            new[] { "Halıcı Rıza Usta", "Rıza the rug dealer", "Teppichhändler Rıza", "Xalçaçı Rza usta" },
+            new[] { "Kafeci Deniz", "Deniz the café owner", "Café-Besitzer Deniz", "Kafeçi Dəniz" },
+            new[] { "Müzeci Nur Hanım", "Curator Nur", "Kuratorin Nur", "Muzeyçi Nur xanım" },
         };
 
+        // siparis basligi (kisa)
+        static readonly string[][] orders =
+        {
+            new[] { "Bayram seccadeleri", "Holiday prayer rugs", "Feiertags-Gebetsteppiche", "Bayram səccadələri" },
+            new[] { "Köşkün salon halıları", "Mansion salon carpets", "Salonteppiche der Villa", "Köşkün salon xalçaları" },
+            new[] { "Mahalle camisinin halıları", "The neighbourhood mosque", "Teppiche der Moschee", "Məhəllə məscidinin xalçaları" },
+            new[] { "Otel lobisinin kilimleri", "Hotel lobby kilims", "Kelims der Hotellobby", "Otel foyesinin kilimləri" },
+            new[] { "Çeyiz halıları", "Dowry rugs", "Aussteuer-Teppiche", "Cehiz xalçaları" },
+            new[] { "Dükkândaki antika halılar", "Antique shop rugs", "Antike Ladenteppiche", "Dükandakı antik xalçalar" },
+            new[] { "Kafenin minder ve kilimleri", "Café cushions and kilims", "Kissen und Kelims im Café", "Kafenin döşəkçə və kilimləri" },
+            new[] { "Müzenin tarihi halıları", "The museum's historic carpets", "Historische Museumsteppiche", "Muzeyin tarixi xalçaları" },
+        };
+
+        // musterinin hikayesi (siparis defteri ve teslim kartinda)
         static readonly string[][] facts =
         {
-            new[] { "Uşak, Ege'nin halı şehridir; burada dokunan büyük madalyonlu halılar yüzyıllardır ünlüdür.",
-                    "Uşak is the carpet town of the Aegean; its large medallion carpets have been famous for centuries.",
-                    "Uşak ist die Teppichstadt der Ägäis; seine großen Medaillonteppiche sind seit Jahrhunderten berühmt.",
-                    "Uşak Egeyin xalça şəhəridir; burada toxunan böyük medalyonlu xalçalar əsrlərdir məşhurdur." },
-            new[] { "Kula, tarihi evleri ve volkanik arazisiyle bilinir; Kula-Salihli bölgesi bir UNESCO Küresel Jeoparkıdır.",
-                    "Kula is known for its old houses and volcanic land; the Kula-Salihli area is a UNESCO Global Geopark.",
-                    "Kula ist für alte Häuser und vulkanische Landschaft bekannt; die Region Kula-Salihli ist ein UNESCO-Geopark.",
-                    "Kula tarixi evləri və vulkanik ərazisi ilə tanınır; Kula-Salihli bölgəsi UNESCO Qlobal Geoparkıdır." },
-            new[] { "Milas'ın antik adı Mylasa'dır; halı dokumacılığı bu bölgede köklü bir gelenektir.",
-                    "Milas was called Mylasa in ancient times; rug weaving is a deep-rooted tradition here.",
-                    "Milas hieß in der Antike Mylasa; die Teppichweberei hat hier eine lange Tradition.",
-                    "Milasın qədim adı Mylasadır; xalça toxuculuğu bu bölgədə köklü ənənədir." },
-            new[] { "Isparta 'gül şehri' olarak bilinir; gül yağının yanı sıra halılarıyla da ünlüdür.",
-                    "Isparta is known as the 'city of roses'; it is famous for rose oil and for its carpets too.",
-                    "Isparta gilt als 'Stadt der Rosen'; berühmt ist sie für Rosenöl und auch für ihre Teppiche.",
-                    "Isparta 'güllər şəhəri' kimi tanınır; gül yağı ilə yanaşı xalçaları ilə də məşhurdur." },
-            new[] { "Konya, Anadolu Selçuklularının başkentiydi; o dönemin halıları bugün müzelerde sergileniyor.",
-                    "Konya was the capital of the Anatolian Seljuks; carpets from that era are now shown in museums.",
-                    "Konya war die Hauptstadt der anatolischen Seldschuken; Teppiche aus jener Zeit sind heute im Museum.",
-                    "Konya Anadolu Səlcuqlularının paytaxtı idi; o dövrün xalçaları bu gün muzeylərdə sərgilənir." },
-            new[] { "Kayseri, Erciyes Dağı'nın eteğindedir; şehir yüzyıllardır önemli bir ticaret ve halı merkezidir.",
-                    "Kayseri lies at the foot of Mount Erciyes; for centuries it has been a hub of trade and carpets.",
-                    "Kayseri liegt am Fuß des Erciyes; seit Jahrhunderten ist die Stadt ein Zentrum für Handel und Teppiche.",
-                    "Qeysəri Ərciyəs dağının ətəyindədir; şəhər əsrlərdir mühüm ticarət və xalça mərkəzidir." },
-            new[] { "Hereke, İzmit Körfezi kıyısında küçük bir kasabadır ama adı dünyanın en ince dokunmuş halılarıyla anılır.",
-                    "Hereke is a small town on the Gulf of İzmit, yet its name stands for some of the finest carpets in the world.",
-                    "Hereke ist ein kleiner Ort am Golf von İzmit, doch sein Name steht für einige der feinsten Teppiche der Welt.",
-                    "Hereke İzmit körfəzinin sahilində kiçik bir qəsəbədir, amma adı dünyanın ən incə toxunmuş xalçaları ilə anılır." },
-            new[] { "Kapalıçarşı'da 60'tan fazla sokak ve binlerce dükkân vardır; halı dükkânları çarşının en renkli köşelerindendir.",
-                    "The Grand Bazaar has more than 60 streets and thousands of shops; the rug shops are its most colourful corners.",
-                    "Der Große Basar hat über 60 Gassen und Tausende Läden; die Teppichläden sind seine buntesten Ecken.",
-                    "Qapalı Çarşıda 60-dan çox küçə və minlərlə dükan var; xalça dükanları çarşının ən rəngli guşələrindəndir." },
+            new[] { "Bayram gelmeden evdeki bütün seccadeler mis gibi kokmalı. Torunları gelecek!",
+                    "Every prayer rug in the house must smell fresh before the holiday. Her grandchildren are coming!",
+                    "Vor dem Feiertag sollen alle Gebetsteppiche frisch duften. Die Enkel kommen zu Besuch!",
+                    "Bayramdan əvvəl evdəki bütün səccadələr tərtəmiz olmalıdır. Nəvələri gələcək!" },
+            new[] { "Köşkte büyük bir akşam yemeği var. Salonun ipek halıları ışıl ışıl parlamalı.",
+                    "There's a grand dinner at the mansion. The silk salon carpets must sparkle.",
+                    "In der Villa gibt es ein großes Abendessen. Die Seidenteppiche im Salon sollen glänzen.",
+                    "Köşkdə böyük şam yeməyi var. Salonun ipək xalçaları parıl-parıl parlamalıdır." },
+            new[] { "Cuma'ya kadar caminin bütün halıları yıkanmalı. Bütün mahalle yardıma geldi.",
+                    "All the mosque carpets must be washed by Friday. The whole neighbourhood came to help.",
+                    "Bis Freitag müssen alle Moscheeteppiche gewaschen sein. Die ganze Nachbarschaft hilft mit.",
+                    "Cüməyə qədər məscidin bütün xalçaları yuyulmalıdır. Bütün məhəllə köməyə gəldi." },
+            new[] { "Sezon açılıyor! Lobideki kilimler misafirleri tertemiz karşılamalı.",
+                    "The season is opening! The lobby kilims must welcome guests spotless.",
+                    "Die Saison beginnt! Die Kelims in der Lobby sollen die Gäste blitzsauber begrüßen.",
+                    "Mövsüm açılır! Foyedəki kilimlər qonaqları tərtəmiz qarşılamalıdır." },
+            new[] { "Düğüne bir ay var. Annesinden kalan çeyiz halıları yeni gibi olmalı.",
+                    "The wedding is a month away. The dowry rugs from her mother must look brand new.",
+                    "In einem Monat ist Hochzeit. Die Aussteuerteppiche ihrer Mutter sollen wie neu aussehen.",
+                    "Toya bir ay qalıb. Anasından qalan cehiz xalçaları yeni kimi olmalıdır." },
+            new[] { "Rıza Usta çok titizdir: tek leke görürse halıyı geri yollar. Dikkatli yıka!",
+                    "Rıza is very picky: one spot and he sends the rug back. Wash with care!",
+                    "Rıza ist sehr pingelig: Ein Fleck und der Teppich geht zurück. Wasch sorgfältig!",
+                    "Rza usta çox tələbkardır: bir ləkə görsə, xalçanı geri qaytarır. Diqqətlə yu!" },
+            new[] { "Kafenin yer minderlerine çay da kahve de dökülmüş. Deniz yarın açılış yapacak.",
+                    "Tea and coffee spilled all over the café cushions. Deniz opens again tomorrow.",
+                    "Auf die Café-Kissen ist Tee und Kaffee gekleckert. Deniz öffnet morgen wieder.",
+                    "Kafenin döşəkçələrinə çay da, qəhvə də tökülüb. Dəniz sabah açılış edəcək." },
+            new[] { "Yüzyıllık halılar sergiye hazırlanıyor. Bu iş ancak en iyi yıkayıcıya emanet edilir!",
+                    "Century-old carpets are being prepared for an exhibition. Only the best washer gets this job!",
+                    "Jahrhundertealte Teppiche werden für eine Ausstellung vorbereitet. Nur die beste Wäscherei bekommt den Auftrag!",
+                    "Yüzillik xalçalar sərgiyə hazırlanır. Bu iş yalnız ən yaxşı yuyucuya etibar edilir!" },
         };
 
         static string Pick(string[] a) { int i = PHLoc.Idx; return i < a.Length ? a[i] : a[1]; }
@@ -77,7 +92,8 @@ namespace PirilHali
             return n + (endsVowel ? "y" : "") + (back ? "a" : "ə");
         }
 
-        public static string Image(int stop) => "map_" + (Mathf.Clamp(stop, 0, Count - 1) + 1);
+        public static string Image(int stop) => "cust_" + (Mathf.Clamp(stop, 0, Count - 1) + 1);
+        public static string Order(int stop) => Pick(orders[Mathf.Clamp(stop, 0, Count - 1)]);
 
         public static int StartOf(int stop) => stop <= 0 ? 1 : StopEnd[stop - 1] + 1;
         public static int EndOf(int stop) => StopEnd[Mathf.Clamp(stop, 0, Count - 1)];

@@ -5,31 +5,35 @@ using UnityEngine.UI;
 
 namespace PirilHali
 {
-    // v2.0: Hali yolculugu haritasi. 8 durak (Usak -> Kapalicarsi) alt alta kartlar halinde; ustte Istanbul, altta Rize
-    // (yolculuk asagidan yukari). Acik duraga dokununca o duragin bolumleri (PHLevelMap) acilir.
+    // Siparis defteri (20 Ara 2026, Cay'in sehir yolculugu yerine): 8 musteri, ustten asagi sirayla.
+    // Her satir defter sayfasindan bir fis: portre, ad, siparis, kisa hikaye, halı sayaci ve durum damgasi.
+    // Acik siparise dokununca o siparisin camasir ipi (PHLevelMap) acilir.
     public class PHJourneyMap : PHModal
     {
-        const float PanelW = 880, PanelH = 520, Gap = 70;
+        const float RowW = 900, RowH = 300, Gap = 34;
 
         public static void Show()
         {
-            var m = Spawn<PHJourneyMap>("Yolculuk");
+            var m = Spawn<PHJourneyMap>("SiparisDefteri");
             m.Build();
         }
 
         void Build()
         {
-            BuildBase(new Vector2(960, 1720), true);
-            var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 96, PHColors.Cream, PHColors.Ink, () => Close());
-            PHUI.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-72, -72), new Vector2(96, 96));
-            var t = Title(PHLoc2.T("map.journey"), -78, 60);
-            var sub = Body(PHLoc2.F("map.journeySub", PHJourney.CompletedLevels, PHJourney.EndOf(PHJourney.Count - 1)), -132, 50, 30);
-            sub.color = PHColors.InkSoft;
+            BuildBase(new Vector2(980, 1740), true);
+            var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 92, PHColors.Cream, PHColors.Ink, () => Close());
+            PHUI.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-72, -72), new Vector2(92, 92));
+            var book = PHUI.Icon(cardBg.transform, "book", new Vector2(110, 110), Color.white);
+            PHUI.Place(book.rectTransform, new Vector2(0, 1), new Vector2(110, -88), new Vector2(110, 110));
+            var t = PHUI.Txt(cardBg.transform, PHLoc2.T("map.journey"), 56, PHColors.Ink, true, TextAnchor.MiddleLeft);
+            PHUI.Place(t.rectTransform, new Vector2(0, 1), new Vector2(190, -54), new Vector2(620, 70), new Vector2(0, 1));
+            var sub = PHUI.Txt(cardBg.transform, PHLoc2.F("map.journeySub", PHJourney.CompletedLevels, PHJourney.EndOf(PHJourney.Count - 1)), 30, PHColors.InkSoft, true, TextAnchor.MiddleLeft);
+            PHUI.Place(sub.rectTransform, new Vector2(0, 1), new Vector2(192, -122), new Vector2(620, 44), new Vector2(0, 1));
 
             var view = PHUI.Img(cardBg.transform, "Gorunum", PHArt.Px, new Color(0, 0, 0, 0), true);
             var vrt = view.rectTransform;
             vrt.anchorMin = Vector2.zero; vrt.anchorMax = Vector2.one;
-            vrt.offsetMin = new Vector2(40, 40); vrt.offsetMax = new Vector2(-40, -200);
+            vrt.offsetMin = new Vector2(30, 40); vrt.offsetMax = new Vector2(-30, -190);
             view.gameObject.AddComponent<RectMask2D>();
             var content = PHUI.Rect(vrt, "Icerik");
             content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1);
@@ -40,133 +44,141 @@ namespace PirilHali
             sr.decelerationRate = 0.12f;
 
             int n = PHJourney.Count, cur = PHJourney.CurrentStop;
-            // ustte son durak (Kapalicarsi), altta ilk (Usak)
-            for (int k = 0; k < n; k++)
-            {
-                int stop = n - 1 - k;
-                float y = -40 - k * (PanelH + Gap);
-                Panel(content, stop, y, stop == cur);
-                if (k < n - 1) Dots(content, y - PanelH, PHJourney.Reached(stop - 1));
-            }
-            content.sizeDelta = new Vector2(0, n * (PanelH + Gap) + 40);
-            StartCoroutine(ScrollTo(content, vrt, n - 1 - cur));
+            for (int stop = 0; stop < n; stop++)
+                Row(content, stop, -20 - stop * (RowH + Gap), stop == cur);
+            content.sizeDelta = new Vector2(0, n * (RowH + Gap) + 30);
+            StartCoroutine(ScrollTo(content, vrt, cur));
         }
 
-        void Panel(RectTransform content, int stop, float y, bool current)
+        void Row(RectTransform content, int stop, float y, bool current)
         {
             bool unlocked = PHJourney.Unlocked(stop), reached = PHJourney.Reached(stop);
-            var frame = PHUI.Img(content, "Durak" + stop, PHArt.Round, current ? PHColors.Gold : (unlocked ? PHColors.GoldDark : PHColors.A(PHColors.InkSoft, 0.45f)), true);
-            PHUI.Place(frame.rectTransform, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(PanelW, PanelH), new Vector2(0.5f, 1));
-            var btn = frame.gameObject.AddComponent<Button>();
-            btn.transition = Selectable.Transition.None;
+            var holder = PHUI.Rect(content, "Siparis" + stop);
+            PHUI.Place(holder, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(RowW, RowH), new Vector2(0.5f, 1));
+            holder.localRotation = Quaternion.Euler(0, 0, stop % 2 == 0 ? -0.8f : 0.8f);
+            var paper = PHUI.Img(holder, "Fis", PHArt.CardBg, current ? Color.white : unlocked ? PHColors.Cream : PHColors.CreamDark, true);
+            PHUI.Stretch(paper.rectTransform);
+            var brd = PHUI.Img(paper.transform, "Dikis", PHArt.CardBorder, current ? PHColors.Green : PHColors.A(PHColors.Wood, unlocked ? 0.7f : 0.35f));
+            PHUI.Stretch(brd.rectTransform);
+            var btn = holder.gameObject.AddComponent<Button>();
+            btn.targetGraphic = paper; btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() => Pick(stop));
 
-            // sehir resmi (9:16 gorselin ortasi, kartin oranina kirpilir)
-            var spr = PHArt.Get(PHJourney.Image(stop));
-            var raw = new GameObject("Resim", typeof(RectTransform)).AddComponent<RawImage>();
-            raw.transform.SetParent(frame.transform, false);
-            PHUI.Stretch(raw.rectTransform, 10, 10, 10, 10);
-            raw.raycastTarget = false;
-            if (spr != null)
-            {
-                raw.texture = spr.texture;
-                float aspect = (PanelW - 20) / (PanelH - 20);              // kart en/boy
-                float vh = Mathf.Clamp01((1080f / aspect) / 1920f);       // dokunun gorunen yuksekligi (0..1)
-                raw.uvRect = new Rect(0, 0.5f - vh * 0.5f, 1, vh);
-            }
-            raw.color = unlocked ? Color.white : new Color(0.35f, 0.35f, 0.38f, 1f);
+            // portre
+            var face = PHUI.Img(paper.transform, "Portre", PHArt.Circle, unlocked ? PHColors.CreamDark : PHColors.A(PHColors.InkSoft, 0.35f));
+            PHUI.Place(face.rectTransform, new Vector2(0, 0.5f), new Vector2(140, 0), new Vector2(210, 210));
+            face.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var img = PHUI.Img(face.transform, "Musteri", PHArt.Get(PHJourney.Image(stop)), unlocked ? Color.white : new Color(0.3f, 0.33f, 0.36f, 1f));
+            img.preserveAspect = true;
+            PHUI.Place(img.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -4), new Vector2(222, 222), new Vector2(0.5f, 0));
+            var ring = PHUI.Img(paper.transform, "Halka", PHArt.Ring, current ? PHColors.Green : PHColors.Tea);
+            PHUI.Place(ring.rectTransform, new Vector2(0, 0.5f), new Vector2(140, 0), new Vector2(222, 222));
 
-            // alt bant: ad, bolum araligi, ilerleme
-            var band = PHUI.Img(frame.transform, "Bant", PHArt.Px, new Color(0.06f, 0.09f, 0.08f, 0.72f));
-            PHUI.Place(band.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(PanelW - 20, 132), new Vector2(0.5f, 0));
-            var name = PHUI.Txt(band.transform, (stop + 1) + ". " + PHJourney.Name(stop), 46, PHColors.Cream, true, TextAnchor.MiddleLeft);
-            PHUI.Place(name.rectTransform, new Vector2(0, 1), new Vector2(30, -12), new Vector2(560, 60), new Vector2(0, 1));
-            var range = PHUI.Txt(band.transform, PHLoc2.F("map.range", PHJourney.StartOf(stop), PHJourney.EndOf(stop)), 28, PHColors.A(PHColors.Cream, 0.8f), true, TextAnchor.MiddleRight);
-            PHUI.Place(range.rectTransform, new Vector2(1, 1), new Vector2(-30, -14), new Vector2(320, 56), new Vector2(1, 1));
-            // ilerleme cubugu
-            var bar = PHUI.Img(band.transform, "Cubuk", PHArt.Pill, PHColors.A(PHColors.Cream, 0.22f));
-            PHUI.Place(bar.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(PanelW - 80, 30), new Vector2(0.5f, 0));
+            var num = PHUI.Txt(paper.transform, PHLoc2.F("home.stop", stop + 1, PHJourney.Count), 24, PHColors.TeaDark, true, TextAnchor.MiddleLeft);
+            PHUI.Place(num.rectTransform, new Vector2(0, 1), new Vector2(270, -26), new Vector2(560, 32), new Vector2(0, 1));
+            var name = PHUI.Txt(paper.transform, unlocked ? PHJourney.Name(stop) : "? ? ?", 42, PHColors.Ink, true, TextAnchor.MiddleLeft);
+            PHUI.Place(name.rectTransform, new Vector2(0, 1), new Vector2(270, -56), new Vector2(560, 54), new Vector2(0, 1));
+            PHUI.Fit(name, 28);
+            var ord = PHUI.Txt(paper.transform, PHJourney.Order(stop), 30, PHColors.InkSoft, true, TextAnchor.MiddleLeft);
+            PHUI.Place(ord.rectTransform, new Vector2(0, 1), new Vector2(270, -110), new Vector2(560, 42), new Vector2(0, 1));
+            PHUI.Fit(ord, 22);
+            if (current)
+            {
+                var story = PHUI.Txt(paper.transform, PHJourney.Fact(stop), 24, PHColors.InkSoft, false, TextAnchor.UpperLeft);
+                PHUI.Place(story.rectTransform, new Vector2(0, 1), new Vector2(270, -156), new Vector2(580, 66), new Vector2(0, 1));
+                PHUI.Fit(story, 18);
+            }
+            // sayac
+            int a0 = PHJourney.StartOf(stop), b0 = PHJourney.EndOf(stop);
+            int doneHere = Mathf.Clamp(PHJourney.CompletedLevels - a0 + 1, 0, b0 - a0 + 1);
+            var bar = PHUI.Img(paper.transform, "Cubuk", PHArt.Pill, PHColors.A(PHColors.InkSoft, 0.18f));
+            PHUI.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(270, 26), new Vector2(380, 46), new Vector2(0, 0));
             float p = PHJourney.Progress(stop);
             if (p > 0.001f)
             {
                 var fill = PHUI.Img(bar.transform, "Dolu", PHArt.Pill, reached ? PHColors.Green : PHColors.Gold);
                 var frt = fill.rectTransform;
-                frt.anchorMin = new Vector2(0, 0); frt.anchorMax = new Vector2(Mathf.Max(0.06f, p), 1);
-                frt.offsetMin = Vector2.zero; frt.offsetMax = Vector2.zero;
+                frt.anchorMin = Vector2.zero; frt.anchorMax = new Vector2(Mathf.Max(0.08f, p), 1);
+                frt.offsetMin = new Vector2(3, 3); frt.offsetMax = new Vector2(-3, -3);
             }
+            var cnt = PHUI.Txt(bar.transform, PHLoc2.F("order.rugs", doneHere, b0 - a0 + 1), 26, PHColors.Ink, true);
+            PHUI.Stretch(cnt.rectTransform, 0, 2, 0, 0);
 
-            if (!unlocked)
+            // durum damgasi (sag)
+            if (reached) Stamp(paper.transform, PHLoc2.T("order.done"), PHColors.Green, -14f);
+            else if (current) Stamp(paper.transform, PHLoc2.T("map.here"), PHColors.Tea, 10f);
+            else if (!unlocked)
             {
-                var lk = PHUI.Icon(frame.transform, "lock", new Vector2(150, 150), Color.white);
-                PHUI.Place(lk.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(150, 150));
-            }
-            else if (reached)
-            {
-                var ck = PHUI.Img(frame.transform, "Tamam", PHArt.Circle, PHColors.Green);
-                PHUI.Place(ck.rectTransform, new Vector2(1, 1), new Vector2(-70, -70), new Vector2(100, 100));
-                var ci = PHUI.Icon(ck.transform, "check", new Vector2(70, 70), Color.white);
-                ci.rectTransform.anchoredPosition = Vector2.zero;
-            }
-            if (current && !reached)
-            {
-                // "Buradasin": Usta portresi + pin
-                var pin = PHUI.Icon(frame.transform, "pin", new Vector2(120, 120), Color.white);
-                PHUI.Place(pin.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(120, 120));
-                pin.gameObject.AddComponent<PHMapPulse>();
-                var here = PHUI.Img(frame.transform, "Burada", PHArt.Pill, PHColors.Gold);
-                PHUI.Place(here.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(300, 64));
-                var ht = PHUI.Txt(here.transform, PHLoc2.T("map.here"), 32, PHColors.Ink, true);
-                PHUI.Stretch(ht.rectTransform, 0, 2, 0, 0);
+                var lk = PHUI.Icon(paper.transform, "lock", new Vector2(96, 96), Color.white);
+                PHUI.Place(lk.rectTransform, new Vector2(1, 0.5f), new Vector2(-100, 0), new Vector2(96, 96));
             }
         }
 
-        void Dots(RectTransform content, float yTop, bool lit)
+        // yuvarlak murekkep damgasi
+        static void Stamp(Transform parent, string text, Color c, float rot)
         {
-            for (int i = 0; i < 3; i++)
-            {
-                var d = PHUI.Img(content, "Nokta", PHArt.Circle, lit ? PHColors.Gold : PHColors.A(PHColors.InkSoft, 0.35f));
-                PHUI.Place(d.rectTransform, new Vector2(0.5f, 1), new Vector2(0, yTop - 16 - i * 20), new Vector2(14, 14));
-            }
+            var s = PHUI.Img(parent, "Damga", PHArt.Ring, PHColors.A(c, 0.85f));
+            PHUI.Place(s.rectTransform, new Vector2(1, 0), new Vector2(-118, 108), new Vector2(190, 190));
+            s.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
+            var t = PHUI.Txt(s.transform, text.ToUpperInvariant(), 26, c, true);
+            PHUI.Stretch(t.rectTransform, 22, 0, 22, 0);
+            PHUI.Fit(t, 16);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
 
         void Pick(int stop)
         {
             if (!PHJourney.Unlocked(stop)) { PHAudio.Error(); PHToast.Show(PHLoc2.F("map.locked", PHJourney.StartOf(stop))); return; }
             PHAudio.Play("sfx_tap", 0.7f);
-            Close(() => PHLevelMap.Show(PHJourney.StartOf(stop), PHJourney.EndOf(stop), PHJourney.Name(stop)));
+            Close(() => PHLevelMap.Show(PHJourney.StartOf(stop), PHJourney.EndOf(stop), PHJourney.Name(stop) + " · " + PHJourney.Order(stop)));
         }
 
         IEnumerator ScrollTo(RectTransform content, RectTransform view, int index)
         {
             yield return null;
-            float target = index * (PanelH + Gap) - (view.rect.height - PanelH) * 0.5f;
+            float target = index * (RowH + Gap) - (view.rect.height - RowH) * 0.4f;
             float max = Mathf.Max(0, content.sizeDelta.y - view.rect.height);
             content.anchoredPosition = new Vector2(0, Mathf.Clamp(target, 0, max));
         }
     }
 
-    // v2.0: Durak kutlamasi: sehir resmi, "X.e vardin!", sehir bilgisi, odul.
+    // Siparis teslim kutlamasi: musteri portresi, "X cok mutlu!", hikaye, odul.
     public class PHStopCard : PHModal
     {
         public static void Show(int stop, Action onDone)
         {
-            var m = Spawn<PHStopCard>("Durak");
+            var m = Spawn<PHStopCard>("Teslim");
             m.Build(stop, onDone);
         }
 
         void Build(int stop, Action onDone)
         {
-            BuildBase(new Vector2(900, 1500), false);
-            var spr = PHArt.Get(PHJourney.Image(stop));
-            var raw = new GameObject("Resim", typeof(RectTransform)).AddComponent<RawImage>();
-            raw.transform.SetParent(cardBg.transform, false);
-            PHUI.Place(raw.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(840, 620), new Vector2(0.5f, 1));
-            raw.raycastTarget = false;
-            if (spr != null) { raw.texture = spr.texture; float vh = (1080f / (840f / 620f)) / 1920f; raw.uvRect = new Rect(0, 0.55f - vh * 0.5f, 1, vh); }
-            var usta = PHUsta.Portrait(cardBg.transform, PHUsta.Mood.Cheer, 240);
-            PHUI.Place(usta, new Vector2(0.5f, 1), new Vector2(0, -560), new Vector2(240, 240));
-            Title(PHLoc2.F("stop.title", PHJourney.NameTo(stop)), -800, 60);
-            Body(PHJourney.Fact(stop), -880, 200, 32);
+            BuildBase(new Vector2(900, 1380), false);
+            var rays = PHUI.Img(cardBg.transform, "Isinlar", PHArt.Get("fx_rays"), new Color(0.75f, 0.95f, 1f, 0.6f));
+            PHUI.Place(rays.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(760, 760));
+            if (!PHSave.reduceMotion) rays.gameObject.AddComponent<PHSpin>();
+            var face = PHUI.Img(cardBg.transform, "Portre", PHArt.Circle, PHColors.CreamDark);
+            PHUI.Place(face.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(360, 360));
+            face.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var img = PHUI.Img(face.transform, "Musteri", PHArt.Get(PHJourney.Image(stop)), Color.white);
+            img.preserveAspect = true;
+            PHUI.Place(img.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -6), new Vector2(380, 380), new Vector2(0.5f, 0));
+            var ring = PHUI.Img(cardBg.transform, "Halka", PHArt.Get("portrait_ring"), Color.white);
+            ring.preserveAspect = true;
+            PHUI.Place(ring.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(470, 470));
+            StartCoroutine(PHAnim.Pop(face.transform, 0.5f, 0.2f));
+            // damga
+            var st = PHUI.Img(cardBg.transform, "Damga", PHArt.Ring, PHColors.Green);
+            PHUI.Place(st.rectTransform, new Vector2(0.5f, 1), new Vector2(250, -360), new Vector2(210, 210));
+            st.rectTransform.localRotation = Quaternion.Euler(0, 0, -16f);
+            var stt = PHUI.Txt(st.transform, PHLoc2.T("order.done").ToUpperInvariant(), 30, PHColors.Green, true);
+            PHUI.Stretch(stt.rectTransform, 22, 0, 22, 0); PHUI.Fit(stt, 16);
+            StartCoroutine(PHAnim.Pop(st.transform, 0.45f, 0.7f));
+
+            Title(PHLoc2.F("stop.title", PHJourney.Name(stop)), -560, 56);
+            var ord = Body(PHJourney.Order(stop), -630, 50, 34);
+            ord.color = PHColors.TeaDark; ord.fontStyle = FontStyle.Bold;
+            Body(PHJourney.Fact(stop), -690, 150, 30);
             // odul satiri
             var row = PHUI.Rect(cardBg.transform, "Odul");
             PHUI.Place(row, new Vector2(0.5f, 0), new Vector2(0, 330), new Vector2(760, 110));
