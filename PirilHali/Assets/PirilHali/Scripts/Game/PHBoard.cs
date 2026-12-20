@@ -562,6 +562,13 @@ namespace PirilHali
         {
             if (C == null) return;
             float dt = Time.deltaTime;
+            // son %5: kalan kirli yerler hafifce parildar (oyuncu kucuk noktalari aramak zorunda kalmasin)
+            spotT += dt;
+            if (spotT > 1.4f && !Won && !InputLocked)
+            {
+                spotT = 0f;
+                if (C.CleanFrac * 100f >= C.Def.cleanPct - 5f) SpotRemaining();
+            }
             bool working = false; float removedNow = 0;
             var p = Pointer.current;
             bool canPlay = !InputLocked && !Won && p != null;
@@ -934,6 +941,25 @@ namespace PirilHali
         {
             if (PHFx.I == null) return;
             for (int k = 0; k < n; k++) PHFx.I.Splash(at + (Vector3)UnityEngine.Random.insideUnitCircle * CellW, c, 1, 2.2f);
+        }
+
+        float spotT;
+        readonly System.Collections.Generic.List<int> spotCells = new System.Collections.Generic.List<int>();
+        void SpotRemaining()
+        {
+            spotCells.Clear();
+            for (int i = 0; i < Carpet.GW * Carpet.GH; i++)
+            {
+                float sum = 0;
+                for (int l = 0; l < C.lay.Length; l++) sum += C.lay[l][i];
+                if (sum > 6f) spotCells.Add(i);
+            }
+            int n = Mathf.Min(5, spotCells.Count);
+            for (int k = 0; k < n; k++)
+            {
+                int i = spotCells[UnityEngine.Random.Range(0, spotCells.Count)];
+                Spark(CellToWorld(i % Carpet.GW + 0.5f, i / Carpet.GW + 0.5f), new Color(0.65f, 0.95f, 1f), 3);
+            }
         }
 
         void Spark(Vector3 at, Color c, int n) { if (PHFx.I != null) PHFx.I.Sparkles(at, c, n, 1.2f); }

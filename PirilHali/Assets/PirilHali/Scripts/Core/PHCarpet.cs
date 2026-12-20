@@ -538,7 +538,7 @@ namespace PirilHali
                 }
             }
             // kayip esyalar ozellikle sakli: kir yoksa olmaz -> en az toz
-            d.cleanPct = intro >= 0 || n <= 5 ? 90 : d.tier <= 1 ? 92 : 94;
+            d.cleanPct = intro >= 0 || n <= 5 ? 93 : d.tier <= 1 ? 95 : 97;   // 20 Ara 2026: 90/92/94 -> 93/95/97 (kullanici: daha tam temizlik)
             d.carpet = CarpetFor(n, rng, daily);
             return d;
         }
