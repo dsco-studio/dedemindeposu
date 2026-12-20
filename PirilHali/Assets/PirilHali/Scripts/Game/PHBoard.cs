@@ -939,7 +939,7 @@ namespace PirilHali
         void Spark(Vector3 at, Color c, int n) { if (PHFx.I != null) PHFx.I.Sparkles(at, c, n, 1.2f); }
 
         // ---------------- otomatik oynama (video / test) ----------------
-        public IEnumerator VideoPlay(int maxStrokes, float gap) => AutoPlay(maxStrokes, gap, 0.55f);
+        public IEnumerator VideoPlay(int maxStrokes, float gap) => AutoPlay(maxStrokes, gap, 0.38f);
         public void DebugAutoSolve() { Run(AutoSolveCo()); }
         IEnumerator AutoSolveCo() => AutoPlay(400, 0.05f, 0.3f);
 

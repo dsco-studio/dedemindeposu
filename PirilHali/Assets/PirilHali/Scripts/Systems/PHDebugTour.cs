@@ -189,25 +189,23 @@ namespace PirilHali
             yield return null;
 
             Debug.Log("VIDEO_BASLA");
-            // A: camur (hortum + firca)
-            Clean(); app.PlayLevel(12);
-            yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(3, 0.1f);
-            // B: sakiz + kahve
-            ClearModals(); yield return null; Clean(); app.PlayLevel(45);
-            yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(3, 0.1f);
-            // C: kayip esyalar
-            ClearModals(); yield return null; Clean(); app.PlayLevel(110);
-            yield return new WaitForSeconds(0.6f);
-            yield return app.Board.VideoPlay(3, 0.1f);
-            // D: kisa bolum (super firca ile hizli) + kazandin karti
-            ClearModals(); yield return null; Clean(); app.PlayLevel(3);
-            yield return new WaitForSeconds(0.6f);
+            // A: kisa bolum super firca ile bastan sona (en tatmin edici sahne) + kazandin karti
+            Clean(); app.PlayLevel(3);
+            yield return new WaitForSeconds(0.5f);
             app.Board.AddSuperStrokes(30);
-            yield return app.Board.VideoPlay(14, 0.03f);
+            yield return app.Board.VideoPlay(8, 0.02f);
             if (!app.Board.Won) app.Board.DebugWin();
-            yield return new WaitForSeconds(3.2f);
+            yield return new WaitForSeconds(3.0f);
+            // B: sakiz kazima + rulo
+            ClearModals(); yield return null; Clean(); app.PlayLevel(45);
+            yield return new WaitForSeconds(0.5f);
+            yield return app.Board.VideoPlay(4, 0.05f);
+            // C: kayip esyalar: yari temiz hali + miknatis
+            ClearModals(); yield return null; Clean(); app.PlayLevel(101);
+            app.Board.DebugShowcase(0.45f);
+            yield return new WaitForSeconds(1.0f);
+            app.Board.UseMagnet();
+            yield return new WaitForSeconds(1.8f);
             // E: yolculuk haritasi
             ClearModals(); yield return null;
             app.ShowHome();
