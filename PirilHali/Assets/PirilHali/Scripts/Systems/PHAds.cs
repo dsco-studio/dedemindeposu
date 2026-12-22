@@ -130,6 +130,7 @@ namespace PirilHali
             ad.OnAdFullScreenContentClosed += () => M(finish);
             ad.OnAdFullScreenContentFailed += (AdError e) => M(finish);
             AudioListener.pause = true;
+            PHOlay.Gonder("inter_ad", "level", completedLevel);
             ad.Show();
         }
 
@@ -149,10 +150,12 @@ namespace PirilHali
         }
 
         // done(true) = oyuncu odulu hak etti
-        public static void ShowRewarded(Action<bool> done)
+        // yer: hangi teklif izletti (olay kaydi icin)
+        public static void ShowRewarded(Action<bool> done, string yer = "other")
         {
             if (!RewardedReady)
             {
+                PHOlay.Gonder("reward_ad_none", "place", yer);
                 PHToast.Show(PHLoc.T("ad.notReady"), 2f);
                 LoadRewarded();
                 done?.Invoke(false);
@@ -170,6 +173,7 @@ namespace PirilHali
                 AudioListener.pause = false;
                 ad.Destroy();
                 LoadRewarded();
+                PHOlay.Gonder("reward_ad", "place", yer, "earned", earned ? 1 : 0);
                 done?.Invoke(earned);
             };
             ad.OnAdFullScreenContentClosed += () => M(finish);
@@ -216,7 +220,7 @@ namespace PirilHali
                 await UnityServices.InitializeAsync();
                 sc = UnityIAPServices.StoreController();
                 sc.OnPurchasePending += OnPending;
-                sc.OnPurchaseFailed += f => Failed(f.FailureReason.ToString() + " " + f.Details);
+                sc.OnPurchaseFailed += f => { PHOlay.Gonder("iap_fail", "reason", f.FailureReason.ToString()); Failed(f.FailureReason.ToString() + " " + f.Details); };
                 sc.OnPurchaseConfirmed += o => Debug.Log("Piril Hali IAP: satin alma onaylandi");
                 sc.OnPurchaseDeferred += d => Debug.Log("Piril Hali IAP: odeme bekliyor (ertelendi)");
                 sc.OnProductsFetched += list => sc.FetchPurchases();
@@ -270,6 +274,7 @@ namespace PirilHali
             var p = sc != null ? sc.GetProductById(id) : null;
             if (!connected || p == null || !p.availableToPurchase) { PHToast.Show(PHLoc.T("iap.unavailable"), 2f); done?.Invoke(false); return; }
             pending = done;
+            PHOlay.Gonder("iap_start", "product", p.definition.id);
             sc.PurchaseProduct(p);
         }
 
@@ -279,6 +284,7 @@ namespace PirilHali
             var p = NoAdsProduct;
             if (!connected || p == null || !p.availableToPurchase) { PHToast.Show(PHLoc.T("iap.unavailable"), 2f); done?.Invoke(false); return; }
             pending = done;
+            PHOlay.Gonder("iap_start", "product", p.definition.id);
             sc.PurchaseProduct(p);
         }
 
@@ -333,6 +339,7 @@ namespace PirilHali
                 else if (fresh) PHToast.Show(PHLoc.T("iap.done"), 2.4f);
                 if (PHApp.I != null) PHApp.I.RefreshHome();
             }
+            PHOlay.Gonder("iap_ok");
             sc.ConfirmPurchase(order);
         }
 

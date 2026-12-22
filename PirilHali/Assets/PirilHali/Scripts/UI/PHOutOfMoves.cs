@@ -44,7 +44,7 @@ namespace PirilHali
                 {
                     if (!ok) { PHToast.Show(PHLoc.T("ad.fail")); return; }
                     Close(() => board.AddWaterPack(true));
-                });
+                }, "moves5");
             });
             // gorsel: [reklam klaketi]  [su] +N
             PHUI.IconRow(ad.transform.Find("Yuz"), 78, PHColors.Ink, "@adfilm", " ", "@waterplus", "+" + pack);
@@ -55,7 +55,7 @@ namespace PirilHali
             var buy = MainButton("", PHColors.Green, PHColors.Cream, y, 640, () =>
             {
                 if (PHSave.coins < price) { PHShop.Show(); return; }
-                if (!PHApp.I.Spend(price)) return;
+                if (!PHApp.I.Spend(price, "moves5")) return;
                 Close(() => board.AddWaterPack(false));
             });
             var face = buy.transform.Find("Yuz");

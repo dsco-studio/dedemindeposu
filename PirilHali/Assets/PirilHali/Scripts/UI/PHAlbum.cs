@@ -240,7 +240,7 @@ namespace PirilHali
         {
             PHConfirm.Show(PHLoc2.T("album.earlyT"), PHLoc2.T("album.earlyB"), "book", EarlyPrice, () =>
             {
-                if (!PHApp.I.Spend(EarlyPrice)) return;
+                if (!PHApp.I.Spend(EarlyPrice, "album_early")) return;
                 PHAlbum.Collect(idx);
                 PHAudio.Play("sfx_buy", 0.85f, 0f);
                 PHAchievements.Check();

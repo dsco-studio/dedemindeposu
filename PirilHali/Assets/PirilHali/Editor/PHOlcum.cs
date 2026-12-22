@@ -59,6 +59,9 @@ namespace PirilHali.EditorTools
                 sb.Append("  <string name=\"facebook_app_id\" translatable=\"false\">" + X(PirilHali.PHOlcumAyar.FacebookAppId) + "</string>\n");
                 sb.Append("  <string name=\"facebook_client_token\" translatable=\"false\">" + X(PirilHali.PHOlcumAyar.FacebookClientToken) + "</string>\n");
             }
+            // Crashlytics: Gradle eklentisi kullanilmadigi icin derleme kimligi elle verilir (Unity'nin Firebase paketi de boyle yapar)
+            sb.Append("  <string name=\"com.google.firebase.crashlytics.mapping_file_id\" translatable=\"false\">00000000000000000000000000000000</string>\n");
+            sb.Append("  <string name=\"com.google.firebase.crashlytics.unity_version\" translatable=\"false\">" + X(Application.unityVersion) + "</string>\n");
             sb.Append("</resources>\n");
             return sb.ToString();
         }

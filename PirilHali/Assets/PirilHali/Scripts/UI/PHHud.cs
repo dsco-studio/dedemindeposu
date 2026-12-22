@@ -428,9 +428,9 @@ namespace PirilHali
             if (stock() > 0) { setStock(stock() - 1); PHSave.Save(); use(); Refresh(); return; }
             PHConfirm.Show(PHLoc2.T(titleKey), PHLoc2.T(bodyKey), icon, price, () =>
             {
-                if (PHApp.I.Spend(price)) { use(); Refresh(); }
+                if (PHApp.I.Spend(price, icon)) { use(); Refresh(); }
             },
-            PHAds.RewardedReady ? (System.Action)(() => PHAds.ShowRewarded(ok => { if (ok && !board.Won) { use(); Refresh(); } })) : null);
+            PHAds.RewardedReady ? (System.Action)(() => PHAds.ShowRewarded(ok => { if (ok && !board.Won) { use(); Refresh(); } }, icon)) : null);
         }
 
         void OnWide() => UseOrBuy("b.wide.t", "b.wide.b", "widebrush", WidePrice, () => PHSave.bWide, v => PHSave.bWide = v, () => board.AddSuperStrokes(3));

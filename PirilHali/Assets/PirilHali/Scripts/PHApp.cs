@@ -324,6 +324,7 @@ namespace PirilHali
 
         public void ShowHome()
         {
+            PHOlay.BolumBitti(false, Board.Strokes, 0, Board.UsedBoosters, Board.OutOfWater ? "moves" : "quit");
             if (tutorial != null) Destroy(tutorial.gameObject);
             Board.TutorialMode = false;
             PHAudio.SetGameMusic(false);
@@ -338,6 +339,7 @@ namespace PirilHali
 
         public void RestartLevel()
         {
+            PHOlay.BolumBitti(false, Board.Strokes, 0, Board.UsedBoosters, Board.OutOfWater ? "moves" : "restart");
             if (tutorial != null) Destroy(tutorial.gameObject);
             Board.Restart();
             Board.InputLocked = false;
@@ -349,6 +351,7 @@ namespace PirilHali
             // ogretici yalniz 1. bolumde
             if (tutorial != null && (Board.LevelNumber != 1 || Board.IsDaily)) { Board.TutorialMode = false; Destroy(tutorial.gameObject); tutorial = null; }
             var d = Board.Def;
+            PHOlay.BolumBasla(Board.LevelNumber, Board.IsDaily ? "daily" : Board.LevelNumber > PHLevels.Count ? "master" : Board.LevelNumber < PHSave.level ? "replay" : "normal");
             if (Board.LevelNumber == 1 && !Board.IsDaily && (PHSave.tutorialDone & (1 << 21)) == 0)
             {
                 tutorial = PHTutorial.Run(safe, Board, cam);
@@ -377,6 +380,7 @@ namespace PirilHali
             bool replay = n < PHSave.level && n <= PHLevels.Count;
             bool hard = PHLevels.IsHard(Board.Def);
             int stars = PHLevels.StarsFor(Board.WaterFrac, false);
+            PHOlay.BolumBitti(true, Board.Strokes, stars, Board.UsedBoosters);
             int reward, bonus;
             if (replay)
             {
@@ -432,22 +436,15 @@ namespace PirilHali
         public static int MileBit(int n) => n == 100 ? 1 : n == 240 ? 2 : 4;
         public static int MileReward(int n) => n == 100 ? 500 : n == 240 ? 1000 : 2500;
 
-        // magaza puan istegi: 20. ve 60. bolumden sonra birer kez (Apple kendi sinirlar; veri toplanmaz)
+        // magaza puan istegi: 8., 25. ve 80. bolumden sonra birer kez (Apple yilda en fazla 3 kez gosterir)
         void MaybeAskReview(int n, bool replay)
         {
             if (replay) return;
-            int bit = n == 20 ? 1 : n == 60 ? 2 : 0;
+            int bit = n == 8 ? 4 : n == 25 ? 8 : n == 80 ? 16 : 0;      // 2.1: eskiden 20/60; cogu oyuncu oraya gelmeden birakiyordu
             if (bit == 0 || (PHSave.rated & bit) != 0) return;
             PHSave.rated |= bit;
             PHSave.Save();
-            StartCoroutine(PHAnim.Delay(1.2f, () =>
-            {
-#if UNITY_IOS && !UNITY_EDITOR
-                UnityEngine.iOS.Device.RequestStoreReview();
-#else
-                Debug.Log("Piril Hali: magaza puan istegi (editorde gosterilmez)");
-#endif
-            }));
+            StartCoroutine(PHAnim.Delay(1.2f, () => PHOlay.PuanIste(n)));   // iOS: StoreKit, Android: Google Play penceresi
         }
 
         // bolum haritasindan secilen bolum (bitmis bolum = tekrar oynama)
@@ -481,6 +478,7 @@ namespace PirilHali
 
         void OnDailyWon()
         {
+            PHOlay.BolumBitti(true, Board.Strokes, 0, Board.UsedBoosters);
             int reward = 0, bonus = 0;
             int today = PHSave.Today;
             if (PHSave.dailyLast != today)          // gunde bir kez odul
@@ -501,7 +499,8 @@ namespace PirilHali
             PHDailyWin.Show(reward, bonus, PHSave.dailyStreak, () => { ShowHome(); PHAchievements.Check(); PHPush.AskOnce(); });
         }
 
-        public bool Spend(int price)
+        // ne: neye harcandi (olay kaydi icin)
+        public bool Spend(int price, string ne = "")
         {
             if (PHSave.coins < price)
             {
@@ -512,6 +511,7 @@ namespace PirilHali
             }
             PHSave.coins -= price;
             PHSave.Save();
+            PHOlay.Harcadi(price, ne);
             Hud.AnimateCoinsTo(PHSave.coins);
             home.Refresh();
             return true;

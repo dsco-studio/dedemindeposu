@@ -26,6 +26,7 @@ namespace PirilHali
         {
             var m = Spawn<PHShop>("Carsi");
             m.Build();
+            PHOlay.Gonder("shop_open", "level", PHSave.level, "coins", PHSave.coins);
         }
 
         void Build()
@@ -122,7 +123,7 @@ namespace PirilHali
                 PHUI.Place((RectTransform)qb.transform, new Vector2(1, 1), new Vector2(-34, -34), new Vector2(56, 56));
                 var b = PHUI.Btn(c.transform, "Al", new Vector2(220, 92), PHColors.Green, () =>
                 {
-                    if (!PHApp.I.Spend(pk.price)) return;
+                    if (!PHApp.I.Spend(pk.price, "pack_" + pk.icon)) return;
                     pk.give(); PHSave.Save();
                     PHAudio.Play("sfx_buy", 0.8f);
                     PHToast.Show(PHLoc2.T("shop.got"), 1.6f);
@@ -247,7 +248,7 @@ namespace PirilHali
                 if (PHAds.RewardedReady)
                 {
                     var ad = MainButton("", PHColors.Gold, PHColors.Ink, 90, 640, () =>
-                        PHAds.ShowRewarded(ok => { if (ok) Claim(2); }));
+                        PHAds.ShowRewarded(ok => { if (ok) Claim(2); }, "gift_double"));
                     PHConfirm.AdLabel(ad.transform.Find("Yuz"), PHLoc2.F("gift.double2", ClaimShort(t, 2)));
                 }
             }
@@ -277,6 +278,7 @@ namespace PirilHali
             PHSave.giftDay = (PHSave.giftDay + 1) % Days.Length;
             PHSave.giftLast = PHSave.Today;
             PHSave.Save();
+            PHOlay.Gonder("gift_claim", "day", d + 1, "mult", mult);
             PHAudio.Play("sfx_coin", 0.9f);
             PHToast.Show(ClaimShort(t, mult) + (Big(d) ? "  ·  " + PHLoc2.T("gift.chest") : ""), 2.2f);
             PHApp.I.RefreshHome();

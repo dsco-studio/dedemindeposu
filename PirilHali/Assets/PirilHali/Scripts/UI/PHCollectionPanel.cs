@@ -143,7 +143,7 @@ namespace PirilHali
             string nm = it.DisplayName;
             PHConfirm.Show(nm, PHLoc2.T(it.room == 0 ? "shopd.buyQ" : it.room == 1 ? "shopd.buyQ1" : "shopd.buyQ2"), "collection", it.price, () =>
             {
-                if (!PHApp.I.Spend(it.price)) return;
+                if (!PHApp.I.Spend(it.price, "col_" + it.id)) return;
                 PHCollection.Own(it);
                 PHAudio.Play("sfx_buy", 0.85f, 0f);
                 PHHaptics.Play(PHHaptics.Kind.Success);
