@@ -141,8 +141,9 @@ def compose(lang, idx, W, H):
     can.alpha_composite(t2, ((W - t2.width) // 2, y0 + t1.height - round(W * 0.03)))
     top = y0 + t1.height + t2.height - round(W * 0.03)
     # telefon
-    pw = round(W * 0.70)
-    if H / W < 1.6: pw = round(min(pw, (H - top - H * 0.03) / 2.35))   # iPad: telefon tamamen sigsin
+    tab = shot.width / shot.height > 0.6
+    pw = round(W * (0.70 if not tab else 0.74 if H / W < 1.5 else 0.86))   # tablet ekrani daha genis durur
+    if H / W < 1.6 and not tab: pw = round(min(pw, (H - top - H * 0.03) / 2.35))   # iPad: telefon tamamen sigsin
     ph = phone(shot, pw).rotate(tilt, resample=Image.BICUBIC, expand=True)
     phs, pad = shadowed(ph, round(W * 0.02), (round(W * 0.012), round(W * 0.02)))
     px = (W - phs.width) // 2 + (round(W * 0.05) if side == "L" else -round(W * 0.05))
