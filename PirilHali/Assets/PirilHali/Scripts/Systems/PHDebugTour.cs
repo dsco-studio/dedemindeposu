@@ -111,13 +111,18 @@ namespace PirilHali
                 Step("avlu", () => { Showcase(); PHSave.level = 560; PHSave.coins = 4200; PHSave.decor = 0x00DFFFFF; app.OpenCollection(); }),
                 Step("nadir", () => { Showcase(); PHSave.level = 560; PHSave.coins = 4200; PHSave.decor = 0x0FFFFFFF; app.OpenCollection(); }),
                 Step("magaza_album", () => { Showcase(); PHBookPanel.Show(); }),
+                Step("magaza_dev", () => { Showcase(); PHWeekRug.DebugSet(24, 24); PHWeekPanel.Show(); }),
+                Step("magaza_hediye", () => { Showcase(); PHSave.giftDay = 12; PHGift.Show(); }),
                 Step("magaza_yolculuk", () => { Showcase(); PHJourneyMap.Show(); }),
                 Step("magaza_ana", () => { Showcase(); app.ShowHome(); }),
             };
             int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bStartWater, oldSG = PHSave.bStartWide;
             PHSave.level = Mathf.Max(PHSave.level, 12);      // dev hali dugmesi gorunsun
             count = 0; seen.Clear();
-            foreach (var lang in PHLoc.Langs)
+            // &adim=<desen> yalniz o ekranlar (magaza gorselleri), &diller=es,fr yalniz o diller
+            string desen = UrlParam("adim"), dl = UrlParam("diller"); if (desen != null) steps.RemoveAll(s => !System.Text.RegularExpressions.Regex.IsMatch(s.Key, desen));
+            var diller = dl != null ? dl.Split(',') : PHLoc.Langs;
+            foreach (var lang in diller)
             {
                 PHSave.lang = lang;
                 app.OnLanguageChanged();
