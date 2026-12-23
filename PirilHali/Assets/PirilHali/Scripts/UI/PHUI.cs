@@ -394,7 +394,7 @@ namespace PirilHali
         public static void Create(Transform parent)
         {
             var rt = PHUI.Rect(parent, "Bildirim");
-            PHUI.Place(rt, new Vector2(0.5f, 1f), new Vector2(0, -300), new Vector2(760, 110));
+            PHUI.Place(rt, new Vector2(0.5f, 1f), new Vector2(0, -262), new Vector2(760, 110), new Vector2(0.5f, 1f));
             inst = rt.gameObject.AddComponent<PHToast>();
             inst.card = rt;
             var bg = PHUI.Img(rt, "Zemin", PHArt.Pill, PHColors.A(PHColors.Ink, 0.92f));
@@ -418,10 +418,11 @@ namespace PirilHali
             text.text = msg;
             float w = Mathf.Clamp(text.preferredWidth + 110, 360, 980);
             card.sizeDelta = new Vector2(w, 110);
+            card.sizeDelta = new Vector2(w, Mathf.Max(110, text.preferredHeight + 44));      // iki satir da kutunun icinde kalsin
             yield return PHAnim.Run(0.25f, t =>
             {
                 g.alpha = t;
-                card.anchoredPosition = new Vector2(0, Mathf.Lerp(-250, -300, PHAnim.OutBack(t)));
+                card.anchoredPosition = new Vector2(0, Mathf.Lerp(-212, -262, PHAnim.OutBack(t)));
             });
             yield return PHTime.Wait(seconds);
             yield return PHAnim.Run(0.25f, t => g.alpha = 1f - t);
