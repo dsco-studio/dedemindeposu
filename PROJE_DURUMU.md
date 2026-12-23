@@ -100,6 +100,8 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+- **2026-12-23 09:05 · bulut (gece)** — **2.1.0 (23) 08:27'de Apple incelemesine GÖNDERİLDİ** (yeni mağaza görselleri + videolar, 8 dil). **2.1.1 hazırlığı:** "Büyük yazı" ayarı (`PHBuyuk`, `UI/PHUI.cs`), ikinci oyun müziği `mus_game2` (bölümlere göre dönüşümlü), hap çubuklar (`PHHap`), kurdele yazısı ortada, ayar satırları kutuya sığıyor, Android katmanlı simge (`Editor/PHSimgeAndroid.cs`), Google yedeği yalnız oyun kaydını alıyor (`Editor/PHAdsSetup.cs` → `Yedek()`). Derlemeler: iOS 25, Android 6. **Site:** oyunun sayfası artık https://dsco-studio.github.io/pirilhali/ (eski `/dedemindeposu/` adresi oraya yönlendirir; mağazalardaki eski bağlantılar çalışmaya devam eder).
+
 
 ### 2026-12-23 07:50 — Pırıl Halı 2.1.0 (bulut, gece çalışması)
 - **Yeni:** Haftanın Dev Halısı, 8 dil + dil seçici, bedava jeton, seri kurtarma, akıllı bildirimler, iCloud yedeği, oyun olayları + Crashlytics, erken puan isteği. İkonda kedi büyütüldü (uygulama, mağaza, site, oynanabilir reklam). Uzun metinler (de/es/fr/pt) kutuya sığdırıldı.
