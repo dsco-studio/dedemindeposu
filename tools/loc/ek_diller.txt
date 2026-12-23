@@ -32,6 +32,8 @@ tool.6 | Peine | Peigne | Pettine | Pente
 tool.7 | Aguja | Aiguille | Ago | Agulha
 b.wide | Supercepillo | Super brosse | Super spazzola | Super escova
 b.bomb | Bomba de vapor | Bombe vapeur | Bomba a vapore | Bomba de vapor
+hud.bomb | Bomba | Bombe | Bomba | Bomba
+hud.wide | Supercepillo | Super brosse | Spazzolone | Superescova
 b.water | Agua + | Eau + | Acqua + | Água +
 b.magnet | Imán | Aimant | Calamita | Ímã
 b.startWater | Más agua | Plus d'eau | Più acqua | Mais água

@@ -110,11 +110,11 @@ namespace PirilHali
 
             // ---- alet cubugu ----
             toolRow = PHUI.Rect(root, "Aletler");
-            PHUI.Place(toolRow, new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(1000, 150));
+            PHUI.Place(toolRow, new Vector2(0.5f, 0), new Vector2(0, 330), new Vector2(1000, 150));
 
             // ---- guclendiriciler ----
             boostRow = PHUI.Rect(root, "Guclendiriciler");
-            PHUI.Place(boostRow, new Vector2(0.5f, 0), new Vector2(0, 116), new Vector2(1000, 150));
+            PHUI.Place(boostRow, new Vector2(0.5f, 0), new Vector2(0, 122), new Vector2(1000, 150));
             float gap = 188, d = 122;
             Boost("wide", "widebrush", -2 * gap, d, OnWide);
             Boost("bomb", "steambomb", -1 * gap, d, OnBomb);
@@ -158,7 +158,7 @@ namespace PirilHali
             var t = PHUI.Badge(b.transform.Find("Yuz"), PHColors.Gold, PHColors.Ink, out var badge);
             boostBadges[key] = (badge, t);
             boostBtns[key] = b;
-            SmallLabel(b.transform, PHLoc2.T("b." + key));
+            SmallLabel(b.transform, PHLoc2.T(HudAdi(key)));
         }
 
         Button StartChip(string icon, string labelKey, float x, out Text count, System.Action a)
@@ -175,15 +175,18 @@ namespace PirilHali
             badge.rectTransform.sizeDelta = new Vector2(60, 54);
             count = PHUI.Txt(badge.transform, "0", 30, PHColors.Cream, true);
             PHUI.Stretch(count.rectTransform, 0, 2, 0, 0);
-            SmallLabel(b.transform, PHLoc2.T(labelKey));
+            SmallLabel(b.transform, PHLoc2.T(labelKey), 250);
             return b;
         }
 
-        Text SmallLabel(Transform parent, string s)
+        // dugme adlari: telefonda ~11 punto. Uzun adlarin dugmede kisasi yazilir (tam adi ilk kullanim kartinda)
+        static string HudAdi(string key) => key == "bomb" || key == "wide" ? "hud." + key : "b." + key;
+
+        Text SmallLabel(Transform parent, string s, float w = 184)
         {
-            var t = PHUI.Txt(parent, s, 26, PHColors.Cream, true);
-            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -26), new Vector2(176, 40));
-            PHUI.Fit(t, 16);
+            var t = PHUI.Txt(parent, s, 31, PHColors.Cream, true);
+            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -28), new Vector2(w, 46));
+            PHUI.Fit(t, 18);
             var o = t.gameObject.AddComponent<Outline>();
             o.effectColor = new Color(0.12f, 0.06f, 0.03f, 0.85f);
             o.effectDistance = new Vector2(2, -2);
@@ -207,7 +210,7 @@ namespace PirilHali
             foreach (var kv in boostBtns)
             {
                 var y = kv.Value.transform.Find("Yazi");
-                if (y) y.GetComponent<Text>().text = PHLoc2.T("b." + kv.Key);
+                if (y) y.GetComponent<Text>().text = PHLoc2.T(HudAdi(kv.Key));
             }
             var hy = hintBtn.transform.Find("Yazi"); if (hy) hy.GetComponent<Text>().text = PHLoc2.T("hud.hint");
             var a = startWater.transform.Find("Yazi"); if (a) a.GetComponent<Text>().text = PHLoc2.T("b.startWater");
@@ -294,7 +297,7 @@ namespace PirilHali
                 PHUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(d, d));
                 var ic = b.transform.Find("Yuz/Ikon") as RectTransform;
                 if (ic) ic.sizeDelta = new Vector2(d * 0.82f, d * 0.82f);
-                SmallLabel(b.transform, PHLoc2.T("tool." + (int)t));
+                SmallLabel(b.transform, PHLoc2.T("tool." + (int)t), Mathf.Max(gap / 0.92f, 150) - 6);
                 toolBtns.Add((t, b, ring));
             }
         }
@@ -305,7 +308,9 @@ namespace PirilHali
             {
                 bool on = t == board.CurrentTool && !board.BombArmed;
                 ring.enabled = on;
-                b.transform.localScale = Vector3.one * (on ? 1.08f : 0.92f);
+                float k = on ? 1.08f : 0.92f;
+                b.transform.localScale = Vector3.one * k;
+                var ad = b.transform.Find("Yazi"); if (ad) ad.localScale = Vector3.one * (1f / k);   // yazi boyu secime gore degismesin
                 var face = b.transform.Find("Yuz").GetComponent<Image>();
                 face.color = on ? new Color(1f, 0.96f, 0.82f) : PHColors.A(PHColors.Cream, 0.92f);
             }

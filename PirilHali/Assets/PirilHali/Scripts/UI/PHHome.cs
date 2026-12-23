@@ -125,8 +125,8 @@ namespace PirilHali
         {
             var b = PHUI.RoundButton(inner, name, icon, d, PHColors.Cream, PHColors.TeaDark, a);
             PHUI.Place((RectTransform)b.transform, anchor, pos, new Vector2(d, d));
-            label = PHUI.Txt(b.transform, "", 27, PHColors.Cream, true);
-            PHUI.Place(label.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -26), new Vector2(178, 40));
+            label = PHUI.Txt(b.transform, "", 30, PHColors.Cream, true);
+            PHUI.Place(label.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -27), new Vector2(190, 46));
             PHUI.Fit(label, 18);
             var o = label.gameObject.AddComponent<Outline>();
             o.effectColor = new Color(0.03f, 0.13f, 0.18f, 0.85f);
@@ -195,7 +195,7 @@ namespace PirilHali
             var ic = PHUI.Icon(face, "sponge", new Vector2(120, 120), Color.white);
             PHUI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(120, 120));
             playText = PHUI.Fit(PHUI.Txt(face, "", 66, PHColors.Cream, true), 34);
-            PHUI.Place(playText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -24), new Vector2(236, 80));   // kesik cizgili halkanin icinde kalsin
+            PHUI.Place(playText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -24), new Vector2(208, 80));   // kesik cizgili halkanin icinde kalsin
             var s1 = playText.gameObject.AddComponent<Shadow>();
             s1.effectColor = new Color(0, 0, 0, 0.3f); s1.effectDistance = new Vector2(0, -3);
             levelText = PHUI.Txt(face, "", 30, PHColors.A(PHColors.Cream, 0.92f), true);

@@ -172,11 +172,13 @@ namespace PirilHali
                 case Tool.Hose: c = "sfx_spray"; gap = 0.5f; break;
                 case Tool.Spray: c = "sfx_bubble"; gap = 0.42f; break;
                 case Tool.Steam: c = "sfx_steam"; gap = 0.55f; break;
-                case Tool.Comb: case Tool.Needle: c = "sfx_brush"; gap = 0.5f; break;
+                case Tool.Comb: c = "sfx_comb"; gap = 0.52f; break;
+                case Tool.Needle: c = "sfx_stitch"; gap = 0.42f; break;
+                case Tool.Roller: c = "sfx_roller"; gap = 0.5f; break;
                 default: c = "sfx_brush"; gap = 0.32f; break;
             }
             I.nextScrub = PHTime.T + gap;
-            Play(c, Mathf.Lerp(0.25f, 0.75f, Mathf.Clamp01(intensity)), 0.1f, t == Tool.Roller ? 0.8f : 1f);
+            Play(c, Mathf.Lerp(0.25f, 0.75f, Mathf.Clamp01(intensity)), 0.1f);
         }
     }
 }

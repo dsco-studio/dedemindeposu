@@ -127,6 +127,8 @@ namespace PirilHali
             { "tool.7", new[] { "İğne", "Needle", "Nadel", "İynə" } },
             { "b.wide", new[] { "Süper Fırça", "Super Brush", "Superbürste", "Super Fırça" } },
             { "b.bomb", new[] { "Buhar Bombası", "Steam Bomb", "Dampfbombe", "Buxar Bombası" } },
+            { "hud.bomb", new[] { "Bomba", "Bomb", "Bombe", "Bomba" } },
+            { "hud.wide", new[] { "Süper Fırça", "Super Brush", "Superbürste", "Super Fırça" } },
             { "b.water", new[] { "Su +", "Water +", "Wasser +", "Su +" } },
             { "b.magnet", new[] { "Mıknatıs", "Magnet", "Magnet", "Maqnit" } },
             { "b.startWater", new[] { "Bol Su", "Extra Water", "Extra Wasser", "Bol Su" } },

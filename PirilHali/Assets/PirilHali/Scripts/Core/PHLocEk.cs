@@ -41,6 +41,8 @@ namespace PirilHali
             { "tool.7", new[] { "Aguja", "Aiguille", "Ago", "Agulha" } },
             { "b.wide", new[] { "Supercepillo", "Super brosse", "Super spazzola", "Super escova" } },
             { "b.bomb", new[] { "Bomba de vapor", "Bombe vapeur", "Bomba a vapore", "Bomba de vapor" } },
+            { "hud.bomb", new[] { "Bomba", "Bombe", "Bomba", "Bomba" } },
+            { "hud.wide", new[] { "Supercepillo", "Super brosse", "Spazzolone", "Superescova" } },
             { "b.water", new[] { "Agua +", "Eau +", "Acqua +", "Água +" } },
             { "b.magnet", new[] { "Imán", "Aimant", "Calamita", "Ímã" } },
             { "b.startWater", new[] { "Más agua", "Plus d'eau", "Più acqua", "Mais água" } },

@@ -503,7 +503,7 @@ namespace PirilHali
             glow.rectTransform.sizeDelta = new Vector2(220, 220);
             glow.transform.SetSiblingIndex(slot.GetSiblingIndex());
             yield return PHTime.Wait(delay);
-            PHAudio.Play("sfx_reveal", 0.7f, 0f, 1.2f);
+            PHAudio.Play("sfx_found", 0.7f, 0f, 1.2f);
             PHHaptics.Play(PHHaptics.Kind.Light);
             yield return PHAnim.Run(0.45f, t =>
             {
@@ -948,6 +948,7 @@ namespace PirilHali
         {
             var m = Spawn<PHStoryCard>("HikayeKarti");
             m.Build(d, done);
+            PHAudio.Play("sfx_door", 0.75f, 0f);
         }
 
         // kir ornekleri halinin ustunde: konum (hali boyuna oran), buyukluk

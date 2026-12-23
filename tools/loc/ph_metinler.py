@@ -74,6 +74,8 @@ T = {
 "tool.7": ["İğne", "Needle", "Nadel", "İynə"],
 "b.wide": ["Süper Fırça", "Super Brush", "Superbürste", "Super Fırça"],
 "b.bomb": ["Buhar Bombası", "Steam Bomb", "Dampfbombe", "Buxar Bombası"],
+"hud.bomb": ["Bomba", "Bomb", "Bombe", "Bomba"],
+"hud.wide": ["Süper Fırça", "Super Brush", "Superbürste", "Super Fırça"],
 "b.water": ["Su +", "Water +", "Wasser +", "Su +"],
 "b.magnet": ["Mıknatıs", "Magnet", "Magnet", "Maqnit"],
 "b.startWater": ["Bol Su", "Extra Water", "Extra Wasser", "Bol Su"],
