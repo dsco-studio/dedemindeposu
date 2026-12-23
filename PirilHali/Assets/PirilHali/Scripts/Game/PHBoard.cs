@@ -104,7 +104,7 @@ namespace PirilHali
             cam.orthographic = true;
             cam.orthographicSize = ViewHalf;
             cam.transform.position = new Vector3(0, 0, -10);
-            float vw = ViewHalf * 2f * cam.aspect, vh = ViewHalf * 2f;
+            float vw = ViewHalf * 2f * PHSutun.Oran, vh = ViewHalf * 2f;
             if (bg.sprite != null)
             {
                 var s = bg.sprite.bounds.size;
@@ -188,7 +188,7 @@ namespace PirilHali
         }
 
         public float ViewH => cam.orthographicSize * 2f;
-        public float ViewW => ViewH * cam.aspect;
+        public float ViewW => ViewH * PHSutun.Oran;
         public float ViewTop => cam.transform.position.y + cam.orthographicSize;
         public void SetVisible(bool v)
         {

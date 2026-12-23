@@ -97,6 +97,12 @@ namespace PirilHali
             yield return null;
             float a = canvasRt.rect.width / Mathf.Max(1f, canvasRt.rect.height), ta = (float)tex.texture.width / tex.texture.height;
             img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a);
+            // logo oyunun dilinde, gorselin ust ortasinda belirir (acilis gorselinin kendisinde yazi yok)
+            float ol = Mathf.Max(canvasRt.rect.width / 1080f, canvasRt.rect.height / 1920f);
+            var lo = PHUI.Img(rt, "Logo", PHArt.Get(PHLoc.Idx == 0 ? "logo_tr" : "logo_en"), Color.white); lo.preserveAspect = true; lo.raycastTarget = false;
+            PHUI.Place(lo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 300 * ol), new Vector2(860, 620) * ol);
+            for (float t = 0; t < 0.42f; t += PHTime.Dt) { lo.rectTransform.localScale = Vector3.one * (PHSave.reduceMotion ? 1f : Mathf.LerpUnclamped(0.5f, 1f, PHAnim.OutBack(Mathf.Clamp01(t / 0.42f), 1.6f))); yield return null; }
+            lo.rectTransform.localScale = Vector3.one;
             yield return PHTime.Wait(0.45f);
             for (float t = 0; t < 0.6f; t += PHTime.Dt)
             {
@@ -131,6 +137,7 @@ namespace PirilHali
 
         void BuildCanvas()
         {
+            PHSutun.Yonler();                                         // iPad: dort yon
             var go = new GameObject("Arayuz", typeof(RectTransform));
             go.transform.SetParent(transform, false);
             canvas = go.AddComponent<Canvas>();
@@ -142,7 +149,7 @@ namespace PirilHali
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             UpdateScalerMatch();
             go.AddComponent<GraphicRaycaster>();
-            canvasRt = (RectTransform)go.transform;
+            canvasRt = PHSutun.Kur((RectTransform)go.transform);      // genis pencerede butun arayuz ortadaki sutunda kalir
 
             // (v2.0: tahta parmagi kendisi okur; arayuz ustundeyse surtme baslamaz)
             safe = PHUI.Rect(canvasRt, "GuvenliAlan");
