@@ -105,7 +105,7 @@ namespace PirilHali
             var ic = PHUI.Icon(circle.transform, icon, new Vector2(96, 96), PHColors.Ink);
             ic.rectTransform.anchoredPosition = Vector2.zero;
             m.Title(title, -270);
-            if (hasBody) m.Body(body, -320, 90, 32);
+            if (hasBody) PHUI.Fit(m.Body(body, -320, 90, 32), 22);
 
             var buy = m.MainButton("", afford ? PHColors.Green : PHColors.CreamDark, PHColors.Cream, 190 + extra, 560, () =>
             {
@@ -442,7 +442,7 @@ namespace PirilHali
             PHSave.Save();
             BuildBase(new Vector2(860, n >= 150 ? 980 : 900), false);
             Badge(PHColors.TeaDark, PHArt.Icon("trophy"), 130, PHColors.Gold);
-            var title = Title(PHLoc2.T("mile.t" + n), -178, 60);
+            var title = PHUI.Fit(Title(PHLoc2.T("mile.t" + n), -178, 60), 34);
             PHUI.Ribbon(cardBg.transform, title);
             Body(PHLoc2.T("mile.b" + n), -270, n >= 150 ? 180 : 110, 32).alignment = TextAnchor.UpperCenter;
             float y0 = n >= 150 ? -460 : -390;
@@ -622,7 +622,7 @@ namespace PirilHali
             var usta = PHUsta.Portrait(cardBg.transform, PHUsta.Mood.Proud, 240);
             PHUI.Place(usta, new Vector2(0.5f, 1), new Vector2(0, 10), new Vector2(240, 240));
             StartCoroutine(PHAnim.Pop(usta, 0.5f, 0.3f));
-            var title = Title(PHLoc.T("daily.win"), -170, 58);
+            var title = PHUI.Fit(Title(PHLoc.T("daily.win"), -170, 58), 34);
             title.color = PHColors.TeaDark;
             Body(PHLoc.Date(DateTime.Now), -222, 50, 34).alignment = TextAnchor.MiddleCenter;
 

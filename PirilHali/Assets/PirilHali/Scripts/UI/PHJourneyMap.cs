@@ -84,7 +84,7 @@ namespace PirilHali
             PHUI.Fit(ord, 22);
             if (current)
             {
-                var story = PHUI.Txt(paper.transform, PHJourney.Fact(stop), 24, PHColors.InkSoft, false, TextAnchor.UpperLeft);
+                var story = PHUI.Fit(PHUI.Txt(paper.transform, PHJourney.Fact(stop), 24, PHColors.InkSoft, false, TextAnchor.UpperLeft), 15);
                 PHUI.Place(story.rectTransform, new Vector2(0, 1), new Vector2(270, -156), new Vector2(400, 70), new Vector2(0, 1));
                 PHUI.Fit(story, 18);
             }

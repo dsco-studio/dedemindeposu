@@ -194,7 +194,7 @@ namespace PirilHali
             PHUI.Stretch(ring.rectTransform, 10, 18, 10, 6);
             var ic = PHUI.Icon(face, "sponge", new Vector2(120, 120), Color.white);
             PHUI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(120, 120));
-            playText = PHUI.Txt(face, "", 66, PHColors.Cream, true);
+            playText = PHUI.Fit(PHUI.Txt(face, "", 66, PHColors.Cream, true), 34);
             PHUI.Place(playText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -24), new Vector2(290, 80));
             var s1 = playText.gameObject.AddComponent<Shadow>();
             s1.effectColor = new Color(0, 0, 0, 0.3f); s1.effectDistance = new Vector2(0, -3);
