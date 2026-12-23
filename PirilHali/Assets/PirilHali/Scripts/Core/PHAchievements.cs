@@ -105,7 +105,7 @@ namespace PirilHali
 
         public static void Enqueue(PHAchievements.Ach a)
         {
-            if (inst == null) return;
+            if (inst == null || PHDebugTour.VideoMode) return;      // tanitim videosunda bildirim cikmasin
             inst.queue.Enqueue(a);
             if (!inst.running) inst.StartCoroutine(inst.Run());
         }
@@ -126,9 +126,11 @@ namespace PirilHali
                 var ic = PHUI.Icon(circ.transform, a.icon, new Vector2(66, 66), PHColors.Night);
                 ic.rectTransform.anchoredPosition = Vector2.zero;
                 var t = PHUI.Txt(rt, PHLoc.F("ach.new", a.Title), 38, PHColors.Cream, true, TextAnchor.MiddleLeft);
-                PHUI.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(160, 20), new Vector2(560, 56), new Vector2(0, 0.5f));
+                PHUI.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(160, 20), new Vector2(540, 56), new Vector2(0, 0.5f));
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 20; t.resizeTextMaxSize = 38; t.verticalOverflow = VerticalWrapMode.Truncate;   // uzun rozet adi ikinci satira tasip aciklamaya binmesin
                 var d = PHUI.Txt(rt, a.Desc, 28, PHColors.A(PHColors.Cream, 0.8f), false, TextAnchor.MiddleLeft);
                 PHUI.Place(d.rectTransform, new Vector2(0, 0.5f), new Vector2(160, -26), new Vector2(520, 44), new Vector2(0, 0.5f));
+                d.resizeTextForBestFit = true; d.resizeTextMinSize = 17; d.resizeTextMaxSize = 28; d.verticalOverflow = VerticalWrapMode.Truncate;
                 var sg = PHUI.Icon(rt, "coin", new Vector2(52, 52), Color.white);
                 PHUI.Place(sg.rectTransform, new Vector2(1, 0.5f), new Vector2(-122, 0), new Vector2(52, 52));
                 var rw = PHUI.Txt(rt, "+" + a.reward, 36, PHColors.Gold, true, TextAnchor.MiddleLeft);
