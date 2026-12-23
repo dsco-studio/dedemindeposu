@@ -219,20 +219,20 @@ namespace PirilHali
         {
             bool fresh = !PHAlbum.Seen(i);
             PHAlbum.MarkSeen(i);
-            BuildBase(new Vector2(860, 1260), onDone == null);
-            var head = Body(fresh ? PHLoc2.T("album.new") : PHLoc2.F("album.page", i + 1, PHAlbum.Count), -60, 44, 30);
+            BuildBase(new Vector2(860, 1310), onDone == null);
+            var head = Body(fresh ? PHLoc2.T("album.new") : PHLoc2.F("album.page", i + 1, PHAlbum.Count), -46, 44, 30);
             head.alignment = TextAnchor.MiddleCenter;
             head.color = PHColors.TeaDark;
-            var t = Title(PHAlbum.Title(i), -130, 56);
+            var t = Title(PHAlbum.Title(i), -166, 56);   // serit ust yaziyi kapatmasin
             PHUI.Ribbon(cardBg.transform, t, true);
             // hali gorseli (hafif golgeli)
             var sh = PHUI.Img(cardBg.transform, "Golge", PHArt.Shadow, new Color(0, 0, 0, 0.4f));
-            PHUI.Place(sh.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -235), new Vector2(470, 560), new Vector2(0.5f, 1));
+            PHUI.Place(sh.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -283), new Vector2(470, 560), new Vector2(0.5f, 1));
             var img = PHUI.Img(cardBg.transform, "Hali", PHArt.Get("Carpets/" + PHCarpetArt.Name(i)), Color.white);
             img.preserveAspect = true;
-            PHUI.Place(img.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -220), new Vector2(420, 525), new Vector2(0.5f, 1));
+            PHUI.Place(img.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -268), new Vector2(420, 525), new Vector2(0.5f, 1));
             if (fresh && !PHSave.reduceMotion) StartCoroutine(PHAnim.Pop(img.transform, 0.5f, 0.6f));
-            var body = Body(PHAlbum.Text(i), -775, 250, 34);
+            var body = Body(PHAlbum.Text(i), -822, 250, 34);
             body.alignment = TextAnchor.UpperCenter;
             body.lineSpacing = 1.08f;
             body.resizeTextForBestFit = true; body.resizeTextMinSize = 24; body.resizeTextMaxSize = 34;
