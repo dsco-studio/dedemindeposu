@@ -193,13 +193,13 @@ namespace PirilHali
             var ring = PHUI.Img(face, "Halka", PHArt.Ring, PHColors.A(PHColors.Cream, 0.9f));
             PHUI.Stretch(ring.rectTransform, 10, 18, 10, 6);
             var ic = PHUI.Icon(face, "sponge", new Vector2(120, 120), Color.white);
-            PHUI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(120, 120));
+            PHUI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 76), new Vector2(116, 116));
             playText = PHUI.Fit(PHUI.Txt(face, "", 66, PHColors.Cream, true), 34);
-            PHUI.Place(playText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -24), new Vector2(208, 80));   // kesik cizgili halkanin icinde kalsin
+            PHUI.Place(playText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -12), new Vector2(208, 80));   // kesik cizgili halkanin icinde kalsin
             var s1 = playText.gameObject.AddComponent<Shadow>();
             s1.effectColor = new Color(0, 0, 0, 0.3f); s1.effectDistance = new Vector2(0, -3);
             levelText = PHUI.Txt(face, "", 30, PHColors.A(PHColors.Cream, 0.92f), true);
-            PHUI.Place(levelText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -84), new Vector2(280, 44));
+            PHUI.Place(levelText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -68), new Vector2(190, 44)); PHUI.Fit(levelText, 20);
         }
 
         // ustte %22 ve altta %24 hafif koyu, orta acik (avlu acik renkli: daha hafif)
