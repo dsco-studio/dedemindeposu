@@ -66,6 +66,11 @@ namespace PirilHali
                 Step("carsi", () => PHShop.Show()),
                 Step("hediye", () => PHGift.Show()),
                 Step("ayarlar", () => PHSettings.Show(false)),
+                Step("diller", () => PHDilPanel.Show(false)),
+                Step("dev_hali", () => { PHWeekRug.DebugSet(17, 17); PHWeekPanel.Show(); }),
+                Step("dev_hali_yika", () => { PHWeekRug.DebugSet(24, 14); PHWeekPanel.Show(); }),
+                Step("dev_hali_tam", () => { PHWeekRug.DebugSet(30, 30); PHWeekPanel.Show(); }),
+                Step("ana_dev", () => { PHWeekRug.DebugSet(12, 9); app.RefreshHome(); }),
                 Step("istatistik", () => PHStatsPanel.Show()),
                 Step("rozetler", () => app.OpenAchievements()),
                 Step("dukkan", () => app.OpenCollection()),
@@ -82,6 +87,8 @@ namespace PirilHali
                 Step("tanitim10", () => PHIntroCard.Show(10, null)),
                 Step("tanitim11", () => PHIntroCard.Show(11, null)),
                 Step("gunun_halisi", () => PHDailyCard.Show()),
+                Step("seri_kurtar", () => { PHAds.TourFake = true; int a = PHSave.dailyLast, b = PHSave.dailyStreak; PHSave.dailyLast = PHSave.DateKey(DateTime.Now.Date.AddDays(-2)); PHSave.dailyStreak = 6; PHDailyCard.Show(); PHSave.dailyLast = a; PHSave.dailyStreak = b; PHAds.TourFake = false; }),
+                Step("carsi_bedava", () => { PHAds.TourFake = true; PHShop.Show(); PHAds.TourFake = false; }),
                 Step("gunun_halisi_kazan", () => PHDailyWin.Show(40, 10, 3, null)),
                 Step("kazandin", () => PHWin.Show(12, true, 50, 14, 5, 3, null)),
                 Step("kutlama", () => PHMilestone.Show(480, null)),
@@ -108,6 +115,7 @@ namespace PirilHali
                 Step("magaza_ana", () => { Showcase(); app.ShowHome(); }),
             };
             int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bStartWater, oldSG = PHSave.bStartWide;
+            PHSave.level = Mathf.Max(PHSave.level, 12);      // dev hali dugmesi gorunsun
             count = 0; seen.Clear();
             foreach (var lang in PHLoc.Langs)
             {

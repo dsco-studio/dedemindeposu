@@ -145,7 +145,7 @@ namespace PirilHali
             co_gc_score(BoardDaily, PHSave.dailyBest);
             co_gc_score(BoardLevels, Mathf.Min(PHSave.level - 1, PHLevels.Count));
             foreach (var a in PHAchievements.All)
-                if (PHAchievements.Has(a.id)) co_gc_ach(AchPrefix + a.id, 100.0);
+                if (PHAchievements.Has(a.id) && a.id != "week1" && a.id != "week4") co_gc_ach(AchPrefix + a.id, 100.0);
 #endif
         }
 

@@ -11,6 +11,7 @@ namespace PirilHali
     {
         RectTransform root, inner, heroRt, titleRt, playRt, coinPill, orderRt;
         Image dailyBadge, dailyGlow, colBadge, bookBadge, giftDot, washGlow;
+        RectTransform weekRt; Text weekLabel, weekBadgeText; Image weekBadge;   // v2.1 dev hali
         Text dailyBadgeText, colBadgeText, bookBadgeText;
         Text dailyLabel, colLabel, giftLabel, shopLabel, setLabel, troLabel, bookLabel;
         Image dailyCheck;
@@ -96,6 +97,10 @@ namespace PirilHali
             giftDot = PHUI.Img(gift.transform.Find("Yuz"), "Nokta", PHArt.Circle, PHColors.Tea);
             PHUI.Place(giftDot.rectTransform, new Vector2(1, 1), new Vector2(-10, -10), new Vector2(38, 38));
             RailButton("Carsi", "shop", new Vector2(1, 1), new Vector2(-rx, ry - gap * 2), d, () => { if (PHApp.I.ModalCount() == 0) PHShop.Show(); }, out shopLabel);
+            // v2.1: Haftanin Dev Halisi (sag raf, en alt)
+            var dev = RailButton("DevHali", "cloth", new Vector2(1, 1), new Vector2(-rx, ry - gap * 3), d, () => { if (PHApp.I.ModalCount() == 0) PHWeekPanel.Show(); }, out weekLabel);
+            weekRt = (RectTransform)dev.transform;
+            weekBadgeText = PHUI.Badge(dev.transform.Find("Yuz"), PHColors.Tea, PHColors.Cream, out weekBadge);
 
             BuildOrderCard();
             BuildWash();
@@ -249,6 +254,12 @@ namespace PirilHali
             troLabel.text = PHLoc2.T("st.badges");
             bookLabel.text = PHLoc2.T("st.album");
             giftDot.gameObject.SetActive(PHGift.Ready);
+            // ilk bolumlerde yeni oyuncunun kafasi karismasin
+            weekRt.gameObject.SetActive(PHSave.level >= 5);
+            weekLabel.text = PHLoc2.T("wr.btn");
+            int yeniParca = PHWeekRug.Clean - PHWeekRug.Seen;
+            weekBadge.gameObject.SetActive(yeniParca > 0 || PHWeekRug.AnyReady);
+            weekBadgeText.text = yeniParca > 0 ? yeniParca.ToString() : "!";
             colLabel.text = PHLoc.T("col.btn");
             int nc = PHCollection.NewCount();
             colBadge.gameObject.SetActive(nc > 0);

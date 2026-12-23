@@ -144,7 +144,7 @@ namespace PirilHali.EditorTools
     public static class PHiOSPostBuild
     {
         // iCloud kayit yedegi (App ID'de iCloud yetenegi gerekir). Imzalama sorunu olursa false yap.
-        public const bool EnableICloud = false;   // Piril Hali: App ID'de iCloud yok
+        public const bool EnableICloud = true;    // 23 Ara 2026: App ID yetenegi API ile acildi
         // Game Center (App ID'de varsayilan acik gelir). Siralama/basarim kimlikleri App Store Connect'te tanimlanmali.
         public const bool EnableGameCenter = false;   // Piril Hali: Game Center kullanilmiyor
 

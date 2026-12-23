@@ -51,6 +51,8 @@ namespace PirilHali
             new Ach { id = "items",   icon = "magnet",     reward = 60,  done = () => PHSave.stItems >= 40, progress = () => R(PHSave.stItems, 40) },
             new Ach { id = "knots",   icon = "comb",       reward = 50,  done = () => PHSave.stKnots >= 30, progress = () => R(PHSave.stKnots, 30) },
             new Ach { id = "tears",   icon = "needle",     reward = 60,  done = () => PHSave.stTears >= 20, progress = () => R(PHSave.stTears, 20) },
+            new Ach { id = "week1",   icon = "cloth",      reward = 60,  done = () => PHSave.stWeeks >= 1, progress = () => R(PHSave.stWeeks, 1) },
+            new Ach { id = "week4",   icon = "cloth",      reward = 150, done = () => PHSave.stWeeks >= 4, progress = () => R(PHSave.stWeeks, 4) },
         };
 
         public static bool Has(string id)

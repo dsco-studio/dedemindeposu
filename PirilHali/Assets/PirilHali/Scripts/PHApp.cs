@@ -381,6 +381,7 @@ namespace PirilHali
             bool hard = PHLevels.IsHard(Board.Def);
             int stars = PHLevels.StarsFor(Board.WaterFrac, false);
             PHOlay.BolumBitti(true, Board.Strokes, stars, Board.UsedBoosters);
+            if (PHWeekRug.AddStars(stars)) PHToast.Show(PHLoc2.T("wr.ready"), 2.4f);
             int reward, bonus;
             if (replay)
             {
@@ -479,6 +480,7 @@ namespace PirilHali
         void OnDailyWon()
         {
             PHOlay.BolumBitti(true, Board.Strokes, 0, Board.UsedBoosters);
+            if (PHWeekRug.AddStars(3)) PHToast.Show(PHLoc2.T("wr.ready"), 2.4f);
             int reward = 0, bonus = 0;
             int today = PHSave.Today;
             if (PHSave.dailyLast != today)          // gunde bir kez odul

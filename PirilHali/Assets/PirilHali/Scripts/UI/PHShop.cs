@@ -73,6 +73,32 @@ namespace PirilHali
                 PriceButton(mc.transform, PHStore.Price(PHStore.MasterId), new Vector2(1, 0), new Vector2(-170, 60), () => Buy(PHStore.MasterId));
                 y -= 330;
             }
+            // v2.1: reklamla bedava jeton (gunde 3)
+            if (PHSave.FreeLeft > 0 && PHAds.RewardedReady)
+            {
+                var fc = PHUI.Card(content, "Bedava", new Vector2(880, 180), PHColors.A(PHColors.CreamDark, 0.9f), 0.15f);
+                var frt = (RectTransform)fc.transform.parent;
+                PHUI.Place(frt, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(880, 180), new Vector2(0.5f, 1));
+                var fi = PHUI.Icon(fc.transform, "video", new Vector2(110, 110), Color.white);
+                PHUI.Place(fi.rectTransform, new Vector2(0, 0.5f), new Vector2(90, 0), new Vector2(110, 110));
+                var ft = PHUI.Txt(fc.transform, PHLoc2.T("shop.free"), 38, PHColors.Ink, true, TextAnchor.MiddleLeft);
+                PHUI.Place(ft.rectTransform, new Vector2(0, 1), new Vector2(170, -52), new Vector2(420, 50), new Vector2(0, 0.5f));
+                PHUI.Fit(ft, 24);
+                var fb = PHUI.Txt(fc.transform, PHLoc2.F("shop.freeB", PHSave.FreeCoins, PHSave.FreeLeft), 26, PHColors.InkSoft, false, TextAnchor.UpperLeft);
+                PHUI.Place(fb.rectTransform, new Vector2(0, 1), new Vector2(170, -82), new Vector2(430, 80), new Vector2(0, 1));
+                PHUI.Fit(fb, 18);
+                var fbtn = PHUI.Btn(fc.transform, "Izle", new Vector2(230, 100), PHColors.Gold, () => PHAds.ShowRewarded(ok =>
+                {
+                    if (!ok) return;
+                    PHSave.TakeFree();
+                    PHAudio.Play("sfx_coin", 0.9f);
+                    PHApp.I.RefreshHome(); PHApp.I.Hud.Refresh();
+                    Close(() => Show());
+                }, "shop_free"));
+                PHUI.Place((RectTransform)fbtn.transform, new Vector2(1, 0.5f), new Vector2(-140, 0), new Vector2(230, 100));
+                PHUI.IconRow(fbtn.transform.Find("Yuz"), 52, PHColors.Ink, "@coin", "+" + PHSave.FreeCoins);
+                y -= 210;
+            }
             // reklamlari kaldir + seker paketleri (4 kucuk kart, 2 sutun)
             var list = new System.Collections.Generic.List<(string id, string icon, string title)>();
             if (!PHSave.noAds) list.Add((PHStore.NoAdsId, "video", PHLoc.T("iap.noads")));

@@ -37,7 +37,8 @@ namespace PirilHali
         static int levelsSince;
         static bool loadingInter, loadingReward;
 
-        public static bool RewardedReady => ready && reward != null && reward.CanShowAd();
+        public static bool TourFake;   // yalniz ekran turu: reklamli dugmeler gorunsun
+        public static bool RewardedReady => TourFake || (ready && reward != null && reward.CanShowAd());
         public static bool PrivacyOptionsRequired =>
             started && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 

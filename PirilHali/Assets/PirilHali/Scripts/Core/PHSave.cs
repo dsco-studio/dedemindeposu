@@ -37,6 +37,8 @@ namespace PirilHali
         // guclendiriciler: oyun ici (super firca, buhar bombasi, su +, miknatis), bolum oncesi (bol su, super baslangic)
         public static int bWide, bBomb, bWater, bMagnet, bStartWater, bStartWide;
         public static int giftDay, giftLast;   // 30 gunluk hediye takvimi
+        // v2.1: Haftanin Dev Halisi (PHWeekRug): hafta no, yildiz, alinan odul bitleri, gorulen parca; tam temizlenen hafta. adDay/adCount: Carsi'da bedava jeton (gunde 3)
+        public static int wkKey, wkStars, wkClaim, wkSeen, stWeeks, adDay, adCount;
         public static bool Loaded;
 
         // eski arayuz kodunun beklediği adlar (Carsi/hediye takvimi ortak kod): ayni stoklara yonlenir
@@ -58,6 +60,7 @@ namespace PirilHali
             public bool remindAsked, noAds;
             public long savedAt;
             public int v2, journey, bWide, bBomb, bWater, bMagnet, bStartWater, bStartWide, giftDay, giftLast;
+            public int wkKey, wkStars, wkClaim, wkSeen, stWeeks, adDay, adCount;
         }
 
         static Snap ToSnap() => new Snap
@@ -69,6 +72,7 @@ namespace PirilHali
             bookSeen = bookSeen, album = album, decor = decor, itemsSeen = itemsSeen, remindAsked = remindAsked, noAds = noAds, savedAt = savedAt,
             v2 = v2, journey = journey, bWide = bWide, bBomb = bBomb, bWater = bWater, bMagnet = bMagnet, bStartWater = bStartWater, bStartWide = bStartWide,
             giftDay = giftDay, giftLast = giftLast,
+            wkKey = wkKey, wkStars = wkStars, wkClaim = wkClaim, wkSeen = wkSeen, stWeeks = stWeeks, adDay = adDay, adCount = adCount,
         };
 
         static void FromSnap(Snap n)
@@ -82,6 +86,7 @@ namespace PirilHali
             bookSeen = n.bookSeen; album = n.album; decor = n.decor; itemsSeen = n.itemsSeen;
             v2 = n.v2; journey = n.journey; bWide = n.bWide; bBomb = n.bBomb; bWater = n.bWater; bMagnet = n.bMagnet;
             bStartWater = n.bStartWater; bStartWide = n.bStartWide; giftDay = n.giftDay; giftLast = n.giftLast;
+            wkKey = n.wkKey; wkStars = n.wkStars; wkClaim = n.wkClaim; wkSeen = n.wkSeen; stWeeks = n.stWeeks; adDay = n.adDay; adCount = n.adCount;
             totalStarsCache = -1;
         }
 
@@ -156,6 +161,13 @@ namespace PirilHali
         public static int Today => DateKey(System.DateTime.Now);
         public static int Yesterday => DateKey(System.DateTime.Now.Date.AddDays(-1));
         public static bool DailyDoneToday => dailyLast == Today;
+        // seri kurtarma: en az 3 gunluk seri, yalniz 1 gun kacirildiysa (reklamla) geri alinabilir
+        public static int LostStreak => dailyStreak >= 3 && dailyLast == DateKey(System.DateTime.Now.Date.AddDays(-2)) ? dailyStreak : 0;
+        public static void SaveStreak() { if (LostStreak <= 0) return; dailyLast = Yesterday; Save(); }
+        // Carsi'da reklamla bedava jeton
+        public const int FreeCoins = 60, FreePerDay = 3;
+        public static int FreeLeft => adDay == Today ? Mathf.Max(0, FreePerDay - adCount) : FreePerDay;
+        public static void TakeFree() { if (adDay != Today) { adDay = Today; adCount = 0; } adCount++; coins += FreeCoins; Save(); }
         public static int DailyStreakNow => (dailyLast == Today || dailyLast == Yesterday) ? dailyStreak : 0;
 
         static int I(string k, int d = 0) => PlayerPrefs.GetInt(P + k, d);
@@ -183,6 +195,7 @@ namespace PirilHali
             v2 = I("v2"); journey = I("jrny");
             bWide = I("bWide"); bBomb = I("bBomb"); bWater = I("bWater"); bMagnet = I("bMag"); bStartWater = I("bSWat"); bStartWide = I("bSWid");
             giftDay = I("gDay"); giftLast = I("gLast");
+            wkKey = I("wkKey"); wkStars = I("wkStars"); wkClaim = I("wkClaim"); wkSeen = I("wkSeen"); stWeeks = I("sWeek"); adDay = I("adDay"); adCount = I("adCnt");
             FirstRun();
             totalStarsCache = -1;
             Loaded = true;
@@ -214,6 +227,7 @@ namespace PirilHali
             S("v2", v2); S("jrny", journey);
             S("bWide", bWide); S("bBomb", bBomb); S("bWater", bWater); S("bMag", bMagnet); S("bSWat", bStartWater); S("bSWid", bStartWide);
             S("gDay", giftDay); S("gLast", giftLast);
+            S("wkKey", wkKey); S("wkStars", wkStars); S("wkClaim", wkClaim); S("wkSeen", wkSeen); S("sWeek", stWeeks); S("adDay", adDay); S("adCnt", adCount);
             PlayerPrefs.Save();
         }
 
@@ -223,7 +237,7 @@ namespace PirilHali
             bool s = sfx, h = haptics, m = music, rm = reduceMotion, na = noAds;
             foreach (var k in new[] { "level", "coins", "tut", "played", "best", "streak", "dLast", "dStreak", "dBest", "stars", "rated", "miles", "inter", "ach",
                                       "sCarp", "sGum", "sItem", "sStone", "sKnot", "sTear", "sStub", "sHint", "sDaily", "sSec", "sPerf",
-                                      "book", "album", "decor", "items", "v2", "jrny", "bWide", "bBomb", "bWater", "bMag", "bSWat", "bSWid", "gDay", "gLast" })
+                                      "book", "album", "decor", "items", "v2", "jrny", "bWide", "bBomb", "bWater", "bMag", "bSWat", "bSWid", "gDay", "gLast", "wkKey", "wkStars", "wkClaim", "wkSeen", "sWeek", "adDay", "adCnt" })
                 PlayerPrefs.DeleteKey(P + k);
             Load(false);
             totalStarsCache = -1;

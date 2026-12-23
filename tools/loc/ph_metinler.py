@@ -288,6 +288,27 @@ T = {
 "shop.y_cauldron": ["Bakır kazan", "Copper cauldron", "Kupferkessel", "Mis qazan"],
 "shop.y_awning": ["Çizgili tente", "Striped awning", "Gestreifte Markise", "Zolaqlı çardaq"],
 "shop.y_wringer": ["Antika halı sıkacağı", "Antique rug wringer", "Antike Teppichmangel", "Antik xalça sıxacağı"],
+# --- 2.1: haftanin dev halisi, bedava jeton, seri kurtarma, bildirimler ---
+"wr.title": ["Haftanın Dev Halısı", "Giant Rug of the Week", "Riesenteppich der Woche", "Həftənin Nəhəng Xalçası"],
+"wr.btn": ["Dev Halı", "Giant Rug", "Riesenteppich", "Nəhəng Xalça"],
+"wr.body": ["Kazandığın her yıldız dev halının bir parçasını temizler.", "Every star you earn washes one patch of the giant rug.", "Jeder Stern wäscht ein Stück des Riesenteppichs sauber.", "Qazandığın hər ulduz nəhəng xalçanın bir parçasını təmizləyir."],
+"wr.left": ["Yeni halıya {0} gün", "New rug in {0} days", "Neuer Teppich in {0} Tagen", "Yeni xalçaya {0} gün"],
+"wr.last": ["Son gün! Yarın yeni halı gelir", "Last day! A new rug comes tomorrow", "Letzter Tag! Morgen kommt ein neuer", "Son gün! Sabah yeni xalça gəlir"],
+"wr.done": ["Dev halı pırıl pırıl!", "The giant rug is spotless!", "Der Riesenteppich ist blitzsauber!", "Nəhəng xalça tərtəmizdir!"],
+"wr.ready": ["Dev halıdan ödülün hazır!", "A giant rug reward is ready!", "Eine Belohnung vom Riesenteppich wartet!", "Nəhəng xalçadan mükafatın hazırdır!"],
+"ach.week1.t": ["Dev Temizlik", "Giant Wash", "Riesenwäsche", "Nəhəng Təmizlik"],
+"ach.week1.d": ["Bir dev halıyı tamamen temizle", "Fully clean a giant rug", "Reinige einen Riesenteppich ganz", "Bir nəhəng xalçanı tam təmizlə"],
+"ach.week4.t": ["Ayın Temizlikçisi", "Washer of the Month", "Wäscher des Monats", "Ayın Təmizləyicisi"],
+"ach.week4.d": ["4 dev halıyı tamamen temizle", "Fully clean 4 giant rugs", "Reinige 4 Riesenteppiche ganz", "4 nəhəng xalçanı tam təmizlə"],
+"shop.free": ["Bedava jeton", "Free coins", "Gratis-Münzen", "Pulsuz jeton"],
+"shop.freeB": ["Kısa bir reklam izle, +{0} jeton al. Bugün kalan: {1}", "Watch a short ad, get +{0} coins. Left today: {1}", "Kurze Werbung ansehen, +{0} Münzen. Heute übrig: {1}", "Qısa reklama bax, +{0} jeton al. Bu gün qalan: {1}"],
+"daily.save": ["Serini kurtar", "Save your streak", "Serie retten", "Seriyanı xilas et"],
+"daily.lost": ["{0} günlük serin kopmak üzere!", "Your {0}-day streak is about to break!", "Deine {0}-Tage-Serie reißt gleich!", "{0} günlük seriyan qırılmaq üzrədir!"],
+"push.t2": ["Pamuk seni özledi 🐾", "Pamuk misses you 🐾", "Pamuk vermisst dich 🐾", "Pamuk sənin üçün darıxır 🐾"],
+"push.t3": ["Halılar tozlandı 🧹", "The rugs got dusty 🧹", "Die Teppiche sind staubig 🧹", "Xalçalar tozlandı 🧹"],
+"push.b3": ["{0}. bölümdeki halı seni bekliyor.", "The rug on level {0} is waiting for you.", "Der Teppich in Level {0} wartet auf dich.", "{0}-ci bölmədəki xalça səni gözləyir."],
+"push.rug": ["Dev halının bitmesine {0} yıldız kaldı.", "{0} more stars to finish the giant rug.", "Noch {0} Sterne bis zum sauberen Riesenteppich.", "Nəhəng xalçanın bitməsinə {0} ulduz qaldı."],
+"push.order": ["{0} siparişini bekliyor: {1} halı kaldı.", "{0} is waiting: {1} rugs to go.", "{0} wartet: noch {1} Teppiche.", "{0} sifarişini gözləyir: {1} xalça qaldı."],
 }
 
 def cs_escape(s): return s.replace('\\', '\\\\').replace('"', '\\"')

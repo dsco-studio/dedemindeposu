@@ -542,11 +542,11 @@ namespace PirilHali
             var say = Body("\u201C" + PHLoc.T(PHSave.DailyDoneToday ? "usta.dailyDone" : "usta.daily") + "\u201D", -290, 110, 32);
             say.alignment = TextAnchor.UpperCenter;
 
-            int streak = PHSave.DailyStreakNow;
-            PHStreakRow.Build(cardBg.transform, -470, streak);
-            string st = streak > 0 ? PHLoc.F("daily.streak", streak) : PHLoc.T("daily.streak0");
-            if (PHSave.dailyBest > 1) st += "   ·   " + PHLoc.F("daily.best", PHSave.dailyBest);
-            var stt = Body(st, -540, 50, 32);
+            int streak = PHSave.DailyStreakNow, kayip = PHSave.LostStreak;
+            PHStreakRow.Build(cardBg.transform, -470, kayip > 0 ? kayip : streak);
+            string st = kayip > 0 ? PHLoc.F("daily.lost", kayip) : streak > 0 ? PHLoc.F("daily.streak", streak) : PHLoc.T("daily.streak0");
+            if (PHSave.dailyBest > 1 && kayip <= 0) st += "   ·   " + PHLoc.F("daily.best", PHSave.dailyBest);
+            var stt = PHUI.Fit(Body(st, -540, 50, 32), 20);
             stt.alignment = TextAnchor.MiddleCenter;
             stt.color = PHColors.Ink;
 
@@ -568,6 +568,13 @@ namespace PirilHali
             val.rectTransform.anchoredPosition += new Vector2(shift, 0);
             PHUI.Place(lbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(sg.rectTransform.anchoredPosition.x - 38 - 18 - lw / 2f, 2), new Vector2(lw + 6, 60));
 
+            // kopmak uzere olan seri: kisa reklamla kurtar (reklam yoksa dugme cikmaz)
+            if (!done && kayip > 0 && PHAds.RewardedReady)
+            {
+                card.sizeDelta += new Vector2(0, 150);
+                var kb = MainButton("", PHColors.Gold, PHColors.Ink, 240, 560, () => PHAds.ShowRewarded(ok => { if (!ok) return; PHSave.SaveStreak(); PHOlay.Gonder("streak_saved", "days", PHSave.dailyStreak); PHApp.I.RefreshHome(); Close(() => Show()); }, "streak"));
+                PHConfirm.AdLabel(kb.transform.Find("Yuz"), PHLoc.T("daily.save"));
+            }
             if (!done)
             {
                 MainButton(PHLoc.T("daily.play"), PHColors.Green, PHColors.Cream, 90, 560, () => Close(() => PHApp.I.PlayDaily()));
@@ -712,10 +719,7 @@ namespace PirilHali
             y -= step;
             Row(PHLoc.T("set.lang"), "globe", y, PHLoc.T("set.langName"), () =>
             {
-                PHSave.lang = PHLoc.NextLang(PHSave.lang);
-                PHSave.Save();
-                PHApp.I.OnLanguageChanged();
-                Close(() => Show(fromGame));
+                Close(() => PHDilPanel.Show(fromGame));
             });
             y -= step;
             Row(PHLoc.T("set.stats"), "stats", y, "›", () => Close(() => PHStatsPanel.Show()));

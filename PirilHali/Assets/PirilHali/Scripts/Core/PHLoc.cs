@@ -7,7 +7,9 @@ namespace PirilHali
     // URETILMIS TABLO: tools/loc/ph_metinler.py (Piril Hali). Yeni metni oraya 4 dilli ekleyip betigi calistir.
     public static class PHLoc
     {
-        public static readonly string[] Langs = { "tr", "en", "de", "az" };
+        public static readonly string[] Langs = { "tr", "en", "de", "az", "es", "fr", "it", "pt" };
+        // dil seciminde gorunen adlar (dilin kendi yaziminda)
+        public static readonly string[] LangNames = { "Türkçe", "English", "Deutsch", "Azərbaycanca", "Español", "Français", "Italiano", "Português" };
 
         static string cachedLang;
         static int cachedIdx;
@@ -42,6 +44,10 @@ namespace PirilHali
             {
                 case SystemLanguage.Turkish: return "tr";
                 case SystemLanguage.German: return "de";
+                case SystemLanguage.Spanish: return "es";
+                case SystemLanguage.French: return "fr";
+                case SystemLanguage.Italian: return "it";
+                case SystemLanguage.Portuguese: return "pt";
             }
             try
             {
@@ -339,6 +345,26 @@ namespace PirilHali
             { "shop.y_cauldron", new[] { "Bakır kazan", "Copper cauldron", "Kupferkessel", "Mis qazan" } },
             { "shop.y_awning", new[] { "Çizgili tente", "Striped awning", "Gestreifte Markise", "Zolaqlı çardaq" } },
             { "shop.y_wringer", new[] { "Antika halı sıkacağı", "Antique rug wringer", "Antike Teppichmangel", "Antik xalça sıxacağı" } },
+            { "wr.title", new[] { "Haftanın Dev Halısı", "Giant Rug of the Week", "Riesenteppich der Woche", "Həftənin Nəhəng Xalçası" } },
+            { "wr.btn", new[] { "Dev Halı", "Giant Rug", "Riesenteppich", "Nəhəng Xalça" } },
+            { "wr.body", new[] { "Kazandığın her yıldız dev halının bir parçasını temizler.", "Every star you earn washes one patch of the giant rug.", "Jeder Stern wäscht ein Stück des Riesenteppichs sauber.", "Qazandığın hər ulduz nəhəng xalçanın bir parçasını təmizləyir." } },
+            { "wr.left", new[] { "Yeni halıya {0} gün", "New rug in {0} days", "Neuer Teppich in {0} Tagen", "Yeni xalçaya {0} gün" } },
+            { "wr.last", new[] { "Son gün! Yarın yeni halı gelir", "Last day! A new rug comes tomorrow", "Letzter Tag! Morgen kommt ein neuer", "Son gün! Sabah yeni xalça gəlir" } },
+            { "wr.done", new[] { "Dev halı pırıl pırıl!", "The giant rug is spotless!", "Der Riesenteppich ist blitzsauber!", "Nəhəng xalça tərtəmizdir!" } },
+            { "wr.ready", new[] { "Dev halıdan ödülün hazır!", "A giant rug reward is ready!", "Eine Belohnung vom Riesenteppich wartet!", "Nəhəng xalçadan mükafatın hazırdır!" } },
+            { "ach.week1.t", new[] { "Dev Temizlik", "Giant Wash", "Riesenwäsche", "Nəhəng Təmizlik" } },
+            { "ach.week1.d", new[] { "Bir dev halıyı tamamen temizle", "Fully clean a giant rug", "Reinige einen Riesenteppich ganz", "Bir nəhəng xalçanı tam təmizlə" } },
+            { "ach.week4.t", new[] { "Ayın Temizlikçisi", "Washer of the Month", "Wäscher des Monats", "Ayın Təmizləyicisi" } },
+            { "ach.week4.d", new[] { "4 dev halıyı tamamen temizle", "Fully clean 4 giant rugs", "Reinige 4 Riesenteppiche ganz", "4 nəhəng xalçanı tam təmizlə" } },
+            { "shop.free", new[] { "Bedava jeton", "Free coins", "Gratis-Münzen", "Pulsuz jeton" } },
+            { "shop.freeB", new[] { "Kısa bir reklam izle, +{0} jeton al. Bugün kalan: {1}", "Watch a short ad, get +{0} coins. Left today: {1}", "Kurze Werbung ansehen, +{0} Münzen. Heute übrig: {1}", "Qısa reklama bax, +{0} jeton al. Bu gün qalan: {1}" } },
+            { "daily.save", new[] { "Serini kurtar", "Save your streak", "Serie retten", "Seriyanı xilas et" } },
+            { "daily.lost", new[] { "{0} günlük serin kopmak üzere!", "Your {0}-day streak is about to break!", "Deine {0}-Tage-Serie reißt gleich!", "{0} günlük seriyan qırılmaq üzrədir!" } },
+            { "push.t2", new[] { "Pamuk seni özledi 🐾", "Pamuk misses you 🐾", "Pamuk vermisst dich 🐾", "Pamuk sənin üçün darıxır 🐾" } },
+            { "push.t3", new[] { "Halılar tozlandı 🧹", "The rugs got dusty 🧹", "Die Teppiche sind staubig 🧹", "Xalçalar tozlandı 🧹" } },
+            { "push.b3", new[] { "{0}. bölümdeki halı seni bekliyor.", "The rug on level {0} is waiting for you.", "Der Teppich in Level {0} wartet auf dich.", "{0}-ci bölmədəki xalça səni gözləyir." } },
+            { "push.rug", new[] { "Dev halının bitmesine {0} yıldız kaldı.", "{0} more stars to finish the giant rug.", "Noch {0} Sterne bis zum sauberen Riesenteppich.", "Nəhəng xalçanın bitməsinə {0} ulduz qaldı." } },
+            { "push.order", new[] { "{0} siparişini bekliyor: {1} halı kaldı.", "{0} is waiting: {1} rugs to go.", "{0} wartet: noch {1} Teppiche.", "{0} sifarişini gözləyir: {1} xalça qaldı." } },
         };
 
         static readonly string[][] months =
@@ -347,6 +373,10 @@ namespace PirilHali
             new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" },
             new[] { "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember" },
             new[] { "yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr" },
+            new[] { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" },
+            new[] { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" },
+            new[] { "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre" },
+            new[] { "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" },
         };
         static readonly string[][] days =
         {
@@ -354,6 +384,10 @@ namespace PirilHali
             new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" },
             new[] { "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" },
             new[] { "bazar", "bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə" },
+            new[] { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" },
+            new[] { "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi" },
+            new[] { "domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato" },
+            new[] { "domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado" },
         };
 
         // kulturden bagimsiz tarih (iOS'ta kultur verisi kirpilabilir)
@@ -365,6 +399,10 @@ namespace PirilHali
                 case 1: return days[1][dw] + ", " + months[1][m] + " " + d.Day;
                 case 2: return days[2][dw] + ", " + d.Day + ". " + months[2][m];
                 case 3: return d.Day + " " + months[3][m] + ", " + days[3][dw];
+                case 4: return days[4][dw] + ", " + d.Day + " de " + months[4][m];
+                case 5: return days[5][dw] + " " + d.Day + " " + months[5][m];
+                case 6: return days[6][dw] + " " + d.Day + " " + months[6][m];
+                case 7: return days[7][dw] + ", " + d.Day + " de " + months[7][m];
                 default: return d.Day + " " + months[0][m] + " " + days[0][dw];
             }
         }
@@ -378,6 +416,10 @@ namespace PirilHali
                 case 1: return months[1][m] + " " + d.Day;
                 case 2: return d.Day + ". " + months[2][m];
                 case 3: return d.Day + " " + months[3][m];
+                case 4: return d.Day + " de " + months[4][m];
+                case 5: return d.Day + " " + months[5][m];
+                case 6: return d.Day + " " + months[6][m];
+                case 7: return d.Day + " de " + months[7][m];
                 default: return d.Day + " " + months[0][m];
             }
         }
@@ -386,6 +428,7 @@ namespace PirilHali
         {
             if (!t.TryGetValue(key, out var v)) return key;
             int i = Idx;
+            if (i >= 4 && PHLocEk.T.TryGetValue(key, out var e)) return e[i - 4];
             return i < v.Length && !string.IsNullOrEmpty(v[i]) ? v[i] : v[1];
         }
 
