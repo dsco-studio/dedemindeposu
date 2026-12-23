@@ -1,5 +1,5 @@
 """Piril Hali 2.1 magaza gorselleri: ilk kare oyun ani, 'Haftanin Dev Halisi' karesi, 8 dil. Cizim kodu magaza_ph.py'den.
-python3 magaza_ph21.py <ekran_turu_klasoru> <cikti_klasoru> [diller]   (ekranlar: ?adim=magaza|avlu turu)"""
+python3 magaza_ph21.py <ekran_turu_klasoru> <cikti_klasoru> [diller] [ipad]   (ekranlar: ?adim=magaza|avlu turu; son soz "ipad" ise yalniz iPad boyu, ekranlar &boyut=1032x1376 turundan)"""
 import sys, magaza_ph as M
 M.SCENES[:] = [("magaza_oyun1", "", "pamuk_cheer", -4, "R"), ("magaza_oyun2", "", "pamuk_surprise", 4, "L"), ("magaza_dev", "", "pamuk_think", -4, "R"),
                ("magaza_kazan", "", "pamuk_proud", 4, "L"), ("magaza_yolculuk", "", "pamuk_wink", -4, "R"), ("avlu", "", "pamuk_cheer", 4, "L"), ("magaza_album", "", "pamuk_wink", -4, "R")]
@@ -18,8 +18,9 @@ if __name__ == "__main__":
     langs = sys.argv[3].split(",") if len(sys.argv) > 3 else list(M.CAP)
     from concurrent.futures import ProcessPoolExecutor
     def is_(a):
-        l, i, b = a; W, H = {"ios": (1290, 2796), "play": (1080, 1920), "ipad": (2048, 2732)}[b]; M.compose(l, i, W, H).save(f"{M.OUT}/{dict(ios='ios69', play='play', ipad='ipad')[b]}_{l}_{i+1}.jpg", quality=92); return a
-    with ProcessPoolExecutor(2) as h: list(h.map(is_, [(l, i, b) for l in langs for i in range(7) for b in ("ios", "play")]))
+        l, i, b = a; W, H = {"ios": (1290, 2796), "play": (1080, 1920), "ipad": (2064, 2752)}[b]; M.compose(l, i, W, H).save(f"{M.OUT}/{dict(ios='ios69', play='play', ipad='ipad')[b]}_{l}_{i+1}.jpg", quality=92); return a
+    with ProcessPoolExecutor(2) as h: list(h.map(is_, [(l, i, b) for l in langs for i in range(7) for b in (("ipad",) if "ipad" in sys.argv else ("ios", "play"))]))
+    if "ipad" in sys.argv: print("ipad tamam"); sys.exit()
     for l in langs:
         if hasattr(M, "header") and l in getattr(M, "TAG", {l: 1}): M.header(l).save(f"{M.OUT}/play_{l}_one_cikan_1024x500.jpg", quality=94)
         print(l, "tamam")
