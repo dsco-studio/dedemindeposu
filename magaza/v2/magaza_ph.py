@@ -60,8 +60,8 @@ def text_img(s, size, fill_top, fill_bot, stroke):
 def fit_text(s, maxw, size, *a):
     while True:
         t = text_img(s, size, *a)
-        if t.width <= maxw or size < 40: return t
-        size -= 4
+        if t.width <= maxw or size < 18: return t
+        size -= 4 if size > 44 else 1
 
 def phone(shot, w):
     h = round(w * shot.height / shot.width)
@@ -172,13 +172,13 @@ def header(lang, W=1024, H=500):
     logo = Image.open(ART + ("logo_tr" if lang == "tr" else "logo_en") + ".png").convert("RGBA")
     lw = round(W * 0.44); logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
     ls, lp = shadowed(logo, 8, (0, 6), 0.6)
-    lx = round(W * 0.35 - lw / 2); ly = round(H * 0.10)
+    lx = round(W * 0.35 - lw / 2); ly = round(H * (0.045 if lang == "tr" else 0.09))   # tr logosu daha uzun: serit altta kesilmesin
     can.alpha_composite(ls, (lx - lp, ly - lp))
     rib = Image.open(ART + "ui_ribbon_red.png").convert("RGBA")
     rw = round(W * 0.50); rib = rib.resize((rw, round(rib.height * rw / rib.width)), Image.LANCZOS)
     ry = ly + logo.height - round(H * 0.02)
     can.alpha_composite(rib, (round(W * 0.35 - rw / 2), ry))
-    t = fit_text(TAG[lang], rw * 0.62, round(H * 0.075), CREAM, CREAM2, 3)
+    t = fit_text(TAG[lang], rw * 0.71, round(H * 0.075), CREAM, CREAM2, 3)
     can.alpha_composite(t, (round(W * 0.35 - t.width / 2), ry + round(rib.height * 0.434) - (t.height - 10) // 2))
     u = Image.open(ART + "pamuk_cheer.png").convert("RGBA")
     uw = round(W * 0.38); uh = round(u.height * uw / u.width); u = u.resize((uw, uh), Image.LANCZOS)
