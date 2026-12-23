@@ -182,7 +182,7 @@ namespace PirilHali
         Text SmallLabel(Transform parent, string s)
         {
             var t = PHUI.Txt(parent, s, 26, PHColors.Cream, true);
-            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -26), new Vector2(190, 40));
+            PHUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -26), new Vector2(176, 40));
             PHUI.Fit(t, 16);
             var o = t.gameObject.AddComponent<Outline>();
             o.effectColor = new Color(0.12f, 0.06f, 0.03f, 0.85f);
