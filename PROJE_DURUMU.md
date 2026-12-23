@@ -100,6 +100,7 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+- **2026-12-23 10:40 · bulut (gece)** — **Apple: 2.1.0 gönderimi 09:15'te derleme 24 ile yenilendi** (büyük kedili simge + taşma düzeltmeleri), WAITING_FOR_REVIEW. **2.1.1 (Android 6) Play kapalı testine yüklendi; iOS 25 Mac kuyruğunda.** Yeni: **Hikâyeli Halılar** — 22. bölümden sonra her 30 bölümde bir (16 halı) müşterisi, hikâyesi ve kendi kir karışımı olan özel halı (`PHStory`, `Core/PHCarpet.cs`; kart `PHStoryCard`, `UI/PHPanels.cs`; metinler `story.0-15`, 8 dil). Su sınırı botla ayarlanır, ödül zor bölüm kadar. Haritada müşterinin yüzü görünür. Ekran turu 8 dilde temiz.
 - **2026-12-23 09:05 · bulut (gece)** — **2.1.0 (23) 08:27'de Apple incelemesine GÖNDERİLDİ** (yeni mağaza görselleri + videolar, 8 dil). **2.1.1 hazırlığı:** "Büyük yazı" ayarı (`PHBuyuk`, `UI/PHUI.cs`), ikinci oyun müziği `mus_game2` (bölümlere göre dönüşümlü), hap çubuklar (`PHHap`), kurdele yazısı ortada, ayar satırları kutuya sığıyor, Android katmanlı simge (`Editor/PHSimgeAndroid.cs`), Google yedeği yalnız oyun kaydını alıyor (`Editor/PHAdsSetup.cs` → `Yedek()`). Derlemeler: iOS 25, Android 6. **Site:** oyunun sayfası artık https://dsco-studio.github.io/pirilhali/ (eski `/dedemindeposu/` adresi oraya yönlendirir; mağazalardaki eski bağlantılar çalışmaya devam eder).
 
 
