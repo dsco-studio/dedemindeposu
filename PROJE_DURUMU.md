@@ -100,7 +100,7 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
-- **2026-12-24 02:00 · bulut** — Google Ads önizlemesinde ve AdMob'da oyunun adı hâlâ "Dedemin Deposu" (Google'ın App Store kopyası eski; 2.1.0 yayına 24 Ara 00:28'de girdi). Yenilenmesi 7 güne kadar sürebilir; Google Ads desteğine yazmak için Serkan'a soruldu.
+- **2026-12-24 02:00 · bulut** — Google Ads önizlemesinde ve AdMob'da oyunun adı hâlâ "Dedemin Deposu" (Google'ın App Store kopyası eski; 2.1.0 yayına 24 Ara 00:28'de girdi). Yenilenmesi 7 güne kadar sürebilir; Google Ads desteğine yazılmayacak (Serkan 24 Ara 01:38), beklenecek.
 - **2026-12-24 01:45 · bulut** — **App Store 2.1.1 (25) İNCELEMEYE GÖNDERİLDİ** (Serkan 01:14: "diğer işleri de hallet"; WAITING_FOR_REVIEW). **Google Ads bütçesi günde ₺200** oldu (bitiş 26 Aralık). Yeni oynanabilir reklam Google incelemesinde.
 - **2026-12-24 01:25 · bulut** — **2.1.0 App Store'da ONAYLANDI ve YAYINDA** (24 Ara 00:44'te görüldü). **Google Ads AÇILDI** (24651713196): günde ₺100, durum Etkin/Uygun, bitiş **26 Aralık** (Serkan 23 Ara 23:06: "açılması gereken reklamları aç"). Açılış anındaki toplam: ₺206,23 → 3 dönüşüm. **2.1.1 (25) App Store taslağı hazır, GÖNDERİLMEDİ** (Serkan'ın onayı bekleniyor): 9 dil metin, telefon + iPad görselleri ve önizleme `magaza211`, inceleme notu 2.1.1'e göre yazıldı (`dedemindeposu-ios` yayin dalı `metin/not/pirilhali.txt`). Onay gelince: `/tmp/yayin.sh pirilhali gonder`.
   - Sonraki sürüme (2.1.2) kalan: kazandın penceresinde jeton + sayı kutunun ortasında (`PHWin.OrtalaOdul`), kodda hazır, 2.1.1'de yok.
