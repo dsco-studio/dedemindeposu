@@ -222,9 +222,10 @@ namespace PirilHali
             if (board.Def == null || board.C == null) return;
             levelText.text = PHLevels.Title(board.Def, board.LevelNumber);
             bool hard = PHLevels.IsHard(board.Def);
-            hardBadge.gameObject.SetActive(hard);
-            hardText.text = PHLevels.IsVeryHard(board.Def) ? PHLoc2.T("hud.vhard") : PHLoc.T("hud.hard");
-            hardBadge.color = PHLevels.IsVeryHard(board.Def) ? PHColors.TeaDark : PHColors.Tea;
+            bool ozel = board.Def.story >= 0;
+            hardBadge.gameObject.SetActive(hard || ozel);
+            hardText.text = ozel ? PHLoc.T("hud.story") : PHLevels.IsVeryHard(board.Def) ? PHLoc2.T("hud.vhard") : PHLoc.T("hud.hard");
+            hardBadge.color = ozel ? PHColors.Green : PHLevels.IsVeryHard(board.Def) ? PHColors.TeaDark : PHColors.Tea;
             hardBadge.rectTransform.sizeDelta = new Vector2(Mathf.Max(150, hardText.preferredWidth + 40), 44);
 
             int key = board.C.GetHashCode();

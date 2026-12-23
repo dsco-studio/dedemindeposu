@@ -304,3 +304,36 @@ push.t3 | Las alfombras tienen polvo 🧹 | Les tapis ont pris la poussière �
 push.b3 | La alfombra del nivel {0} te espera. | Le tapis du niveau {0} t'attend. | Il tappeto del livello {0} ti aspetta. | O tapete do nível {0} espera você.
 push.rug | Faltan {0} estrellas para la alfombra gigante. | Encore {0} étoiles pour le tapis géant. | Mancano {0} stelle al tappeto gigante. | Faltam {0} estrelas para o tapete gigante.
 push.order | {0} espera su pedido: faltan {1} alfombras. | {0} attend sa commande : encore {1} tapis. | {0} aspetta l'ordine: mancano {1} tappeti. | {0} espera o pedido: faltam {1} tapetes.
+hud.story | ESPECIAL | SPÉCIAL | SPECIALE | ESPECIAL
+story.0.t | La alfombra del jardinero | Le tapis du jardinier | Il tappeto del giardiniere | O tapete do jardineiro
+story.0.b | Botas embarradas y café derramado. El jardinero se sonrojó y nos la trajo. | Des bottes boueuses et un café renversé. Le jardinier a rougi et nous l'a confié. | Stivali infangati e caffè rovesciato. Il giardiniere è arrossito e ce l'ha portato. | Botas enlameadas e café derramado. O jardineiro corou e deixou o tapete com a gente.
+story.1.t | La alfombra de los gatos | Le tapis des chats | Il tappeto dei gatti | O tapete dos gatos
+story.1.b | Tres gatos, un jardín con barro y una taza volcada. ¡Hay pelo por todas partes! | Trois chats, un jardin boueux, une tasse renversée. Il y a des poils partout ! | Tre gatti, un giardino fangoso, una tazza rovesciata. Ci sono peli ovunque! | Três gatos, um jardim com lama e uma xícara virada. Tem pelo por todo lado!
+story.2.t | La alfombra del café | Le tapis du café | Il tappeto del caffè | O tapete da cafeteria
+story.2.b | Veinte años de manchas de café y chicles pegados. El dueño promete que no volverá a pasar. | Vingt ans de taches de café et de chewing-gums collés. Le patron promet : plus jamais. | Vent'anni di macchie di caffè e gomme appiccicate. Il proprietario promette: mai più. | Vinte anos de manchas de café e chicletes grudados. O dono promete: nunca mais.
+story.3.t | La alfombra de los juguetes | Le tapis des jouets | Il tappeto dei giocattoli | O tapete dos brinquedos
+story.3.b | Los juguetes perdidos están bajo el polvo. ¡Y cuidado con los chicles! | Les jouets perdus se cachent sous la poussière. Et attention aux chewing-gums ! | I giocattoli perduti sono sotto la polvere. E attenzione alle gomme! | Os brinquedos perdidos estão sob a poeira. E cuidado com os chicletes!
+story.4.t | La alfombra del sótano | Le tapis de la cave | Il tappeto della cantina | O tapete do porão
+story.4.b | Pasó diez años enrollada. Entró el moho y se llenó de piedrecitas. | Il est resté roulé dix ans. La moisissure et les cailloux s'y sont installés. | È rimasto arrotolato dieci anni. Sono entrati muffa e sassolini. | Ficou dez anos enrolado. Entrou mofo e encheu de pedrinhas.
+story.5.t | La alfombra de la abuela | Le tapis de mamie | Il tappeto della nonna | O tapete da vovó
+story.5.b | Flecos enredados y cositas perdidas. La abuela las quiere todas de vuelta. | Des franges emmêlées, de petits objets perdus. Mamie veut tout récupérer. | Frange annodate e piccoli oggetti perduti. La nonna li rivuole tutti. | Franjas embaraçadas e coisinhas perdidas. A vovó quer tudo de volta.
+story.6.t | La alfombra del pintor | Le tapis du peintre | Il tappeto del pittore | O tapete do pintor
+story.6.b | Pinceles que gotean y pausas para el café. ¡Esta alfombra es casi un cuadro! | Des pinceaux qui gouttent, des pauses café. Ce tapis est presque un tableau ! | Pennelli che gocciolano e pause caffè. Questo tappeto è quasi un quadro! | Pincéis pingando e pausas para o café. Este tapete é quase um quadro!
+story.7.t | La alfombra del baúl | Le tapis du coffre | Il tappeto del baule | O tapete do baú
+story.7.b | Guardada durante años. Vapor para el moho, peine para los flecos. | Gardé des années dans un coffre. Vapeur pour la moisissure, peigne pour les franges. | Chiuso per anni in un baule. Vapore per la muffa, pettine per le frange. | Guardado por anos num baú. Vapor para o mofo, pente para as franjas.
+story.8.t | La alfombra de la caravana | Le tapis de la caravane | Il tappeto della carovana | O tapete da caravana
+story.8.b | Viene de muy lejos: con barro, piedras y un roto. | Il vient de loin : de la boue, des cailloux et une déchirure. | Viene da lontano: fango, sassi e uno strappo. | Veio de longe: com lama, pedras e um rasgo.
+story.9.t | La alfombra de la boda | Le tapis du mariage | Il tappeto delle nozze | O tapete do casamento
+story.9.b | Café derramado, joyas perdidas, piedrecitas de los zapatos. ¡Pero qué boda! | Café renversé, bijoux perdus, cailloux des chaussures. Mais quel mariage ! | Caffè rovesciato, gioielli perduti, sassolini dalle scarpe. Ma che matrimonio! | Café derramado, joias perdidas, pedrinhas dos sapatos. Mas que casamento!
+story.10.t | La alfombra del teatro | Le tapis du théâtre | Il tappeto del teatro | O tapete do teatro
+story.10.b | Pintura del decorado, pelo de peluca y chicles. ¡Esta noche se abre el telón! | Peinture de décor, poils de perruque, chewing-gums. Le rideau se lève ce soir ! | Vernice di scena, peli di parrucca, gomme. Stasera si alza il sipario! | Tinta do cenário, pelo de peruca, chiclete. Hoje à noite a cortina se abre!
+story.11.t | La alfombra del pescador | Le tapis du pêcheur | Il tappeto del pescatore | O tapete do pescador
+story.11.b | Una cabaña húmeda, botas con barro y un anzuelo que la rasgó. | Une cabane humide, des bottes boueuses et un hameçon qui l'a déchiré. | Una capanna umida, stivali infangati e un amo che l'ha strappato. | Uma cabana úmida, botas com lama e um anzol que rasgou o tapete.
+story.12.t | La alfombra del sastre | Le tapis du tailleur | Il tappeto del sarto | O tapete do alfaiate
+story.12.b | Botones perdidos, flecos enredados y unas tijeras que resbalaron. | Boutons perdus, franges emmêlées, et les ciseaux ont glissé. | Bottoni perduti, frange annodate, e le forbici sono scivolate. | Botões perdidos, franjas embaraçadas, e a tesoura escorregou.
+story.13.t | La alfombra de la posada | Le tapis de l'auberge | Il tappeto della locanda | O tapete da pousada
+story.13.b | Cada viajero dejó su huella: barro, café, piedras. Mañana llegan más huéspedes. | Chaque voyageur a laissé sa trace : boue, café, cailloux. Demain, on attend du monde. | Ogni viaggiatore ha lasciato un segno: fango, caffè, sassi. Domani arrivano altri ospiti. | Cada viajante deixou uma marca: lama, café, pedras. Amanhã chegam mais hóspedes.
+story.14.t | La alfombra del taller | Le tapis de l'atelier | Il tappeto della bottega | O tapete da oficina
+story.14.b | Pintura, cola, chicle y un roto. ¿Tirarla? ¡No, la lavamos! | Peinture, colle, chewing-gum et une déchirure. Le jeter ? Non, on le lave ! | Vernice, colla, gomma e uno strappo. Buttarlo? No, lo laviamo! | Tinta, cola, chiclete e um rasgo. Jogar fora? Não, a gente lava!
+story.15.t | La alfombra perdida del palacio | Le tapis perdu du palais | Il tappeto perduto del palazzo | O tapete perdido do palácio
+story.15.b | Apareció cien años después. Moho, un roto, flecos: hace falta paciencia. | Retrouvé après cent ans. Moisissure, déchirure, franges : il faut de la patience. | Ritrovato dopo cent'anni. Muffa, strappo, frange: ci vuole pazienza. | Encontrado após cem anos. Mofo, rasgo, franjas: é preciso paciência.

@@ -99,6 +99,7 @@ namespace PirilHali
                 Step("oyun_dugum", () => { Clean(); app.PlayLevel(170); }),
                 Step("oyun_yirtik", () => { Clean(); app.PlayLevel(260); }),
                 Step("oyun_buyuk", () => { Clean(); app.PlayLevel(468); }),
+                Step("hikaye0", () => { PHSave.level = 22; app.PlayLevel(22); }), Step("hikaye5", () => PHStoryCard.Show(PHLevels.Get(172), null)), Step("hikaye9", () => PHStoryCard.Show(PHLevels.Get(292), null)), Step("hikaye15", () => PHStoryCard.Show(PHLevels.Get(472), null)), Step("oyun_hikaye", () => { Clean(); app.PlayLevel(472); }),
                 Step("buyuk_ayarlar", () => { PHSave.big = true; PHBuyuk.Yenile(); app.OnLanguageChanged(); app.ShowHome(); PHSettings.Show(false); }), Step("buyuk_carsi", () => PHShop.Show()), Step("buyuk_hediye", () => PHGift.Show()), Step("buyuk_dev", () => PHWeekPanel.Show()), Step("buyuk_nasil", () => PHHowTo.Show()), Step("buyuk_gunun", () => PHDailyCard.Show()), Step("buyuk_kazandin", () => PHWin.Show(12, true, 50, 14, 5, 3, null)), Step("buyuk_ana", () => { Clean(); app.ShowHome(); }), Step("buyuk_oyun", () => { Clean(); app.PlayLevel(5); }), Step("buyuk_son", () => { PHSave.big = false; PHBuyuk.Yenile(); app.OnLanguageChanged(); app.ShowHome(); }),
                 Step("su_bitti", () => PHOutOfMoves.Show()),
                 Step("onay", () => PHConfirm.Show(PHLoc2.T("b.bomb.t"), PHLoc2.T("b.bomb.b"), "steambomb", 200, () => { }, () => { })),

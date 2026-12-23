@@ -346,6 +346,7 @@ namespace PirilHali
             OnLevelStarted();
         }
 
+        int hikayeBolum;
         void OnLevelStarted()
         {
             // ogretici yalniz 1. bolumde
@@ -370,6 +371,14 @@ namespace PirilHali
             {
                 Board.InputLocked = true;
                 PHIntroCard.Show(PHIntroCard.Water, () => { PHSave.tutorialDone |= 1 << 20; PHSave.Save(); Board.InputLocked = false; });
+                return;
+            }
+            // 2.1.1: hikayeli hali: musteri halisini anlatir (bolum gecilene kadar oturumda bir kez)
+            if (d.story >= 0 && Board.LevelNumber == PHSave.level && hikayeBolum != Board.LevelNumber)
+            {
+                hikayeBolum = Board.LevelNumber;
+                Board.InputLocked = true;
+                PHStoryCard.Show(d, () => Board.InputLocked = false);
             }
         }
 
@@ -391,7 +400,7 @@ namespace PirilHali
             }
             else
             {
-                reward = TierReward[PHLevels.TierOf(Board.Def)];
+                reward = TierReward[Board.Def.story >= 0 ? 1 : PHLevels.TierOf(Board.Def)];   // hikayeli hali zor bolum kadar kazandirir
                 bonus = WaterBonus(Board.WaterFrac);
                 if (!Board.UsedBoosters) { PHSave.streak++; PHSave.bestStreak = Mathf.Max(PHSave.bestStreak, PHSave.streak); }
                 else PHSave.streak = 0;

@@ -208,6 +208,18 @@ namespace PirilHali
                 pin.pixelsPerUnitMultiplier = 3.2f;
                 PHUI.Place(pin.rectTransform, new Vector2(0.5f, 1), new Vector2(k * RugW * 0.30f, 8), new Vector2(26, 46), new Vector2(0.5f, 1));
             }
+            // hikayeli hali: musterisi halinin kosesinden bakar
+            if (d.story >= 0)
+            {
+                var face = PHUI.Img(holder, "Musteri", PHArt.Circle, PHColors.CreamDark);
+                PHUI.Place(face.rectTransform, new Vector2(0.5f, 1), new Vector2(RugW * 0.5f - 14, -34), new Vector2(84, 84));
+                face.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                var fi = PHUI.Img(face.transform, "Yuz", PHArt.Get(PHStory.Image(d.story)), locked ? new Color(0.45f, 0.47f, 0.5f, 1f) : Color.white);
+                fi.preserveAspect = true;
+                PHUI.Place(fi.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -2), new Vector2(90, 90), new Vector2(0.5f, 0));
+                var fr = PHUI.Img(holder, "Halka", PHArt.Ring, PHColors.Gold);
+                PHUI.Place(fr.rectTransform, new Vector2(0.5f, 1), new Vector2(RugW * 0.5f - 14, -34), new Vector2(94, 94));
+            }
             // numara etiketi
             var tag = PHUI.Img(holder, "Etiket", PHArt.Pill, isNext ? PHColors.Green : hard ? (vhard ? PHColors.TeaDark : PHColors.Tea) : PHColors.A(PHColors.Cream, 0.96f));
             PHUI.Place(tag.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -RugH - 6), new Vector2(132, 58), new Vector2(0.5f, 1));

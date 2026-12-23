@@ -863,7 +863,7 @@ namespace PirilHali
         }
 
         // engel/kir ornegi (kucuk hali parcasi uzerinde) + ok + alet ikonlari
-        static string ObstacleSprite(int kind) => kind switch
+        public static string ObstacleSprite(int kind) => kind switch
         {
             Mech.Dust => "Obj/ob_sand", Mech.Mud => "Obj/ob_sand", Mech.Coffee => "Obj/ob_paint_red", Mech.Hair => "Obj/ob_hair_white",
             Mech.Gum => "Obj/ob_gum_green", Mech.Stubborn => "Obj/ob_paint_red", Mech.Stone => "Obj/ob_stones", Mech.Item => "Obj/it_ring",
@@ -938,6 +938,71 @@ namespace PirilHali
         {
             var arrow = PHUI.Icon(stage, "play", new Vector2(56, 56), PHColors.InkSoft);
             arrow.rectTransform.anchoredPosition = new Vector2(x, 0);
+        }
+    }
+
+    // 2.1.1 Hikayeli hali: musteri, kirli halisi ve kisa hikayesi (bolum basinda)
+    public class PHStoryCard : PHModal
+    {
+        public static void Show(LevelDef d, Action done)
+        {
+            var m = Spawn<PHStoryCard>("HikayeKarti");
+            m.Build(d, done);
+        }
+
+        // kir ornekleri halinin ustunde: konum (hali boyuna oran), buyukluk
+        static readonly Vector3[] Yer = { new Vector3(-0.22f, 0.25f, 132), new Vector3(0.22f, 0.06f, 126), new Vector3(-0.2f, -0.2f, 120), new Vector3(0.2f, -0.31f, 116), new Vector3(0.24f, 0.33f, 96) };
+
+        void Build(LevelDef d, Action done)
+        {
+            int k = d.story;
+            BuildBase(new Vector2(880, 1130), false);
+            var t = Title(PHLoc.T("story." + k + ".t"), -96, 50);
+            PHUI.Ribbon(cardBg.transform, t, true);
+            // sol: kirli hali
+            const float W = 330, H = 412;
+            var sh = PHUI.Img(cardBg.transform, "Golge", PHArt.Shadow, new Color(0, 0, 0, 0.35f));
+            PHUI.Place(sh.rectTransform, new Vector2(0.5f, 1), new Vector2(-196, -402), new Vector2(W + 50, H + 50));
+            var rug = PHUI.Img(cardBg.transform, "Hali", PHArt.Get("Carpets/" + PHCarpetArt.Name(d.carpet)), new Color(0.80f, 0.76f, 0.70f));
+            rug.preserveAspect = true;
+            PHUI.Place(rug.rectTransform, new Vector2(0.5f, 1), new Vector2(-196, -394), new Vector2(W, H));
+            var mix = PHStory.Mix[k];
+            for (int i = 0; i < mix.Length && i < Yer.Length; i++)
+            {
+                var y = Yer[i];
+                if (mix[i] == Mech.Tear)
+                {
+                    var tear = PHUI.Img(rug.transform, "Yirtik", PHArt.Px, new Color(0.10f, 0.08f, 0.08f, 0.92f));
+                    PHUI.Place(tear.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(y.x * W, y.y * H), new Vector2(130, 12));
+                    tear.rectTransform.localRotation = Quaternion.Euler(0, 0, 28);
+                    continue;
+                }
+                var ob = PHUI.Img(rug.transform, "Kir", PHArt.Get(PHIntroCard.ObstacleSprite(mix[i])), Color.white);
+                ob.preserveAspect = true;
+                PHUI.Place(ob.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(y.x * W, y.y * H), new Vector2(y.z, y.z));
+            }
+            // sag: musteri
+            var face = PHUI.Img(cardBg.transform, "Portre", PHArt.Circle, PHColors.CreamDark);
+            PHUI.Place(face.rectTransform, new Vector2(0.5f, 1), new Vector2(196, -384), new Vector2(286, 286));
+            face.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var img = PHUI.Img(face.transform, "Musteri", PHArt.Get(PHStory.Image(k)), Color.white);
+            img.preserveAspect = true;
+            PHUI.Place(img.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -5), new Vector2(302, 302), new Vector2(0.5f, 0));
+            var ring = PHUI.Img(cardBg.transform, "Halka", PHArt.Get("portrait_ring"), Color.white);
+            ring.preserveAspect = true;
+            PHUI.Place(ring.rectTransform, new Vector2(0.5f, 1), new Vector2(196, -384), new Vector2(374, 374));
+            if (!PHSave.reduceMotion) StartCoroutine(PHAnim.Pop(face.transform, 0.5f, 0.3f));
+            // hikaye + bahsis
+            var b = Body(PHLoc.T("story." + k + ".b"), -640, 170, 36);
+            b.alignment = TextAnchor.MiddleCenter;
+            PHUI.Fit(b, 26);
+            var hap = PHUI.Img(cardBg.transform, "Odul", PHArt.Pill, PHColors.CreamDark);
+            PHUI.Place(hap.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -872), new Vector2(250, 84));
+            var c = PHUI.Icon(hap.transform, "coin", new Vector2(76, 76), Color.white);
+            PHUI.Place(c.rectTransform, new Vector2(0, 0.5f), new Vector2(56, 2), new Vector2(76, 76));
+            var amt = PHUI.Txt(hap.transform, "+" + PHApp.TierReward[1], 46, PHColors.Ink, true);
+            PHUI.Stretch(amt.rectTransform, 92, 2, 22, 0);
+            MainButton(PHLoc.T("home.play"), PHColors.Green, PHColors.Cream, 80, 520, () => Close(done));
         }
     }
 

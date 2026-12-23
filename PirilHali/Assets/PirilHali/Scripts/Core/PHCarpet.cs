@@ -35,13 +35,14 @@ namespace PirilHali
         public int n;                // bolum no (gunluk: 0)
         public int seed;
         public int tier;             // 0 kolay, 1 orta, 2 zor, 3 cok zor
-        public string tag = "";      // "", "intro_X", "daily"
+        public string tag = "";      // "", "intro_X", "story", "daily"
         public int carpet;           // hali gorseli sirasi (PHCarpetArt.Names)
         public int water;            // su deposu (litre); 0 = bot ile hesaplanacak
         public int cleanPct = 92;    // temizlik hedefi
         public float[] cover = new float[(int)Lay.Count];   // katman kapsami 0..1 (0 = yok)
         public int gum, stones, items, knots, tears, stubborn;
         public int intro = -1;       // tanitilan mekanik (Mech.*)
+        public int story = -1;       // hikayeli hali sirasi (PHStory)
         public bool HasTool(Tool t) => PHRules.ToolsFor(this).Contains(t);
     }
 
@@ -56,6 +57,36 @@ namespace PirilHali
             for (int i = 0; i < Count; i++) if (level >= IntroAt[i]) k = i + 1;
             return k;
         }
+    }
+
+    // 2.1.1 Hikayeli halilar: 22. bolumden sonra her 30 bolumde bir, musterisi ve kendi kir karisimi olan ozel hali (16 tane)
+    public static class PHStory
+    {
+        public const int First = 22, Every = 30;
+        public static readonly int[][] Mix =
+        {
+            new[] { Mech.Mud, Mech.Coffee },                                              // 22 bahcivan
+            new[] { Mech.Hair, Mech.Mud, Mech.Coffee },                                   // 52 kedili ev
+            new[] { Mech.Coffee, Mech.Stubborn, Mech.Gum },                               // 82 kahvehane
+            new[] { Mech.Gum, Mech.Item, Mech.Mud },                                      // 112 cocuk odasi
+            new[] { Mech.Mold, Mech.Stone, Mech.Hair },                                   // 142 bodrum
+            new[] { Mech.Knot, Mech.Hair, Mech.Item },                                    // 172 anneanne
+            new[] { Mech.Paint, Mech.Stubborn, Mech.Coffee },                             // 202 ressam
+            new[] { Mech.Mold, Mech.Knot, Mech.Stubborn },                                // 232 ceyiz sandigi
+            new[] { Mech.Tear, Mech.Mud, Mech.Stone },                                    // 262 kervan
+            new[] { Mech.Coffee, Mech.Gum, Mech.Item, Mech.Stone },                       // 292 dugun evi
+            new[] { Mech.Paint, Mech.Gum, Mech.Hair },                                    // 322 tiyatro
+            new[] { Mech.Mud, Mech.Mold, Mech.Tear },                                     // 352 balikci
+            new[] { Mech.Tear, Mech.Knot, Mech.Hair, Mech.Item },                         // 382 terzi
+            new[] { Mech.Mud, Mech.Coffee, Mech.Stubborn, Mech.Stone },                   // 412 han
+            new[] { Mech.Paint, Mech.Stubborn, Mech.Gum, Mech.Tear },                     // 442 atolye
+            new[] { Mech.Mold, Mech.Tear, Mech.Knot, Mech.Item, Mech.Stubborn },          // 472 saray
+        };
+        // musteri portreleri: Resources/Art/cust_<no>
+        static readonly int[] cust = { 7, 2, 4, 8, 6, 1, 7, 1, 6, 5, 2, 6, 7, 4, 6, 8 };
+        public static int Count => Mix.Length;
+        public static int Of(int n) { int k = n - First; return k >= 0 && k % Every == 0 && k / Every < Mix.Length ? k / Every : -1; }
+        public static string Image(int story) => "cust_" + cust[story];
     }
 
     public sealed class Carpet
@@ -514,6 +545,10 @@ namespace PirilHali
                     if (!mechs.Contains(m)) mechs.Add(m);
                 }
             }
+
+            // hikayeli hali: karisim musterinin hikayesinden gelir
+            int st = daily || master || intro >= 0 ? -1 : PHStory.Of(n);
+            if (st >= 0) { d.story = st; d.tag = "story"; d.tier = Math.Max(1, d.tier); mechs.Clear(); mechs.Add(Mech.Dust); mechs.AddRange(PHStory.Mix[st]); }
 
             float amt = 0.45f + 0.25f * prog + 0.08f * d.tier;      // kapsam
             if (intro >= 0) amt = Math.Min(amt, 0.5f);
