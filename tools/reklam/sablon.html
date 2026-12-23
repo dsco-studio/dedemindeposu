@@ -289,7 +289,7 @@ function draw(){
   cx.fillStyle = "rgba(255,255,255,0.18)"; rr(118, hy - 10, bwid, 20, 10); cx.fill();
   if (wf > 0) { var gr = cx.createLinearGradient(0, hy - 10, 0, hy + 10); gr.addColorStop(0, wf < 0.25 ? "#FF8A7A" : "#7FD8FF"); gr.addColorStop(1, wf < 0.25 ? "#E0605A" : "#2E9BD6");
     cx.fillStyle = gr; rr(118, hy - 10, Math.max(20, bwid * wf), 20, 10); cx.fill(); }
-  txt("%" + cleanPct + " / %" + TARGET, 392, hy + 1, 22, cleanPct >= TARGET ? "#9CF0E0" : "#ffffff");
+  txt(document.documentElement.lang === "tr" ? "%" + cleanPct + " / %" + TARGET : cleanPct + "% / " + TARGET + "%", 392, hy + 1, 22, cleanPct >= TARGET ? "#9CF0E0" : "#ffffff");
   // hali + golge
   var rug = im[LEVELS[level].rug];
   cx.fillStyle = "rgba(0,0,0,0.30)"; rr(RX + 8, RY + 12, RW, RH, 8); cx.fill();
