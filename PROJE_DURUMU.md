@@ -24,8 +24,6 @@ Aşağıdaki eski bölümler (DD* kodu, DDBuild, hikâye) **1.x içindir**, 2.0'
 - Bilgisayarın sesini açma.
 - Diskte yer az: gereksiz derleme çıktısı ve yedek biriktirme.
 - Her değişiklikten sonra aşağıdaki "Değişiklik günlüğü"nün EN ÜSTÜNE tarih-saat, ne yapıldığı ve değişen dosyalar yazılır.
-- **2026-12-24 01:25 · bulut** — **2.1.0 App Store'da ONAYLANDI ve YAYINDA** (24 Ara 00:44'te görüldü). **Google Ads AÇILDI** (24651713196): günde ₺100, durum Etkin/Uygun, bitiş **26 Aralık** (Serkan 23 Ara 23:06: "açılması gereken reklamları aç"). Açılış anındaki toplam: ₺206,23 → 3 dönüşüm. **2.1.1 (25) App Store taslağı hazır, GÖNDERİLMEDİ** (Serkan'ın onayı bekleniyor): 9 dil metin, telefon + iPad görselleri ve önizleme `magaza211`, inceleme notu 2.1.1'e göre yazıldı (`dedemindeposu-ios` yayin dalı `metin/not/pirilhali.txt`). Onay gelince: `/tmp/yayin.sh pirilhali gonder`.
-  - Sonraki sürüme (2.1.2) kalan: kazandın penceresinde jeton + sayı kutunun ortasında (`PHWin.OrtalaOdul`), kodda hazır, 2.1.1'de yok.
 
 ## Klasör yapısı
 - `C:\Dedemin Deposu\` — dış klasör (bu dosya burada)
@@ -102,6 +100,8 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+- **2026-12-24 01:25 · bulut** — **2.1.0 App Store'da ONAYLANDI ve YAYINDA** (24 Ara 00:44'te görüldü). **Google Ads AÇILDI** (24651713196): günde ₺100, durum Etkin/Uygun, bitiş **26 Aralık** (Serkan 23 Ara 23:06: "açılması gereken reklamları aç"). Açılış anındaki toplam: ₺206,23 → 3 dönüşüm. **2.1.1 (25) App Store taslağı hazır, GÖNDERİLMEDİ** (Serkan'ın onayı bekleniyor): 9 dil metin, telefon + iPad görselleri ve önizleme `magaza211`, inceleme notu 2.1.1'e göre yazıldı (`dedemindeposu-ios` yayin dalı `metin/not/pirilhali.txt`). Onay gelince: `/tmp/yayin.sh pirilhali gonder`.
+  - Sonraki sürüme (2.1.2) kalan: kazandın penceresinde jeton + sayı kutunun ortasında (`PHWin.OrtalaOdul`), kodda hazır, 2.1.1'de yok.
 - **23 Ara 2026 22:50 (bulut)** — **Google Ads reklamı yenilendi, kampanya KAPALI** (24651713196, grup 203996654138): eski 17 görsel çıkarıldı, 15 yeni görsel + 4 video eklendi (önceden video yoktu), oynanabilir reklam yenisiyle değişti (`pirilhali_oynanabilir_tr_v2.zip`); reklam gücü İyi. 2.1.0 App Store'da onaylanınca açılması Serkan'a sorulacak. Yatay görsellerde halı artık kesilmiyor (`cayocagi/tools/reklam_tum/reklam.py`).
   YouTube (@dscostudio, herkese açık): tr yatay 8LaQqsIUa6o, en yatay a0lyWcd2dmw, tr dikey 71NNhWm88T4, en dikey NNlFR1GJzBs; reklam için liste dışı kare MxYZf7DpBLI, 4:5 OIdlwnskUpQ. Play sayfasına tanıtım videosu eklendi (TR + 8 dil). iOS 2.1.1 (25) TestFlight'ta hazır.
 - **2026-12-23 18:20 · bulut** — **2.1.1 (Android 9) Play kapalı testinde (17:58)**, rozet bildirimi düzeltmesiyle; iOS 25 aynı kodla yeniden derlendi (Mac kuyruğunda). **Videolar yeniden kuruldu** (8 reklam + 2 App Store önizlemesi): her yazı kendi sahnesinde, "Her halının bir hikâyesi var" sahnesi eklendi, bildirim yok (cayocagi `videolar`, önizlemeler `magaza211`). Apple: 2.1.0 WAITING_FOR_REVIEW.
