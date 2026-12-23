@@ -715,6 +715,8 @@ namespace PirilHali
             y -= step;
             Toggle(PHLoc.T("set.motion"), "motion", y, () => PHSave.reduceMotion, v => { PHSave.reduceMotion = v; });
             y -= step;
+            Toggle(PHLoc.T("set.big"), "book", y, () => PHSave.big, v => { PHSave.big = v; PHSave.Save(); PHBuyuk.Yenile(); PHApp.I.OnLanguageChanged(); Close(() => Show(fromGame)); });
+            y -= step;
             Toggle(PHLoc.T("set.remind"), "daily", y, () => PHSave.remind, v => { PHSave.remind = v; PHPush.OnSettingChanged(v); });
             y -= step;
             Row(PHLoc.T("set.lang"), "globe", y, PHLoc.T("set.langName"), () =>

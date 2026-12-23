@@ -218,6 +218,7 @@ T = {
 "set.music": ["Müzik", "Music", "Musik", "Musiqi"],
 "set.haptics": ["Titreşim", "Haptics", "Vibration", "Vibrasiya"],
 "set.motion": ["Hareketi azalt", "Reduce motion", "Bewegung reduzieren", "Hərəkəti azalt"],
+"set.big": ["Büyük yazı", "Larger text", "Größere Schrift", "Böyük yazı"],
 "set.remind": ["Günlük hatırlatma", "Daily reminder", "Tägliche Erinnerung", "Gündəlik xatırlatma"],
 "set.lang": ["Dil", "Language", "Sprache", "Dil"],
 "set.langName": ["Türkçe", "English", "Deutsch", "Azərbaycan"],

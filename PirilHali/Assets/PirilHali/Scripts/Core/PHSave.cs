@@ -26,6 +26,7 @@ namespace PirilHali
         public static string ach = "";        // kazanilan rozetler (virgullu id)
         public static long savedAt;
         public static bool reduceMotion;
+        public static bool big;                // buyuk yazi
         // istatistikler
         public static int stCarpets, stGum, stItems, stStones, stKnots, stTears, stStubborn, stHints, stDaily, stSeconds, stPerfect;
         public static int bookSeen;           // okunmus album kartlari (bit)
@@ -180,7 +181,7 @@ namespace PirilHali
             sfx = I("sfx", 1) == 1;
             music = I("mus", 1) == 1;
             haptics = I("hap", 1) == 1;
-            reduceMotion = I("rm", PHPlatform.SystemReduceMotion() ? 1 : 0) == 1;
+            reduceMotion = I("rm", PHPlatform.SystemReduceMotion() ? 1 : 0) == 1; big = I("big") == 1;
             lang = PlayerPrefs.GetString(P + "lang", PHLoc.SystemLang());
             tutorialDone = I("tut"); levelsPlayed = I("played"); bestStreak = I("best"); streak = I("streak");
             dailyLast = I("dLast"); dailyStreak = I("dStreak"); dailyBest = I("dBest");
@@ -220,7 +221,7 @@ namespace PirilHali
             S("rated", rated); S("miles", milestones); S("noAds", noAds ? 1 : 0); S("inter", interCount);
             PlayerPrefs.SetString(P + "ach", ach);
             PlayerPrefs.SetString(P + "savedAt", savedAt.ToString());
-            S("rm", reduceMotion ? 1 : 0);
+            S("rm", reduceMotion ? 1 : 0); S("big", big ? 1 : 0);
             S("sCarp", stCarpets); S("sGum", stGum); S("sItem", stItems); S("sStone", stStones); S("sKnot", stKnots); S("sTear", stTears);
             S("sStub", stStubborn); S("sHint", stHints); S("sDaily", stDaily); S("sSec", stSeconds); S("sPerf", stPerfect);
             S("book", bookSeen); S("album", album); S("decor", decor); S("items", itemsSeen);
@@ -234,14 +235,14 @@ namespace PirilHali
         public static void ResetProgress()
         {
             string keepLang = lang;
-            bool s = sfx, h = haptics, m = music, rm = reduceMotion, na = noAds;
+            bool s = sfx, h = haptics, m = music, rm = reduceMotion, na = noAds, bg = big;
             foreach (var k in new[] { "level", "coins", "tut", "played", "best", "streak", "dLast", "dStreak", "dBest", "stars", "rated", "miles", "inter", "ach",
                                       "sCarp", "sGum", "sItem", "sStone", "sKnot", "sTear", "sStub", "sHint", "sDaily", "sSec", "sPerf",
                                       "book", "album", "decor", "items", "v2", "jrny", "bWide", "bBomb", "bWater", "bMag", "bSWat", "bSWid", "gDay", "gLast", "wkKey", "wkStars", "wkClaim", "wkSeen", "sWeek", "adDay", "adCnt" })
                 PlayerPrefs.DeleteKey(P + k);
             Load(false);
             totalStarsCache = -1;
-            lang = keepLang; sfx = s; haptics = h; music = m; reduceMotion = rm; noAds = na;
+            lang = keepLang; sfx = s; haptics = h; music = m; reduceMotion = rm; noAds = na; big = bg;
             Save();
             PushCloud();
         }

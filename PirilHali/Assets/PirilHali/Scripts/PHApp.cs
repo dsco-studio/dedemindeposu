@@ -303,7 +303,7 @@ namespace PirilHali
 
         public void Play()
         {
-            PHAudio.SetGameMusic(true);
+            PHAudio.SetMusic(1 + PHSave.level % 2);   // iki oyun parcasi bolum bolum degisir
             home.Hide();
             Hud.SetVisible(true);
             Board.LoadLevel(PHSave.level);       // hali dusme animasyonuyla gelir
@@ -417,6 +417,7 @@ namespace PirilHali
             {
                 System.Action go0 = () => Board.NextLevel(next, () =>
                 {
+                    PHAudio.SetMusic(1 + next % 2);
                     Board.InputLocked = false;
                     Hud.Refresh();
                     OnLevelStarted();
@@ -451,7 +452,7 @@ namespace PirilHali
         // bolum haritasindan secilen bolum (bitmis bolum = tekrar oynama)
         public void PlayLevel(int n)
         {
-            PHAudio.SetGameMusic(true);
+            PHAudio.SetMusic(1 + n % 2);
             home.Hide();
             Hud.SetVisible(true);
             Board.LoadLevel(n);

@@ -10,14 +10,15 @@ namespace PirilHali
         readonly List<AudioSource> pool = new List<AudioSource>();
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         AudioSource amb;
-        // muzik: parcalar sirayla (her biri Loops kez), aralarinda capraz gecis
+        // muzik: ekrana gore parca, aralarinda capraz gecis
         readonly AudioSource[] mus = new AudioSource[2];
         readonly float[] musW = { 1f, 0f };
-        static readonly string[] Tracks = { "mus_menu", "mus_game" };   // v2.0 Piril Hali: menu / oyun
-        const int Loops = 2;
+        static readonly string[] Tracks = { "mus_menu", "mus_game", "mus_game2" };   // 0 menu, 1 ve 2 oyun (bolum bolum degisir)
         const float XFade = 1.6f;
-        int cur;
-        float curTime, musVol;
+        int cur;                             // calan kaynak
+        readonly int[] parca = { 0, 1 };     // kaynaklara yuklu parcalar
+        int istenen;                         // calmasi istenen parca
+        float musVol;
         bool xfading;
         float duck = 1f;          // kazanma muzigi calarken muzik kisilir
         int next;
@@ -86,13 +87,13 @@ namespace PirilHali
         public static void DebugNextTrack()
         {
             if (I == null) return;
-            I.gameMode = !I.gameMode;
+            I.istenen = (I.istenen + 1) % Tracks.Length;
         }
 
-        bool gameMode;
-        public static void SetGameMusic(bool game) { if (I != null) I.gameMode = game; }
+        public static void SetGameMusic(bool game) => SetMusic(game ? 1 : 0);
+        public static void SetMusic(int k) { if (I != null) I.istenen = Mathf.Clamp(k, 0, Tracks.Length - 1); }
 
-        public static string NowPlaying => I == null ? "" : Tracks[I.cur] + (I.xfading ? " -> " + Tracks[1 - I.cur] : "");
+        public static string NowPlaying => I == null ? "" : Tracks[I.parca[I.cur]] + (I.xfading ? " -> " + Tracks[I.parca[1 - I.cur]] : "");
 
         public static void Duck(float seconds)
         {
@@ -116,9 +117,10 @@ namespace PirilHali
                 if (!a.isPlaying) a.Play();
                 if (xfading && !mus[nx].isPlaying) mus[nx].Play();
                 // v2.0: menude menu parcasi, oyunda oyun parcasi (yumusak gecis)
-                int want = gameMode ? 1 : 0;
-                if (!xfading && want != cur && mus[nx].clip != null)
+                if (!xfading && istenen != parca[cur])
                 {
+                    if (parca[nx] != istenen) { parca[nx] = istenen; mus[nx].clip = Resources.Load<AudioClip>("Audio/" + Tracks[istenen]); }
+                    if (mus[nx].clip == null) { istenen = parca[cur]; return; }
                     xfading = true;
                     mus[nx].time = 0f;
                     mus[nx].Play();

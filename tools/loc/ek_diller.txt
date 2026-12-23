@@ -215,6 +215,7 @@ set.sfx | Efectos de sonido | Effets sonores | Effetti sonori | Efeitos sonoros
 set.music | Música | Musique | Musica | Música
 set.haptics | Vibración | Vibrations | Vibrazione | Vibração
 set.motion | Reducir movimiento | Réduire les animations | Riduci movimento | Reduzir movimento
+set.big | Texto grande | Grands caractères | Testo grande | Texto maior
 set.remind | Recordatorio diario | Rappel quotidien | Promemoria giornaliero | Lembrete diário
 set.lang | Idioma | Langue | Lingua | Idioma
 set.langName | Español | Français | Italiano | Português

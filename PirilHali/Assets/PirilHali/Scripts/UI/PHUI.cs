@@ -60,6 +60,7 @@ namespace PirilHali
             tx.horizontalOverflow = HorizontalWrapMode.Wrap;
             tx.verticalOverflow = VerticalWrapMode.Overflow;
             tx.lineSpacing = 1.05f;
+            if (size >= 14 && size <= 44) { rt.gameObject.AddComponent<PHBuyuk>().taban = size; if (PHSave.big) tx.fontSize = Mathf.RoundToInt(size * 1.16f); }
             return tx;
         }
 
@@ -427,6 +428,33 @@ namespace PirilHali
             yield return PHTime.Wait(seconds);
             yield return PHAnim.Run(0.25f, t => g.alpha = 1f - t);
             co = null;
+        }
+    }
+
+    // Buyuk yazi secenegi: kucuk yazilar %16 buyur; kutusu yetmezse eski boyuna kadar kuculur (tasma olmaz).
+    // Ayar degisince acik ekrandaki yazilar da hemen yenilenir (Yenile).
+    public class PHBuyuk : MonoBehaviour
+    {
+        const float Kat = 1.16f;
+        static readonly System.Collections.Generic.HashSet<PHBuyuk> hepsi = new System.Collections.Generic.HashSet<PHBuyuk>();
+        public int taban; bool buyudu, sigdirdi;
+        public static void Yenile() { foreach (var b in hepsi) if (b != null) b.enabled = true; }
+        void Awake() { hepsi.Add(this); buyudu = PHSave.big; }
+        void OnDestroy() => hepsi.Remove(this);
+
+        void LateUpdate()
+        {
+            enabled = false; var t = GetComponent<Text>(); if (t == null) return;
+            if (buyudu != PHSave.big)
+            {
+                buyudu = PHSave.big; float k = buyudu ? Kat : 1f / Kat;
+                if (sigdirdi) { t.resizeTextForBestFit = false; t.verticalOverflow = VerticalWrapMode.Overflow; sigdirdi = false; }
+                if (t.resizeTextForBestFit) t.resizeTextMaxSize = Mathf.RoundToInt(t.resizeTextMaxSize * k); else t.fontSize = Mathf.RoundToInt(t.fontSize * k);
+            }
+            if (!buyudu || t.resizeTextForBestFit) return;
+            var r = t.rectTransform.rect; if (r.width < 24 || r.height < 14) return; if (t.preferredWidth <= r.width && t.preferredHeight <= r.height + 6) return;
+            t.resizeTextForBestFit = true; t.resizeTextMaxSize = t.fontSize; t.resizeTextMinSize = Mathf.Max(12, taban - 6);
+            if (t.verticalOverflow == VerticalWrapMode.Overflow) { t.verticalOverflow = VerticalWrapMode.Truncate; sigdirdi = true; }
         }
     }
 }

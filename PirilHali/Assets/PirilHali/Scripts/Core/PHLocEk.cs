@@ -224,6 +224,7 @@ namespace PirilHali
             { "set.music", new[] { "Música", "Musique", "Musica", "Música" } },
             { "set.haptics", new[] { "Vibración", "Vibrations", "Vibrazione", "Vibração" } },
             { "set.motion", new[] { "Reducir movimiento", "Réduire les animations", "Riduci movimento", "Reduzir movimento" } },
+            { "set.big", new[] { "Texto grande", "Grands caractères", "Testo grande", "Texto maior" } },
             { "set.remind", new[] { "Recordatorio diario", "Rappel quotidien", "Promemoria giornaliero", "Lembrete diário" } },
             { "set.lang", new[] { "Idioma", "Langue", "Lingua", "Idioma" } },
             { "set.langName", new[] { "Español", "Français", "Italiano", "Português" } },

@@ -277,6 +277,7 @@ namespace PirilHali
             { "set.music", new[] { "Müzik", "Music", "Musik", "Musiqi" } },
             { "set.haptics", new[] { "Titreşim", "Haptics", "Vibration", "Vibrasiya" } },
             { "set.motion", new[] { "Hareketi azalt", "Reduce motion", "Bewegung reduzieren", "Hərəkəti azalt" } },
+            { "set.big", new[] { "Büyük yazı", "Larger text", "Größere Schrift", "Böyük yazı" } },
             { "set.remind", new[] { "Günlük hatırlatma", "Daily reminder", "Tägliche Erinnerung", "Gündəlik xatırlatma" } },
             { "set.lang", new[] { "Dil", "Language", "Sprache", "Dil" } },
             { "set.langName", new[] { "Türkçe", "English", "Deutsch", "Azərbaycan" } },
