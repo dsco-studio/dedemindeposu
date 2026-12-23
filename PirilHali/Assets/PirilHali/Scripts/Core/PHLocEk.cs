@@ -259,7 +259,7 @@ namespace PirilHali
             { "st.time", new[] { "Tiempo de juego", "Temps de jeu", "Tempo di gioco", "Tempo de jogo" } },
             { "st.hm", new[] { "{0} h {1} min", "{0} h {1} min", "{0} h {1} min", "{0} h {1} min" } },
             { "st.m", new[] { "{0} min", "{0} min", "{0} min", "{0} min" } },
-            { "share.btn", new[] { "Compartir", "Partager", "Condividi", "Compartilhar" } },
+            { "share.btn", new[] { "Compartir", "Partager", "Condividi", "Enviar" } },
             { "share.copied", new[] { "Resultado copiado", "Résultat copié", "Risultato copiato", "Resultado copiado" } },
             { "share.days", new[] { "{0} días", "{0} jours", "{0} giorni", "{0} dias" } },
             { "share.moves", new[] { "{0} pasadas", "{0} passages", "{0} passate", "{0} passadas" } },

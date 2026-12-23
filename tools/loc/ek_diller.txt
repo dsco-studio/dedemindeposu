@@ -250,7 +250,7 @@ st.badges | Insignias | Badges | Distintivi | Medalhas
 st.time | Tiempo de juego | Temps de jeu | Tempo di gioco | Tempo de jogo
 st.hm | {0} h {1} min | {0} h {1} min | {0} h {1} min | {0} h {1} min
 st.m | {0} min | {0} min | {0} min | {0} min
-share.btn | Compartir | Partager | Condividi | Compartilhar
+share.btn | Compartir | Partager | Condividi | Enviar
 share.copied | Resultado copiado | Résultat copié | Risultato copiato | Resultado copiado
 share.days | {0} días | {0} jours | {0} giorni | {0} dias
 share.moves | {0} pasadas | {0} passages | {0} passate | {0} passadas
