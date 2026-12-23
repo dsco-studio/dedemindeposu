@@ -24,6 +24,8 @@ Aşağıdaki eski bölümler (DD* kodu, DDBuild, hikâye) **1.x içindir**, 2.0'
 - Bilgisayarın sesini açma.
 - Diskte yer az: gereksiz derleme çıktısı ve yedek biriktirme.
 - Her değişiklikten sonra aşağıdaki "Değişiklik günlüğü"nün EN ÜSTÜNE tarih-saat, ne yapıldığı ve değişen dosyalar yazılır.
+- **2026-12-24 01:25 · bulut** — **2.1.0 App Store'da ONAYLANDI ve YAYINDA** (24 Ara 00:44'te görüldü). **Google Ads AÇILDI** (24651713196): günde ₺100, durum Etkin/Uygun, bitiş **26 Aralık** (Serkan 23 Ara 23:06: "açılması gereken reklamları aç"). Açılış anındaki toplam: ₺206,23 → 3 dönüşüm. **2.1.1 (25) App Store taslağı hazır, GÖNDERİLMEDİ** (Serkan'ın onayı bekleniyor): 9 dil metin, telefon + iPad görselleri ve önizleme `magaza211`, inceleme notu 2.1.1'e göre yazıldı (`dedemindeposu-ios` yayin dalı `metin/not/pirilhali.txt`). Onay gelince: `/tmp/yayin.sh pirilhali gonder`.
+  - Sonraki sürüme (2.1.2) kalan: kazandın penceresinde jeton + sayı kutunun ortasında (`PHWin.OrtalaOdul`), kodda hazır, 2.1.1'de yok.
 
 ## Klasör yapısı
 - `C:\Dedemin Deposu\` — dış klasör (bu dosya burada)
