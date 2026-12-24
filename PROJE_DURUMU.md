@@ -101,6 +101,14 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+### 24 Ara 2026, 07:30 — bulut oturumu — 3.0 ince ayar (dal `v3`)
+- **Avlu catisi:** `sacak_kiremit` ters donuktu (kiremitlerin yalniz kenari ince cizgi gibi gorunuyordu); tumsek kiremitler, kalin on agiz ve mahya ile yeniden (`tools/art/model/avlu.py`).
+- **Centikli iPhone:** sahne guvenli alana gore yerlesiyor: `UI/PHKenar.cs`, `PHDunya.Hesapla` (bolum ve ip gorunumu), firca dinlenme yeri, bildirim yeri. Deneme: `?test=1` + `kenar 69 40`.
+- **Golgelendirici:** butun `pow` cagrilari `gpow`/`kare` (tabani hep arti): Apple ekran kartinda siyah nokta riski kalkti (`tools/art/golge/cevir.py`).
+- `amb_avlu` ugultusunda tekrar eden kus sesi 4 dB yumusatildi. 15 bolumluk bellek olcumu: artis yok (143-144 MB sabit).
+- **Deneme sayfasi:** https://dsco-studio.github.io/deneme3/ (yalniz Serkan; aramaya kapali). iPhone kurulumu: `dedemindeposu-ios` dali `kur-hali`, surum `adhoc-hali`.
+- 3.0 surum notlari (9 dil) hazir ama GONDERILMEDI: `/home/claude/yayin/metin/sonraki/pirilhali_3.0.0.json`.
+
 ### 24 Ara 2026, 06:00 — bulut oturumu — **3.0: gerçek 3B avlu ve halı** (dal `v3`, `main` 2.1.x için duruyor)
 Kullanıcı isteği (24 Ara 02:39/02:46): "Pati Vapuru seviyesine çıkar, sabaha kadar gerekeni değiştir." **Mağazaya GÖNDERİLMEDİ; önce kullanıcı deneyecek.** Bölümler, ilerleme, satın almalar aynı (`main` dalına 3.0 taşınmadan `dedemindeposu-ios` main'ine DOKUNMA).
 - **Sahne:** `Scripts/Gor/PHDunya.cs` (avlu, kamera, ışık), `PHHaliG.cs` (halı: ilmek, kir katmanları, köpük-su izi benzetimi `PHIz.shader`, havın yatması, rulo, ipte asılı hali), `PHAletG.cs` (3B aletler, killar ters yöne yatar), `PHPamuk.cs` (kedi: bakar, zıplar, silkelenir), `PHEfekt.cs`. `Game/PHBoard.cs` kuralları değişmeden 3B'ye bağlandı.
