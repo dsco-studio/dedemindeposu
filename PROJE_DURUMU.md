@@ -100,6 +100,19 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+
+### 24 Ara 2026, 06:00 — bulut oturumu — **3.0: gerçek 3B avlu ve halı** (dal `v3`, `main` 2.1.x için duruyor)
+Kullanıcı isteği (24 Ara 02:39/02:46): "Pati Vapuru seviyesine çıkar, sabaha kadar gerekeni değiştir." **Mağazaya GÖNDERİLMEDİ; önce kullanıcı deneyecek.** Bölümler, ilerleme, satın almalar aynı (`main` dalına 3.0 taşınmadan `dedemindeposu-ios` main'ine DOKUNMA).
+- **Sahne:** `Scripts/Gor/PHDunya.cs` (avlu, kamera, ışık), `PHHaliG.cs` (halı: ilmek, kir katmanları, köpük-su izi benzetimi `PHIz.shader`, havın yatması, rulo, ipte asılı hali), `PHAletG.cs` (3B aletler, killar ters yöne yatar), `PHPamuk.cs` (kedi: bakar, zıplar, silkelenir), `PHEfekt.cs`. `Game/PHBoard.cs` kuralları değişmeden 3B'ye bağlandı.
+- **Final:** hedef tamamlanınca köpük coşar, hortum şerit şerit durular (parmağını gezdiren oyuncu hortumu yönetir), halı parlar, sarılır, duvardaki ipe asılıp sallanır; kazanma kartı altta.
+- **Köpük:** fırçanın ardında birikir, 1,5–2 sn'de söner, altından temiz halı çıkar (`KopukErime`, `Damga` kalınlık hedefi). Toz artık kırıntılı ve tekrarsız.
+- **Öğretici:** parmak işareti + 3B fırça birlikte gösterir. Küçük yazıların arkasında koyu zemin (`PHUI.Zeminle`).
+- **Ses:** sürekli fırça/hortum/buhar/rulo/köpük döngüleri (parmak hızına göre), avlu ortamı, miyav/balon/fış sesleri (~119 kredi). `tools/ses3`.
+- Eski 2B arka planlar `tools/art/eski_2b/`. Bak: modeller `tools/art/model`, gölgelendiriciler `tools/art/golge` (`cevir.py`).
+- **Yerel deneme (Unity'siz makinede):** `v3-webgl` dalını klonla → `node tools/ci/kare.js <klasör> <senaryo.json>` (sanal saat, kare kare; `?test=1` ile `["komut","bolum 24"]` gibi komutlar, komut listesi `Systems/PHTest.cs`) ya da `node tools/ci/tur.js <klasör> <çıkış> '<adım regex>' 390x844 tr 2` (ekran turu). Görüntüleri `tools/ci/pano.py` birleştirir.
+- **Telefon tarayıcısı için derleme:** `-f 'inputs[ek]=astc'` (iPhone DXT açamaz, ASTC şart). Test sayfaları: site deposunda `deneme3/`.
+- **Akıcılık bekçisi** `Systems/PHAkici.cs`: kare hızı düşükse çizim çözünürlüğünü kademe kademe indirir (test/video kipinde kapalı).
+- **Bekleyen:** kullanıcı denemesi → beğenirse mağaza görselleri + gönderim (sormadan gönderme). Tanıtım videosu 3.0 ile yenilenecek; `video_ses.py` `VDON|` döngülerini henüz karıştırmıyor.
 - **2026-12-24 02:00 · bulut** — Google Ads önizlemesinde ve AdMob'da oyunun adı hâlâ "Dedemin Deposu" (Google'ın App Store kopyası eski; 2.1.0 yayına 24 Ara 00:28'de girdi). Yenilenmesi 7 güne kadar sürebilir; Google Ads desteğine yazılmayacak (Serkan 24 Ara 01:38), beklenecek.
 - **2026-12-24 01:45 · bulut** — **App Store 2.1.1 (25) İNCELEMEYE GÖNDERİLDİ** (Serkan 01:14: "diğer işleri de hallet"; WAITING_FOR_REVIEW). **Google Ads bütçesi günde ₺200** oldu (bitiş 26 Aralık). Yeni oynanabilir reklam Google incelemesinde.
 - **2026-12-24 01:25 · bulut** — **2.1.0 App Store'da ONAYLANDI ve YAYINDA** (24 Ara 00:44'te görüldü). **Google Ads AÇILDI** (24651713196): günde ₺100, durum Etkin/Uygun, bitiş **26 Aralık** (Serkan 23 Ara 23:06: "açılması gereken reklamları aç"). Açılış anındaki toplam: ₺206,23 → 3 dönüşüm. **2.1.1 (25) App Store taslağı hazır, GÖNDERİLMEDİ** (Serkan'ın onayı bekleniyor): 9 dil metin, telefon + iPad görselleri ve önizleme `magaza211`, inceleme notu 2.1.1'e göre yazıldı (`dedemindeposu-ios` yayin dalı `metin/not/pirilhali.txt`). Onay gelince: `/tmp/yayin.sh pirilhali gonder`.
