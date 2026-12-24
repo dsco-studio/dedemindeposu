@@ -101,6 +101,10 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+### 24 Ara 2026, 09:10 — bulut oturumu — Kedi tüyü (dal `v3`)
+- Turuncu tüy lekesi keçe gibi düz görünüyordu: teller büyütüldü, tek tek seçiliyor, alttakiler gölgede kalıyor (`tools/art/golge/hali.glsl` → `Resources/Shader/PHHali.shader`). Yalnız görünüm; temizlenme hesabı aynı.
+- Deneme sayfasındaki tarayıcı sürümü WebGL 78 ile yenilendi. iPhone paketi 3.0.0 (34) Mac sırasında (`dedemindeposu-ios` dalı `kur-hali`); hazır olana kadar sayfada (31) kurulu kalır (tek fark: tüy görünümü + ilk bölümdeki yazı).
+
 ### 24 Ara 2026, 07:30 — bulut oturumu — 3.0 ince ayar (dal `v3`)
 - **Avlu catisi:** `sacak_kiremit` ters donuktu (kiremitlerin yalniz kenari ince cizgi gibi gorunuyordu); tumsek kiremitler, kalin on agiz ve mahya ile yeniden (`tools/art/model/avlu.py`).
 - **Centikli iPhone:** sahne guvenli alana gore yerlesiyor: `UI/PHKenar.cs`, `PHDunya.Hesapla` (bolum ve ip gorunumu), firca dinlenme yeri, bildirim yeri. Deneme: `?test=1` + `kenar 69 40`.
