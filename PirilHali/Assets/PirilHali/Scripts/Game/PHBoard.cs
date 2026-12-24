@@ -382,7 +382,7 @@ namespace PirilHali
                 float dt = Mathf.Min(Time.deltaTime, .05f); var p = Pointer.current; bool bas = p != null && p.press.isPressed; if (bas) { var w = dunya.Zemin(p.position.ReadValue()); if (Mathf.Abs(w.x) < 4.6f && Mathf.Abs(w.z) < 6.2f) { h = w; el += dt; if (el < 1.4f) t -= dt * .55f; } }
                 else { float k = Mathf.Clamp01(t / sure); h = new Vector3(Mathf.Sin(k * Mathf.PI * 6.5f - 1.2f) * 3.3f, Ust, Mathf.Lerp(5.1f, -5.2f, k)); }
                 t += dt; alet.Guncelle("hortum", h, true, true, dt); var y = alet.Yer; int n = Mathf.Clamp(Mathf.CeilToInt((y - son).magnitude / .45f), 1, 8); for (int i = 1; i <= n; i++) hali.Damga(Vector3.Lerp(son, y, i / (float)n), 1.75f, -.93f, .8f, .08f, .5f); son = y; efT += dt; if (efT > .03f) { efT = 0; PHEfekt.Damla(y, 3, new Color(.92f, .98f, 1, .95f), .25f, 2.9f, .15f); PHEfekt.KopukPuf(y, 1, .7f, .24f, 2.4f); if (UnityEngine.Random.value < .3f) PHEfekt.Balon(y, 1, .7f, .3f); }
-                ses -= dt; if (ses <= 0) { ses = .42f; PHAudio.Play("sfx_hortum", .75f, .05f); PHHaptics.Play(PHHaptics.Kind.Light); } pamuk.Bak = y; yield return null;
+                PHAudio.Surdur("loop_hortum", .8f, 1.02f + .05f * Mathf.Sin(t * 5)); PHAudio.Surdur("loop_kopuk", .3f); ses -= dt; if (ses <= 0) { ses = .42f; PHHaptics.Play(PHHaptics.Kind.Light); } pamuk.Bak = y; yield return null;
             }
             for (int j = 0; j < 9; j++) for (int i = 0; i < 6; i++) hali.Damga(new Vector3((i + .5f) / 6 * HW - HW / 2, Ust, (j + .5f) / 9 * HL - HL / 2), 1.3f, -.6f, .05f, 0, .3f); alet.Guncelle("hortum", h, true, false, .016f); if ((alet.Yer - new Vector3(3.3f, 0, 7)).magnitude < 4) pamuk.Silkelen();
         }

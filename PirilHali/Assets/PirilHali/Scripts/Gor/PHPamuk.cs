@@ -29,7 +29,7 @@ namespace PirilHali
         }
         // su sicradi: hizli silkelenme
         public void Silkelen() { if (is_ != null || PHSave.reduceMotion) return; Is(Silk()); }
-        IEnumerator Silk() { Mutlu(.9f); PHEfekt.Damla(yer + Vector3.up * 1.1f * boy, 12, new Color(.93f, .98f, 1, .9f), .4f, 2.0f, .11f); yield return PHAnim.Run(.75f, t => { float k = Mathf.Sin(t * Mathf.PI); transform.localRotation = Quaternion.Euler(0, yon + Mathf.Sin(t * 62) * 9 * k, Mathf.Sin(t * 58) * 6 * k); }); transform.localRotation = Quaternion.Euler(0, yon, 0); is_ = null; }
+        IEnumerator Silk() { Mutlu(.9f); PHAudio.Play("sfx_silkin", .55f, .06f); PHEfekt.Damla(yer + Vector3.up * 1.1f * boy, 12, new Color(.93f, .98f, 1, .9f), .4f, 2.0f, .11f); yield return PHAnim.Run(.75f, t => { float k = Mathf.Sin(t * Mathf.PI); transform.localRotation = Quaternion.Euler(0, yon + Mathf.Sin(t * 62) * 9 * k, Mathf.Sin(t * 58) * 6 * k); }); transform.localRotation = Quaternion.Euler(0, yon, 0); is_ = null; }
 
         void Update()
         {

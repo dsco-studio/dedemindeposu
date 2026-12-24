@@ -38,7 +38,7 @@ namespace PirilHali
             I.amb.loop = true;
             I.amb.playOnAwake = false;
             I.amb.volume = 0f;
-            // v1.2: bahce ambiyansi kaldirildi (kullanici istegi) -> amb kaynagi bos kalir
+            I.amb.clip = Resources.Load<AudioClip>("Audio/amb_avlu");   // v3.0: cesme siriltisi + serceler, muzigin altinda cok hafif ("Ses" ayarina bagli)
             for (int i = 0; i < 2; i++)
             {
                 var m = go.AddComponent<AudioSource>();
@@ -78,7 +78,7 @@ namespace PirilHali
         public static void ApplyAmbience()
         {
             if (I == null) return;
-            if (I.amb.clip != null && PHSave.ambience && !I.amb.isPlaying) I.amb.Play();
+            if (I.amb.clip != null && PHSave.sfx && !I.amb.isPlaying) I.amb.Play();
             var m = I.mus[I.cur];
             if (m.clip != null && PHSave.music && !m.isPlaying) m.Play();
         }
@@ -142,10 +142,33 @@ namespace PirilHali
                 mus[i].volume = musVol * musW[i];
                 if (musVol <= 0.001f && !PHSave.music && mus[i].isPlaying) mus[i].Pause();
             }
-            float target = PHSave.ambience ? (PHSave.music ? 0.22f : 0.5f) : 0f;
-            amb.volume = Mathf.MoveTowards(amb.volume, target, PHTime.Dt * 0.5f);
-            if (amb.volume <= 0.001f && !PHSave.ambience && amb.isPlaying) amb.Pause();
-            if (PHSave.ambience && !amb.isPlaying && amb.clip != null) amb.Play();
+            float target = PHSave.sfx ? (PHSave.music ? 0.34f : 0.55f) * Mathf.Lerp(.5f, 1f, duck) : 0f;
+            amb.volume = Mathf.MoveTowards(amb.volume, target, dt * 0.25f);
+            if (amb.volume <= 0.001f && !PHSave.sfx && amb.isPlaying) amb.Pause();
+            if (PHSave.sfx && !amb.isPlaying && amb.clip != null) amb.Play();
+            foreach (var kv in surekli)
+            {
+                var k = kv.Value; float h = PHSave.sfx ? k.hedef : 0f;
+                k.s.volume = Mathf.MoveTowards(k.s.volume, h, dt * (h > k.s.volume ? 5.5f : 3.2f));
+                k.s.pitch = Mathf.Lerp(k.s.pitch, k.perde, 1f - Mathf.Exp(-dt * 14f));
+                if (k.s.volume > .002f) { if (!k.s.isPlaying) { k.s.time = Random.value * Mathf.Max(0f, k.s.clip.length - .2f); k.s.Play(); } } else if (k.s.isPlaying) k.s.Pause();
+                if (PHDebugTour.VideoMode && k.s.volume > .002f) Debug.Log("VDON|" + kv.Key + "|" + k.s.volume.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "|" + k.s.pitch.ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
+                k.hedef = 0f;
+            }
+        }
+
+        // v3.0 surekli sesler (firca, hortum, buhar, rulo, kopuk): her karede cagrildigi surece calar, birakilinca yumusakca susar
+        class Surekli { public AudioSource s; public float hedef, perde = 1f; }
+        readonly Dictionary<string, Surekli> surekli = new Dictionary<string, Surekli>();
+        public static void Surdur(string ad, float ses, float perde = 1f)
+        {
+            if (I == null || ses <= .002f) return;
+            if (!I.surekli.TryGetValue(ad, out var k))
+            {
+                var c = I.Clip(ad); if (c == null) return;
+                k = new Surekli { s = I.gameObject.AddComponent<AudioSource>() }; k.s.playOnAwake = false; k.s.loop = true; k.s.volume = 0f; k.s.clip = c; I.surekli[ad] = k;
+            }
+            k.hedef = Mathf.Max(k.hedef, ses); k.perde = perde;
         }
 
         // kisa yollar (v2.0 Piril Hali sesleri)
@@ -156,29 +179,36 @@ namespace PirilHali
         public static void Fail() { Duck(2f); Play("sfx_fail", 0.85f, 0f); }
         public static void Coin() => Play("sfx_coin", 0.6f, 0.08f);
         public static void Found() => Play("sfx_found", 0.8f, 0.05f);
-        public static void Meow() => Play("sfx_meow", 0.7f, 0.08f);
+        public static void Meow() => Play("sfx_miyav" + Random.Range(1, 5), 0.75f, 0.06f);
         public static void Gum() => Play("sfx_gum", 0.8f, 0.08f);
-        public static void Bubble() => Play("sfx_bubble", 0.6f, 0.1f);
+        public static void Bubble() => Play("sfx_balon" + Random.Range(1, 4), 0.55f, 0.16f);
         public static void Magnet() => Play("sfx_magnet", 0.8f, 0f);
 
-        // surtme sesi: alet hareket ettikce kisa ornegi tekrar tetikler (hiz/kaldirilan kire gore ses)
-        float nextScrub;
-        public static void Scrub(Tool t, float intensity, float kir = 0f)
+        // surtme sesi: firca, hortum, buhar ve rulo surekli calar; duzey ve perde parmagin hizini izler (hiz 0..1), kir = o an kaldirilan kir (0..1)
+        float nextScrub, yumHiz;
+        public static void Scrub(Tool t, float hiz, float kir = 0f)
         {
-            if (I == null || intensity <= 0.02f || PHTime.T < I.nextScrub) return;
+            if (I == null) return;
+            I.yumHiz = Mathf.Lerp(I.yumHiz, hiz, 1f - Mathf.Exp(-PHTime.Dt * 18f)); float h = I.yumHiz;
+            if (hiz <= 0f && h < .03f) return;
+            switch (t)
+            {
+                case Tool.Hose: if (hiz > 0f) Surdur("loop_hortum", .62f, 1f + .05f * h); return;
+                case Tool.Steam: if (hiz > 0f) Surdur("loop_buhar", .55f, .97f + .08f * h); return;
+                case Tool.Roller: Surdur("loop_rulo", Mathf.Lerp(0f, .75f, Mathf.Sqrt(h)), .85f + .4f * h); return;
+                case Tool.Brush: Surdur("loop_firca", Mathf.Lerp(0f, .72f, Mathf.Sqrt(h)) * (.72f + .28f * kir), .84f + .36f * h); Surdur("loop_kopuk", .42f * kir * Mathf.Sqrt(h)); return;
+            }
+            if (hiz <= .02f || PHTime.T < I.nextScrub) return;
             string c; float gap;
             switch (t)
             {
-                case Tool.Hose: c = "sfx_spray"; gap = 0.5f; break;
-                case Tool.Spray: c = "sfx_bubble"; gap = 0.42f; break;
-                case Tool.Steam: c = "sfx_steam"; gap = 0.55f; break;
-                case Tool.Comb: c = "sfx_comb"; gap = 0.52f; break;
-                case Tool.Needle: c = "sfx_stitch"; gap = 0.42f; break;
-                case Tool.Roller: c = "sfx_roller"; gap = 0.5f; break;
-                default: c = "sfx_brush"; gap = 0.32f; break;
+                case Tool.Spray: c = "sfx_fis" + Random.Range(1, 4); gap = .30f; break;
+                case Tool.Comb: c = "sfx_comb"; gap = .52f; break;
+                case Tool.Needle: c = "sfx_stitch"; gap = .42f; break;
+                default: c = "sfx_brush"; gap = .32f; break;
             }
             I.nextScrub = PHTime.T + gap;
-            Play(c, Mathf.Lerp(0.25f, 0.75f, Mathf.Clamp01(intensity)), 0.1f);
+            Play(c, Mathf.Lerp(.3f, .75f, Mathf.Clamp01(hiz)), .1f);
         }
     }
 }
