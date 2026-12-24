@@ -59,7 +59,7 @@ Shader "PH/Hali"
   float s=B.r; float ks=smoothstep(0.10,0.30,s+(gt-0.5)*0.35); float3 leke=float3(0.115,0.008,0.022); c=lerp(c,lerp(c*float3(0.42,0.10,0.14),leke,0.45+0.45*s),ks*0.95);
   float kf=A.b; float kk=smoothstep(0.09,0.20,kf+(gt-0.5)*0.22); float hal2=kk*(1.0-smoothstep(0.22,0.50,kf+(g2.b-0.5)*0.25)); c=lerp(c,c*float3(0.34,0.19,0.09)+float3(0.020,0.008,0.002),kk*(0.72+0.28*hal2)); c*=1.0-hal2*0.38;
   float by=B.b; float kb=smoothstep(0.16,0.24,by+(gt-0.5)*0.16); float kalB=smoothstep(0.16,0.60,by+(g2.r-0.5)*0.3);
-  if(kb>0.0){ float2 e=float2(0.006,0.0); float2 gb=float2(SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku+e.xy).b-SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku-e.xy).b,SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku+e.yx).b-SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku-e.yx).b); c=lerp(c,kare(uBoyaR)*(0.80+0.35*kalB),kb); n=lerp(n,float3(-gb*2.4+(g2.rb-0.5)*0.35,1.0),kb*0.92); par=max(par,kb*0.85); }
+  if(kb>0.0){ float2 e=float2(0.006,0.0); float2 gb=float2(SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku+e.xy).b-SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku-e.xy).b,SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku+e.yx).b-SAMPLE_TEXTURE2D(tKirB, sampler_tKirB, ku-e.yx).b); c=lerp(c,kare(uBoyaR.rgb)*(0.80+0.35*kalB),kb); n=lerp(n,float3(-gb*2.4+(g2.rb-0.5)*0.35,1.0),kb*0.92); par=max(par,kb*0.85); }
   
   float m=B.g; float km=smoothstep(0.08,0.55,m*0.95+(g2.b-0.42)*0.95)*smoothstep(0.03,0.16,m); float4 gm=SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*1.25); c=lerp(c,lerp(float3(0.055,0.105,0.040),float3(0.24,0.33,0.16),gm.b*0.8+gm.a*0.2),km*0.92); n=lerp(n,float3((gm.rg-0.5)*1.9,1.0),km*0.8);
   
@@ -71,7 +71,7 @@ Shader "PH/Hali"
     float3 kuru=lerp(float3(0.165,0.090,0.042),float3(0.300,0.185,0.098),cm.b*0.75+g2.r*0.25)*(1.0-0.72*cm.a*(1.0-isq)); float3 yas=lerp(float3(0.060,0.030,0.013),float3(0.120,0.066,0.032),cm.b); c=lerp(c*(1.0-0.45*smoothstep(0.08,0.20,yq)),lerp(kuru,yas,isq),kq);
     n=lerp(n,float3((cm.rg*2.0-1.0)*(1.10+0.4*ic2)-gq*3.2*(1.0-ic2*0.6),1.0),kq); par=lerp(par,0.10+0.80*isq,kq); }
   
-  float h=A.a; if(h>0.02){ float4 tl=SAMPLE_TEXTURE2D(tTel, sampler_tTel, p*0.42), t2=SAMPLE_TEXTURE2D(tTel, sampler_tTel, p.yx*0.42+0.41); float o1=tl.r*smoothstep(0.0,0.12,h*1.15-tl.g), o2=t2.r*smoothstep(0.0,0.12,h*1.15-t2.g); float og=max(SAMPLE_TEXTURE2D(tTel, sampler_tTel, p*0.42+float2(-0.004,0.007)).r*step(tl.g,h*1.1),0.0); c*=1.0-0.30*og*h; float o=max(o1,o2); c=lerp(c,kare(uTuyR)*(0.85+0.3*tl.g),o*0.93); n.xy=lerp(n.xy,(o1>o2?tl.ba:t2.ba)*2.0-1.0,o*0.8); }
+  float h=A.a; if(h>0.02){ float4 tl=SAMPLE_TEXTURE2D(tTel, sampler_tTel, p*0.42), t2=SAMPLE_TEXTURE2D(tTel, sampler_tTel, p.yx*0.42+0.41); float o1=tl.r*smoothstep(0.0,0.12,h*1.15-tl.g), o2=t2.r*smoothstep(0.0,0.12,h*1.15-t2.g); float og=max(SAMPLE_TEXTURE2D(tTel, sampler_tTel, p*0.42+float2(-0.004,0.007)).r*step(tl.g,h*1.1),0.0); c*=1.0-0.30*og*h; float o=max(o1,o2); c=lerp(c,kare(uTuyR.rgb)*(0.85+0.3*tl.g),o*0.93); n.xy=lerp(n.xy,(o1>o2?tl.ba:t2.ba)*2.0-1.0,o*0.8); }
   
   c*=lerp(1.0,0.60,islak*(1.0-kb*0.6)); par=max(par,islak*0.42); float film=smoothstep(0.55,0.95,su)*(1.0-kq);
   float2 dal=(SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*0.23+float2(uZaman*0.02,-uZaman*0.05)).rg-0.5)+(SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*0.37+float2(-uZaman*0.03,-uZaman*0.03)).gr-0.5); n.xy=lerp(n.xy,n.xy*0.35+dal*0.55,film);
