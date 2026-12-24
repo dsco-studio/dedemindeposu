@@ -32,6 +32,7 @@ namespace PirilHali
                     case "kazan": a.Board.DebugWin(); break;
                     case "super": a.Board.DebugGuc(3, false); a.Hud.Refresh(); break;
                     case "bomba": a.Board.DebugGuc(0, true); a.Hud.Refresh(); break;
+                    case "durum": { var c = a.Board.C; int kalan = 0; foreach (var o in c.objs) if (!o.done) kalan++; Debug.Log("DURUM|bolum " + a.Board.LevelNumber + " temiz " + c.CleanFrac.ToString("0.000") + " su " + c.Water.ToString("0") + "/" + c.WaterMax.ToString("0") + " nesne " + kalan + " kazandi " + a.Board.Won); break; }
                     default: Debug.Log("KOMUT?|" + k); break;
                 }
             }

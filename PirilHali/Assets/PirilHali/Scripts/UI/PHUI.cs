@@ -426,10 +426,11 @@ namespace PirilHali
             float w = Mathf.Clamp(text.preferredWidth + 110, 360, 980);
             card.sizeDelta = new Vector2(w, 110);
             card.sizeDelta = new Vector2(w, Mathf.Max(110, text.preferredHeight + 44));      // iki satir da kutunun icinde kalsin
+            float y1 = PHApp.I != null && !PHApp.I.HomeOpen ? -392 : -262;           // 3.0: oyunda hedef ciplerinin altinda, halinin ustunde
             yield return PHAnim.Run(0.25f, t =>
             {
                 g.alpha = t;
-                card.anchoredPosition = new Vector2(0, Mathf.Lerp(-212, -262, PHAnim.OutBack(t)));
+                card.anchoredPosition = new Vector2(0, Mathf.Lerp(y1 + 50, y1, PHAnim.OutBack(t)));
             });
             yield return PHTime.Wait(seconds);
             yield return PHAnim.Run(0.25f, t => g.alpha = 1f - t);
