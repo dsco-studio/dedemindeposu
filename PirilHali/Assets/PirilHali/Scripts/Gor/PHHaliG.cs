@@ -49,6 +49,8 @@ namespace PirilHali
         static Material Yeni() { var m = new Material(PHModel.Golgelendirici("PHHali")); m.SetTexture("tTel", Dk("tel")); m.SetTexture("tCamur", Dk("camur")); m.SetTexture("tKirA", Texture2D.blackTexture); m.SetTexture("tKirB", Texture2D.blackTexture); m.SetTexture("tYon", Dk("yon_duz") != null ? Dk("yon_duz") : Texture2D.grayTexture); return m; }
         static Texture2D Tx() => new Texture2D(GW, GH, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         static RenderTexture RT(int w, int h, RenderTextureFormat f) { var t = new RenderTexture(w, h, 0, f, RenderTextureReadWrite.Linear) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, useMipMap = false }; t.Create(); return t; }
+        // Blit etkin hedefi degistirip oyle birakir; acilista ekran resmi ters cizilmesin diye eski hedef geri konur
+        static void Ciz(Texture a, RenderTexture b, Material k, int gecis) { var e = RenderTexture.active; Graphics.Blit(a, b, k, gecis); RenderTexture.active = e; }
         static void Bosalt(RenderTexture t, Color c) { var e = RenderTexture.active; RenderTexture.active = t; GL.Clear(false, true, c); RenderTexture.active = e; }
 
         public void Yukle(string desen, Color32 tuy, Color32 boya)
@@ -64,7 +66,7 @@ namespace PirilHali
             float k = hemen ? 1 : 1 - Mathf.Exp(-dt * 13f); bool deg = hemen; for (int l = 0; l < 7; l++) { var h = c.lay[l]; var a = g[l]; for (int i = 0; i < a.Length; i++) { float d = h[i] - a[i]; if (d > -.25f && d < .25f) { if (d != 0) { a[i] = h[i]; deg = true; } continue; } a[i] += d * k; deg = true; } }
             { var a = g[7]; for (int i = 0; i < a.Length; i++) { float d = (c.wet[i] ? 100f : 0f) - a[i]; if (d > -.4f && d < .4f) continue; a[i] += d * (hemen ? 1 : 1 - Mathf.Exp(-dt * 6f)); deg = true; } }
             if (!deg) return; const float s = 2.55f; for (int i = 0; i < pA.Length; i++) { pA[i] = new Color32((byte)(g[0][i] * s), (byte)(g[1][i] * s), (byte)(g[2][i] * s), (byte)(g[3][i] * s)); pB[i] = new Color32((byte)(g[4][i] * s), (byte)(g[5][i] * s), (byte)(g[6][i] * s), (byte)(g[7][i] * s)); }
-            hA.SetPixels32(pA); hA.Apply(false); hB.SetPixels32(pB); hB.Apply(false); Graphics.Blit(hA, kA, izM, 2); Graphics.Blit(hB, kB, izM, 2);
+            hA.SetPixels32(pA); hA.Apply(false); hB.SetPixels32(pB); hB.Apply(false); Ciz(hA, kA, izM, 2); Ciz(hB, kB, izM, 2);
         }
         // iz damgasi: kopuk (0..1: varilacak kalinlik, her damga yaklastirir; 1..2: aninda kopuk-1 kalinlikta; eksi: siler), su, kirlilik (kirAg: agirlik)
         public void Damga(Vector3 p, float yari, float kopuk, float su, float kir, float kirAg) { if (izB.Count < 72) izB.Add(new D { a = new Vector4(p.x, p.z, yari, Random.value * 9), b = new Vector4(kopuk, su, kir, kirAg) }); }
@@ -77,9 +79,9 @@ namespace PirilHali
             float dt = Mathf.Min(PHTime.Dt, .1f); izT += dt; if (izB.Count > 0) izVar = true; const float ADIM = 1 / 40f;
             if (izVar && izT >= ADIM)
             {
-                float a = Mathf.Min(izT, .1f); izT = 0; int n = Doldur(izB); izM.SetInt("_N", n); izM.SetVectorArray("_D", dA); izM.SetVectorArray("_E", dB); izM.SetVector("_Z", new Vector4(a, PHTime.T % 97, KopukErime, SuKuruma)); izM.SetVector("_Gider", new Vector4(-4.95f, 6.35f, 1, yari ? 0 : 1)); Graphics.Blit(iz0, iz1, izM, 0); (iz0, iz1) = (iz1, iz0); Shader.SetGlobalTexture("tIz", iz0);
+                float a = Mathf.Min(izT, .1f); izT = 0; int n = Doldur(izB); izM.SetInt("_N", n); izM.SetVectorArray("_D", dA); izM.SetVectorArray("_E", dB); izM.SetVector("_Z", new Vector4(a, PHTime.T % 97, KopukErime, SuKuruma)); izM.SetVector("_Gider", new Vector4(-4.95f, 6.35f, 1, yari ? 0 : 1)); Ciz(iz0, iz1, izM, 0); (iz0, iz1) = (iz1, iz0); Shader.SetGlobalTexture("tIz", iz0);
             }
-            if (yoB.Count > 0) { int n = Doldur(yoB); izM.SetInt("_N", n); izM.SetVectorArray("_D", dA); izM.SetVectorArray("_E", dB); Graphics.Blit(yo0, yo1, izM, 1); (yo0, yo1) = (yo1, yo0); m.SetTexture("tYon", yo0); }
+            if (yoB.Count > 0) { int n = Doldur(yoB); izM.SetInt("_N", n); izM.SetVectorArray("_D", dA); izM.SetVectorArray("_E", dB); Ciz(yo0, yo1, izM, 1); (yo0, yo1) = (yo1, yo0); m.SetTexture("tYon", yo0); }
         }
         int Doldur(List<D> b) { int n = Mathf.Min(24, b.Count); for (int i = 0; i < n; i++) { dA[i] = b[i].a; dB[i] = b[i].b; } b.RemoveRange(0, n); return n; }
 

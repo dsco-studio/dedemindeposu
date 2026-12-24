@@ -346,13 +346,15 @@ namespace PirilHali
         {
             var lbl = Body(PHLoc.T("win.reward"), labelY, 46, 32);
             lbl.alignment = TextAnchor.MiddleCenter;
-            var row = PHUI.Img(cardBg.transform, "OdulSatiri", PHArt.Get("ui_plaque", 56f), Color.white, true);
-            PHUI.Place(row.rectTransform, new Vector2(0.5f, 1), new Vector2(0, rowY), new Vector2(400, 136));
-            var sg = PHUI.Icon(row.transform, "coin", new Vector2(96, 96), Color.white);
-            PHUI.Place(sg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-92, 4), new Vector2(96, 96));
+            // duz koyu hap + altin kenar: desenli zeminde sayi okunmuyordu
+            var row = PHUI.Img(cardBg.transform, "OdulSatiri", PHArt.Pill, PHColors.Night, true);
+            PHUI.Place(row.rectTransform, new Vector2(0.5f, 1), new Vector2(0, rowY), new Vector2(384, 124));
+            PHUI.Stretch(PHUI.Img(row.transform, "Cerceve", PHArt.PillBorder, PHColors.Gold).rectTransform);
+            var sg = PHUI.Icon(row.transform, "coin", new Vector2(104, 104), Color.white);
+            PHUI.Place(sg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-92, 2), new Vector2(104, 104));
             rewardIcon = sg.rectTransform;
-            rewardText = PHUI.Txt(row.transform, "+0", 60, PHColors.Cream, true, TextAnchor.MiddleLeft);
-            PHUI.Place(rewardText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 4), new Vector2(200, 90));
+            rewardText = PHUI.Txt(row.transform, "+0", 66, Color.white, true, TextAnchor.MiddleLeft);
+            PHUI.Place(rewardText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 2), new Vector2(210, 96));
             var rto = rewardText.gameObject.AddComponent<Shadow>();
             rto.effectColor = new Color(0, 0, 0, 0.55f); rto.effectDistance = new Vector2(0, -3);
         }

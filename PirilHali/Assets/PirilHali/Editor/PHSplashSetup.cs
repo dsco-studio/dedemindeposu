@@ -30,7 +30,8 @@ namespace PirilHali.EditorTools
             var logo = AsSprite(Logo, 1024);
             var bg = AsSprite(Bg, 2048); var by = AsSprite(BgYatay, 2048);
             if (logo == null || bg == null) { PlayerSettings.SplashScreen.show = false; Debug.LogWarning("PHSplashSetup: gorsel yok, acilis kapali"); return; }
-            PlayerSettings.SplashScreen.show = true;
+            // iPhone: sistemin acilis resmi ilk oyun karesine kadar durur ve oyun ayni resimle baslar (PHApp.BootCover). Araya Unity acilisi girince resim bir an ters donuyordu.
+            PlayerSettings.SplashScreen.show = EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS;
             PlayerSettings.SplashScreen.showUnityLogo = false;
             PlayerSettings.SplashScreen.drawMode = PlayerSettings.SplashScreen.DrawMode.AllSequential;
             PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;

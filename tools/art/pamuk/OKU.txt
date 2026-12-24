@@ -1,0 +1,5 @@
+Pamuk kuklasi (3.0). Kaynak: ph_art/pamuk.png (alti poz, pembe zemin; onceden uretilmis cizim, yeni kredi harcanmadi).
+  kes2.py     zeminden sac telinde kesim (pymatting) -> /tmp/gd/<poz>.npz
+  hazirla.py  goz varyantlari (iki goz acik / kapali), avlu isigina uygun ton, 1024 tuval -> doku/*.png -> Resources/Doku/Pamuk
+  kukla.py    oynayan bolgeler (bas, yuz, kulak, kol, kuyruk) -> pamuk_kukla.bytes -> Resources/Model ; bozuk() = PHPamuk.Buk ile ayni hesap
+Yollar bulut oturumuna goredir (/home/claude/pk); baska yerde calistirirken degistir.

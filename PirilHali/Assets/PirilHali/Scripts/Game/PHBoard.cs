@@ -72,7 +72,7 @@ namespace PirilHali
         // v = false: ana sayfa (avlu, ipte son yikanan hali, ortada Pamuk)
         public void SetVisible(bool v)
         {
-            if (v) return; Durdur(); evde = true; acik = false; hintSR.enabled = false; hali.Gorun(false); nesneKok.gameObject.SetActive(false); alet.Goster(false); hali.Bas(Vector3.zero, 1, 0); PHEfekt.Temizle(); int son = Mathf.Max(1, PHSave.level - 1); hali.IpDesen(PHCarpetArt.Name(PHLevels.Get(son).carpet)); hali.AsiliYap(); pamuk.Bak = null; pamuk.Otur(new Vector3(.25f, 0, 2.7f), 6, 1.62f); dunya.Isik(IsikOf(PHSave.level)); dunya.Git(PHDunya.Bakis.Ev, ilk ? 0 : .9f); ilk = false;
+            if (v) return; Durdur(); evde = true; acik = false; hintSR.enabled = false; hali.Gorun(false); nesneKok.gameObject.SetActive(false); alet.Goster(false); hali.Bas(Vector3.zero, 1, 0); PHEfekt.Temizle(); int son = Mathf.Max(1, PHSave.level - 1); hali.IpDesen(PHCarpetArt.Name(PHLevels.Get(son).carpet)); hali.AsiliYap(); pamuk.Bak = null; pamuk.Otur(new Vector3(.12f, 0, 2.7f), 0, 3.65f); dunya.Isik(IsikOf(PHSave.level)); dunya.Git(PHDunya.Bakis.Ev, ilk ? 0 : .9f); ilk = false;
         }
         static int IsikOf(int n) => n <= 0 ? 1 : (n - 1) / 10 % 4;
 
@@ -89,7 +89,7 @@ namespace PirilHali
             Tools = PHRules.ToolsFor(d); CurrentTool = Tools[0];
             var rng = new System.Random(d.seed); hairCol = rng.Next(3) switch { 0 => new Color32(240, 236, 228, 255), 1 => new Color32(222, 146, 74, 255), _ => new Color32(118, 114, 108, 255) }; paintCol = rng.Next(2) == 0 ? new Color32(38, 112, 214, 255) : new Color32(212, 40, 52, 255);
             string ad = PHCarpetArt.Name(d.carpet); hali.Yukle(ad, hairCol, paintCol); hali.KopukErime = .07f; hali.SuKuruma = .018f; hali.Kir(C, 0, true); hali.Bas(Vector3.zero, 1, 0); hali.IpDesen(ad); hali.IptenAl(); BuildObjects(); PHEfekt.Temizle();
-            evde = false; dunya.Isik(IsikOf(number)); dunya.Git(PHDunya.Bakis.Bolum, .85f); pamuk.Otur(new Vector3(3.35f, 0, 7.15f), 14, 1.0f); alet.Dinlen(); alet.Goster(true); acik = false; Run(Acilis()); Changed?.Invoke();
+            evde = false; dunya.Isik(IsikOf(number)); dunya.Git(PHDunya.Bakis.Bolum, .85f); pamuk.Otur(new Vector3(3.05f, 0, 7.15f), 0, 1.75f); alet.Dinlen(); alet.Goster(true); acik = false; Run(Acilis()); Changed?.Invoke();
         }
         IEnumerator Acilis()
         {
@@ -372,7 +372,7 @@ namespace PirilHali
             if (!az) { yield return new WaitForSeconds(.12f); yield return Durula(); }
             hali.KopukErime = 2.2f; hali.SuKuruma = .10f; alet.Goster(false); StartCoroutine(hali.Parla(.75f)); PHAudio.Play("sfx_parla", .9f, 0); PHHaptics.Play(PHHaptics.Kind.Success); pamuk.Zipla(2); for (int k = 0; k < 22; k++) PHEfekt.Pirilti(Nokta(UnityEngine.Random.value, UnityEngine.Random.value), 2, new Color(1f, 0.95f, 0.72f), .5f, .5f); yield return Bekle(.30f); PHAudio.Meow(); yield return Bekle(az ? .1f : .55f);
             // ipe
-            finalde = false; dunya.Git(PHDunya.Bakis.Duvar, az || atla ? .25f : 1.0f); StartCoroutine(hali.Sar(az || atla ? .12f : .50f)); nesneKok.gameObject.SetActive(false); yield return Bekle(az ? .1f : .46f); pamuk.Otur(new Vector3(2.95f, 0, 6.7f), 16, 1.05f); pamuk.Bak = new Vector3(0, 4.5f, 7.6f); StartCoroutine(hali.As(az ? .05f : .60f)); yield return Bekle(az ? .1f : .62f);
+            finalde = false; dunya.Git(PHDunya.Bakis.Duvar, az || atla ? .25f : 1.0f); StartCoroutine(hali.Sar(az || atla ? .12f : .50f)); nesneKok.gameObject.SetActive(false); yield return Bekle(az ? .1f : .46f); pamuk.Otur(new Vector3(2.75f, 0, 6.5f), 0, 2.2f); pamuk.Bak = new Vector3(0, 4.5f, 7.6f); StartCoroutine(hali.As(az ? .05f : .60f)); yield return Bekle(az ? .1f : .62f);
             PHEfekt.Pirilti(new Vector3(0, 4.4f, 7.2f), 16, new Color(1f, 0.95f, 0.72f), 2.4f, .5f); evde = true; LevelWon?.Invoke();
         }
         IEnumerator Durula()
