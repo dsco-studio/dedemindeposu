@@ -138,11 +138,9 @@ namespace PirilHali
         public static void AdLabel(Transform face, string text, int size = 40)
         {
             // reklam: klaket ikonu (yazi yerine gorsel) + kisa yazi
-            var vi = PHUI.Icon(face, "adfilm", new Vector2(78, 78), Color.white);
-            PHUI.Place(vi.rectTransform, new Vector2(0, 0.5f), new Vector2(66, 6), new Vector2(78, 78));
-            var t = PHUI.Txt(face, text, size, PHColors.Ink, true, TextAnchor.MiddleLeft);
-            PHUI.Stretch(t.rectTransform, 118, 12, 20, 0);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 22; t.resizeTextMaxSize = size;
+            // simge + yazi birlikte dugmenin tam ortasinda; yazi sigmazsa kuculur
+            var vi = PHUI.Icon(face, "adfilm", new Vector2(78, 78), Color.white); var t = PHUI.Txt(face, text, size, PHColors.Ink, true);
+            PHUI.CenterRow(vi, t, 14, Mathf.Max(80, ((RectTransform)face).rect.width - 78 - 14 - 48), 6);
         }
     }
 
@@ -878,7 +876,7 @@ namespace PirilHali
                 var tank = PHUI.Icon(stage, "tank", new Vector2(190, 190), Color.white);
                 tank.rectTransform.anchoredPosition = new Vector2(-150, 0);
                 tank.gameObject.AddComponent<PHBob>();
-                Arrow(stage, 20);
+                Arrow(stage, 11);
                 var st = PHUI.Icon(stage, "star", new Vector2(150, 150), Color.white);
                 st.rectTransform.anchoredPosition = new Vector2(170, 0);
                 return;
@@ -905,8 +903,8 @@ namespace PirilHali
                     tear.rectTransform.localRotation = Quaternion.Euler(0, 0, 25);
                 }
             }
-            Arrow(stage, -95);
             var tools = ToolsOf(kind == Basic ? Mech.Dust : kind);
+            Arrow(stage, tools.Length == 1 ? -76 : -100);      // oklar iki yandaki gorselin tam arasinda
             float x0 = tools.Length == 1 ? 40 : -10;
             for (int i = 0; i < tools.Length; i++)
             {

@@ -310,7 +310,7 @@ namespace PirilHali
                 ring.enabled = on;
                 float k = on ? 1.08f : 0.92f;
                 b.transform.localScale = Vector3.one * k;
-                var ad = b.transform.Find("Yazi"); if (ad) ad.localScale = Vector3.one * (1f / k);   // yazi boyu secime gore degismesin
+                var ad = b.transform.Find("Yazi") as RectTransform; if (ad) { float r = ((RectTransform)b.transform).sizeDelta.y * .5f; ad.localScale = Vector3.one * (1f / k); ad.anchoredPosition = new Vector2(0, r - (r + 28) * 1.03f / k); }   // yazi boyu da yeri de secime gore degismesin
                 var face = b.transform.Find("Yuz").GetComponent<Image>();
                 face.color = on ? new Color(1f, 0.96f, 0.82f) : PHColors.A(PHColors.Cream, 0.92f);
             }

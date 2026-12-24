@@ -51,13 +51,13 @@ namespace PirilHali
             new Item { room = 1, id = "y_awning",   level = 450, price = 4300, x = 0.52f, y = 0.335f, w = 0.48f, z = 0 },
             new Item { room = 1, id = "y_wringer",  level = 475, price = 5000, x = 0.60f, y = 0.025f, w = 0.28f, z = 5 },
             // Usta modu: nadir halilar galerisi (her 20 bolumde bir, 3.000 jeton)
-            new Item { room = 2, id = "r_hereke",   carpet = 3,  level = 500, price = 3000, x = 0.20f, y = 0.60f, w = 0.27f, z = 1 },
-            new Item { room = 2, id = "r_saray",    carpet = 8,  level = 520, price = 3000, x = 0.50f, y = 0.60f, w = 0.27f, z = 1 },
-            new Item { room = 2, id = "r_istanbul", carpet = 17, level = 540, price = 3000, x = 0.80f, y = 0.60f, w = 0.27f, z = 1 },
-            new Item { room = 2, id = "r_hereke2",  carpet = 12, level = 560, price = 3000, x = 0.20f, y = 0.30f, w = 0.27f, z = 1 },
-            new Item { room = 2, id = "r_ladik",    carpet = 16, level = 580, price = 3000, x = 0.50f, y = 0.30f, w = 0.27f, z = 1 },
-            new Item { room = 2, id = "r_kayseri",  carpet = 5,  level = 600, price = 3000, x = 0.80f, y = 0.30f, w = 0.27f, z = 1 },
-            new Item { room = 2, id = "r_konya",    carpet = 4,  level = 620, price = 3000, x = 0.50f, y = 0.02f, w = 0.27f, z = 1 },
+            new Item { room = 2, id = "r_hereke",   carpet = 3,  level = 500, price = 3000, x = 0.20f, y = 0.60f, w = 0.235f, z = 1 },
+            new Item { room = 2, id = "r_saray",    carpet = 8,  level = 520, price = 3000, x = 0.50f, y = 0.60f, w = 0.235f, z = 1 },
+            new Item { room = 2, id = "r_istanbul", carpet = 17, level = 540, price = 3000, x = 0.80f, y = 0.60f, w = 0.235f, z = 1 },
+            new Item { room = 2, id = "r_hereke2",  carpet = 12, level = 560, price = 3000, x = 0.20f, y = 0.30f, w = 0.235f, z = 1 },
+            new Item { room = 2, id = "r_ladik",    carpet = 16, level = 580, price = 3000, x = 0.50f, y = 0.30f, w = 0.235f, z = 1 },
+            new Item { room = 2, id = "r_kayseri",  carpet = 5,  level = 600, price = 3000, x = 0.80f, y = 0.30f, w = 0.235f, z = 1 },
+            new Item { room = 2, id = "r_konya",    carpet = 4,  level = 620, price = 3000, x = 0.50f, y = 0.02f, w = 0.235f, z = 1 },
         };
 
         static PHCollection() { for (int i = 0; i < All.Length; i++) All[i].idx = i; }

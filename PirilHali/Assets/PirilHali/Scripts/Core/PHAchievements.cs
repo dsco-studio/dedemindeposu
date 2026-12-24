@@ -189,7 +189,7 @@ namespace PirilHali
 
             // 3 sutunlu madalya izgarasi: kazanilan = parlak altin madalyon, kilitli = tas madalyon + ilerleme
             const int cols = 3;
-            const float tw = 264, th = 372, gx = 276, gy = 386;
+            const float tw = 264, th = 394, gx = 276, gy = 408;      // aciklama uc satira cikarsa da basliga ve cubuga degmez
             var list = new List<PHAchievements.Ach>(PHAchievements.All);
             list.Sort((a, b) => (PHAchievements.Has(b.id) ? 1 : 0).CompareTo(PHAchievements.Has(a.id) ? 1 : 0));
             for (int i = 0; i < list.Count; i++)
@@ -214,7 +214,7 @@ namespace PirilHali
                 PHUI.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -206), new Vector2(tw - 24, 40), new Vector2(0.5f, 1));
                 PHUI.Fit(t, 18);
                 var d = PHUI.Txt(tile.transform, a.Desc, 23, PHColors.InkSoft, false);
-                PHUI.Place(d.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -248), new Vector2(tw - 26, 56), new Vector2(0.5f, 1));
+                PHUI.Place(d.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(tw - 26, 78), new Vector2(0.5f, 1));
                 d.resizeTextForBestFit = true; d.resizeTextMinSize = 16; d.resizeTextMaxSize = 23; d.lineSpacing = 0.9f;
                 // alt: kazanildi seridi ya da ilerleme cubugu + odul
                 if (has)

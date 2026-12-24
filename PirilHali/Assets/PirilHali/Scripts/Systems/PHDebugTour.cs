@@ -121,7 +121,7 @@ namespace PirilHali
             };
             int oldTut = PHSave.tutorialDone, oldM3 = PHSave.bStartWater, oldSG = PHSave.bStartWide;
             PHSave.level = Mathf.Max(PHSave.level, 12);      // dev hali dugmesi gorunsun
-            count = 0; seen.Clear();
+            count = 0; seen.Clear(); int ortu = 0;
             // &adim=<desen> yalniz o ekranlar (magaza gorselleri), &diller=es,fr yalniz o diller
             string desen = UrlParam("adim"), dl = UrlParam("diller"); if (desen != null) steps.RemoveAll(s => !System.Text.RegularExpressions.Regex.IsMatch(s.Key, desen));
             var diller = dl != null ? dl.Split(',') : PHLoc.Langs;
@@ -137,6 +137,7 @@ namespace PirilHali
                     try { st.Value(); } catch (Exception e) { Debug.Log("TASMA_HATA|" + lang + "|" + st.Key + "|" + e.Message); }
                     yield return new WaitForSecondsRealtime(Bekleme(st.Key));
                     Audit(lang, st.Key);
+                    ortu += PHDenetim.Bak(lang, st.Key, app.ModalRoot, seen);
                     if (ShotDir != null) Debug.Log("EKRAN_TURU: " + lang + " " + st.Key);
                     if (WebShots) { Debug.Log("EKRAN_CEK|" + lang + "_" + st.Key); yield return new WaitForSecondsRealtime(2.5f); }
                     if (ShotDir != null)
@@ -156,6 +157,7 @@ namespace PirilHali
             PHSave.tutorialDone = oldTut; PHSave.bStartWater = oldM3; PHSave.bStartWide = oldSG;
             PHSave.Save();
             app.OnLanguageChanged();
+            Debug.Log("ORTU_BITTI|" + ortu);
             Debug.Log("TASMA_BITTI|" + count);
             if (ShotDir != null) { yield return new WaitForSecondsRealtime(1f); Application.Quit(); }
         }
