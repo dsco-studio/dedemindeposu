@@ -14,10 +14,13 @@ def duvar():
     for x in np.arange(-13,13.1,2.6): L.append(kutu_((x,-.55,8.35),(.30,1.3,.30),.05,renk='7A4B2B',mal=AHY,par=.12))
     L.append(kutu_((0,-.30,8.60),(27,1.5,.10),.03,renk='8A5733',mal=AHX,par=.1)); return L
 def sacak_kiremit():
-    L=[]
+    # alaturka kiremit: disbukey (tumsek) kiremitler, altta egimli koyu tahta; on siranin agzi kalin gorunur
+    q=np.degrees(np.arctan2(.36,.72)); L=[tasi(kutu_((0,0,0),(27,2.75,.08),.03,renk='8E3F26',mal=TOPRAK,par=.06),(0,-.10,9.235),rot('x',q))]
     for sira in range(3):
-        for i in range(48):
-            x=-13+i*.55+(sira%2)*.0; L.append(tasi(P(*(lambda q:(q[0],q[1],q[2]))(donel_([(.26,0),(.245,.95)],n=9,aci=(0,180))),renk=renk_oyna(('C8643C','D37449','BC5A36','DB8255')[r.randint(4)],.05),mal=TOPRAK,par=.10),(x,-1.25+sira*.72,8.72+sira*.36),rot('x',-63)))
+        for i in range(50):
+            x=-13.48+i*.55; rk=renk_oyna(('C8643C','D37449','BC5A36','DB8255','C25F3A')[r.randint(5)],.05); g=[(.225,.30),(.225,0),(.282,0),(.262,.96)] if sira==0 else [(.282,0),(.262,.96)]
+            L.append(tasi(donel_(g,n=11,aci=(180,360),renk=rk,mal=TOPRAK,par=.10),(x+r.normal()*.008,-1.25+sira*.72,8.74+sira*.36+r.normal()*.006),rot('x',-63+r.normal()*.5)))
+    L.append(tasi(donel_([(.24,-13.5),(.24,13.5)],n=13,aci=(180,360),renk='B85836',mal=TOPRAK,par=.10),(0,1.10,9.86),rot('y',90)@rot('z',0)))
     return L
 def tahta(c,b,yon,h,**k): return kutu_(c,b,.03,renk=renk_oyna(h,.05),mal=yon,par=.16,**k)
 def kapi():
