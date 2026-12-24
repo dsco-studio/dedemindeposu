@@ -12,8 +12,8 @@ vec4 kopukHesap(float kal, vec2 p, out float yuks, out float kim){
   float yama=(g.g-0.5)*0.85+(g.b-0.5)*0.45; float h=mix(b.b,a.b*0.6+b.b*0.4,0.25+0.6*kalin); kim=mix(b.a,a.a,0.35*kalin);
   float e=kal*1.45-(1.0-h)*0.80-0.10+yama*(0.62-0.50*kalin); float o=smoothstep(0.0,0.16,e); yuks=doy(e*0.75+h*0.40-0.08);
   float kenar=1.0-smoothstep(0.50,0.93,b.b); float say=mix(0.40+0.60*kenar,1.0,smoothstep(0.10,0.62,e));
-  vec2 n=(a.rg*2.0-1.0)*mix(0.30,0.60,kalin)+(b.rg*2.0-1.0)*0.85; float w=o*say;
-  vec2 q=p*2.1, hc=floor(q); vec3 r=rast3(hc); vec2 of=(q-hc)-0.5-(r.xy-0.5)*0.42; float yr=0.10+0.20*r.z*r.z; float d=length(of)/yr; float iri=(1.0-smoothstep(0.90,1.0,d))*smoothstep(0.0,0.03,kal-0.06-0.30*r.x); if(iri>0.0){ float k2=smoothstep(0.45,0.98,d); w=max(w*(1.0-0.60*iri),(0.14+0.74*k2)*iri); n=mix(n,of/yr*1.5,iri); kim=mix(kim,r.y,iri); yuks=mix(yuks,0.9,iri); }
+  vec2 n=(a.rg*2.0-1.0)*mix(0.30,0.55,kalin)+(b.rg*2.0-1.0)*mix(0.85,0.55,kalin)+(vec2(g.r,g.b)-0.5)*1.9*kalin; yuks=mix(yuks,doy(yuks*0.55+0.25+(g.g-0.5)*0.9),kalin); float w=o*say;
+  vec2 q=p*2.1, hc=floor(q); vec3 r=rast3(hc); vec2 of=(q-hc)-0.5-(r.xy-0.5)*0.42; float yr=0.10+0.20*r.z*r.z; float d=length(of)/yr; float iri=(1.0-smoothstep(0.90,1.0,d))*smoothstep(0.0,0.03,kal-0.06-0.30*r.x)*step(0.55*kalin,r.y); iri*=1.0-0.55*kalin; if(iri>0.0){ float k2=smoothstep(0.45,0.98,d); w=max(w*(1.0-0.60*iri*(1.0-kalin)),(0.14+0.74*k2)*iri); n=mix(n,of/yr*1.5,iri); kim=mix(kim,r.y,iri); yuks=mix(yuks,0.9,iri); }
   return vec4(n,1.0,w);
 }
 // kopugun cevresindeki sutlu sabunlu su

@@ -78,7 +78,7 @@ namespace PirilHali
             StartCoroutine(BootCover());                                          // v2.0: logolu acilistan yumusak gecis
             if (PHDebugTour.ShotDir != null) { Debug.Log("EKRAN_TURU: init bitti"); StartCoroutine(PHDebugTour.Heartbeat()); }
             if (PHDebugTour.Wanted) StartCoroutine(PHDebugTour.Run());
-            if (PHDebugTour.VideoMode) StartCoroutine(PHDebugTour.VideoRun());       // v2.0: ?video=1 tanitim videosu            // v2.0 test: ?tasma=1 yazi tasmasi turu
+            PHTest.Kur(); if (PHDebugTour.VideoMode) StartCoroutine(PHDebugTour.VideoRun());       // v2.0: ?video=1 tanitim videosu            // v2.0 test: ?tasma=1 yazi tasmasi turu
         }
 
         // Acilis ekraninin (Unity splash) aynisi: logolu cini zemin. Oyun ilk karede bununla baslar, sonra ana sayfaya

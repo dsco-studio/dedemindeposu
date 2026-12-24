@@ -377,12 +377,19 @@ namespace PirilHali
         }
         IEnumerator Durula()
         {
-            finalde = true; float sure = LevelNumber > 40 ? 1.55f : 1.95f, t = 0, ses = 0, el = 0; alet.Birak(new Vector3(-3.4f, 0, 5.2f)); Vector3 h = new Vector3(-3.4f, Ust, 5.2f), son = h;
-            while (t < sure)
+            // hortum kopuklu yerleri serit serit kendisi durular; parmagini gezdiren oyuncu dizginleri eline alir. Kopuk kalmayinca biter.
+            finalde = true; const int NX = 6, NZ = 9; var kopuklu = new bool[NX * NZ]; for (int i = 0; i < kopuklu.Length; i++) kopuklu[i] = true; int kalan = kopuklu.Length; float t = 0, ses = 0, durgun = 9, hizO = LevelNumber > 40 ? 30f : 24f, sag = 1; Vector2 sonP = default;
+            Vector3 h = new Vector3(-3.4f, Ust, 5.2f), son = h; alet.Birak(h); Vector3 Hucre(int i) => new Vector3((i % NX + .5f) / NX * HW - HW / 2, Ust, HL / 2 - (i / NX + .5f) / NZ * HL);
+            while (kalan > 0 && t < 5.5f)
             {
-                float dt = Mathf.Min(Time.deltaTime, .05f); var p = Pointer.current; bool bas = p != null && p.press.isPressed; if (bas) { var w = dunya.Zemin(p.position.ReadValue()); if (Mathf.Abs(w.x) < 4.6f && Mathf.Abs(w.z) < 6.2f) { h = w; el += dt; if (el < 1.4f) t -= dt * .55f; } }
-                else { float k = Mathf.Clamp01(t / sure); h = new Vector3(Mathf.Sin(k * Mathf.PI * 6.5f - 1.2f) * 3.3f, Ust, Mathf.Lerp(5.1f, -5.2f, k)); }
-                t += dt; alet.Guncelle("hortum", h, true, true, dt); var y = alet.Yer; int n = Mathf.Clamp(Mathf.CeilToInt((y - son).magnitude / .45f), 1, 8); for (int i = 1; i <= n; i++) hali.Damga(Vector3.Lerp(son, y, i / (float)n), 1.75f, -.93f, .8f, .08f, .5f); son = y; efT += dt; if (efT > .03f) { efT = 0; PHEfekt.Damla(y, 3, new Color(.92f, .98f, 1, .95f), .25f, 2.9f, .15f); PHEfekt.KopukPuf(y, 1, .7f, .24f, 2.4f); if (UnityEngine.Random.value < .3f) PHEfekt.Balon(y, 1, .7f, .3f); }
+                float dt = Mathf.Min(Time.deltaTime, .05f); t += dt; var p = Pointer.current; bool elde = false; if (p != null && p.press.isPressed) { var ps = p.position.ReadValue(); durgun = (ps - sonP).sqrMagnitude > 3f ? 0 : durgun + dt; sonP = ps; var w = dunya.Zemin(ps); if (durgun < .22f && Mathf.Abs(w.x) < 4.8f && Mathf.Abs(w.z) < 6.4f) { h = w; elde = true; } } else durgun = 9;
+                if (!elde)
+                {
+                    int sat = -1; for (int i = 0; i < kopuklu.Length && sat < 0; i++) if (kopuklu[i]) sat = i / NX; int he = -1; for (int q = 0; q < NX; q++) { int x = sag > 0 ? NX - 1 - q : q; if (kopuklu[sat * NX + x]) { he = sat * NX + x; break; } }
+                    var hv = Hucre(he) + new Vector3(sag * .35f, 0, -.25f); h = Vector3.MoveTowards(h, hv, hizO * dt); if ((h - hv).sqrMagnitude < .01f) sag = -sag;
+                }
+                alet.Guncelle("hortum", h, true, true, dt); var y = alet.Yer; int n = Mathf.Clamp(Mathf.CeilToInt((y - son).magnitude / .45f), 1, 10); for (int i = 1; i <= n; i++) { var d = Vector3.Lerp(son, y, i / (float)n); hali.Damga(d, 1.75f, -.90f, .8f, .08f, .5f); for (int q = 0; q < kopuklu.Length; q++) if (kopuklu[q]) { var m = Hucre(q) - d; m.y = 0; if (m.sqrMagnitude < 1.10f) { kopuklu[q] = false; kalan--; } } }
+                son = y; efT += dt; if (efT > .03f) { efT = 0; PHEfekt.Damla(y, 3, new Color(.92f, .98f, 1, .95f), .25f, 2.9f, .15f); PHEfekt.KopukPuf(y, 1, .7f, .24f, 2.4f); if (UnityEngine.Random.value < .3f) PHEfekt.Balon(y, 1, .7f, .3f); }
                 PHAudio.Surdur("loop_hortum", .8f, 1.02f + .05f * Mathf.Sin(t * 5)); PHAudio.Surdur("loop_kopuk", .3f); ses -= dt; if (ses <= 0) { ses = .42f; PHHaptics.Play(PHHaptics.Kind.Light); } pamuk.Bak = y; yield return null;
             }
             for (int j = 0; j < 9; j++) for (int i = 0; i < 6; i++) hali.Damga(new Vector3((i + .5f) / 6 * HW - HW / 2, Ust, (j + .5f) / 9 * HL - HL / 2), 1.3f, -.6f, .05f, 0, .3f); alet.Guncelle("hortum", h, true, false, .016f); if ((alet.Yer - new Vector3(3.3f, 0, 7)).magnitude < 4) pamuk.Silkelen();
@@ -557,6 +564,7 @@ namespace PirilHali
             Changed?.Invoke();
         }
 
+        public void DebugGuc(int super, bool bomba) { SuperStrokes = super; BombArmed = bomba; }
         public void DebugEmptyWater() { if (C != null) { C.Water = 0.0f; Changed?.Invoke(); Run(RanOutSoon()); } }
     }
 
