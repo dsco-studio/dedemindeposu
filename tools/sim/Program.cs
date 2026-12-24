@@ -1,7 +1,16 @@
 using System; using System.Linq; using PirilHali;
 // Kullanim: dotnet out/sim.dll [bas] [son] [deneme] [dikkatsizlik 0..1]
 class P {
+  // oyuncu tipine gore kazanma: dotnet out/sim.dll tip [eski]  -> bolum araligi x (kolay/orta/zor/cok zor)
+  static int Eski(LevelDef d) { float f=new[]{2.1f,1.62f,1.52f,1.5f}[d.tier]; if (d.n>0 && d.n<=5) f=3f; else if (d.intro>=0) f=2.4f; return Math.Max(15,(int)Math.Ceiling(PHBot.Solve(d,false)*f/5f)*5); }   // 24 Ara 2026'ya kadarki depo
+  static void Tip(bool eski) {
+    foreach (var o in new[]{.3f,.5f,.7f,.9f}) { Console.Write($"dikkatsizlik {o:F1}: ");
+      foreach (var (x,y) in new[]{(6,30),(31,60),(61,120),(121,300),(301,480),(481,540)}) { var w=new double[4]; var c=new int[4]; int sifir=0;
+        for (int n=x;n<=y;n++) { var d=PHRules.Generate(n,n*7919+13); int su=eski?Eski(d):PHRules.WaterFor(d); int k=0; for (int t=0;t<12;t++) if (PHBot.Solve(d,true,500+t,14,o)<=su) k++; w[d.tier]+=k/12.0; c[d.tier]++; if (k==0) sifir++; }
+        Console.Write($" | {x}-{y}: "+string.Join("/",Enumerable.Range(0,4).Select(i=>c[i]==0?"-":(100*w[i]/c[i]).ToString("F0")))+$" ort {100*w.Sum()/c.Sum():F0} duvar {sifir}"); } Console.WriteLine(); }
+  }
   static void Main(string[] a) {
+    if (a.Length>0 && a[0]=="tip") { Tip(a.Length>1); return; }
     int A = a.Length>0?int.Parse(a[0]):1, B = a.Length>1?int.Parse(a[1]):60, T = a.Length>2?int.Parse(a[2]):6;
     float S = a.Length>3?float.Parse(a[3], System.Globalization.CultureInfo.InvariantCulture):0f;
     double[] tierWin=new double[4]; int[] tierN=new int[4]; double[] st=new double[4];

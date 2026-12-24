@@ -100,6 +100,7 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+- **25 Ara 2026 00:50 (bulut, dal `v3`)** — **Zorluk: ilerideki bölümler sıkılaştı** (Serkan 24 Ara 21:13: "çok kolay olmasın"). `PHRules.Daralma`: 60. bölümden sonra su deposu yavaş yavaş daralır (300'de tam: kolay %12, diğerleri %8); dikkatli oyuncunun harcadığından az verilmez, yani geçilmez bölüm oluşmaz. İlk 60 bölüm aynı. Ölçüm (`tools/sim`, yeni kip `dotnet out/sim.dll tip [eski]`), ortalama oyuncu ilk deneme: 121-300 %83 → %75 · 301-480 %85 → %69 · Usta %81 → %56; dikkatli oyuncu %96 → %94. Denenip bırakılan: bölüm başına ölçülmüş su tablosu (dikkatsiz oyuncuya duvar ördü). Yıldız eşikleri aynı. Dosyalar: `Core/PHCarpet.cs`, `tools/sim/Program.cs`.
 
 ### 24 Ara 2026 21:55 — Yeni açılış (D&S açılış standardı) — bulut oturumu
 - Serkan: "tüm oyunlarımızın açılışını bi standarta sokalım, mesela kedinin ve vızırın güzel". Altı oyunda aynı kural: oyunun kendi 3B dünyası + ortada büyük kahraman + altta aynı yerde amblem (merkez 540,1580; genişlik 170). Yapay zekâ avlu resmi yerine oyunun gerçek 3B avlusu: asılı dört halı, köpük içinde sevinen Pamuk, baloncuklar. Üretim `tools/art/acilis/` (OKU.txt), 0 kredi.

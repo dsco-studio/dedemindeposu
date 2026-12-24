@@ -736,13 +736,22 @@ namespace PirilHali
         // Zorluk sinifina gore katsayi: bot (verimli serit taramasi) x katsayi. Dusuk katsayi = sikisik su.
         public static readonly float[] TierFactor = { 2.1f, 1.62f, 1.52f, 1.5f };
 
+        // 25 Ara 2026: 60. bolumden sonra depo yavas yavas daralir (300'de tam); kolay bolumler %12, digerleri %8
+        static float Daralma(LevelDef d)
+        {
+            float k = d.n <= 60 ? 0 : Math.Min(1f, (d.n - 60) / 240f);
+            return 1f - k * (d.tier == 0 ? 0.12f : 0.08f);
+        }
+
         public static int WaterFor(LevelDef d)
         {
             if (d.water > 0) return d.water;
             float need = PHBot.Solve(d, false);
-            float f = TierFactor[d.tier];
+            float f = TierFactor[d.tier] * Daralma(d);
             if (d.n > 0 && d.n <= 5) f = 3.0f;
             else if (d.intro >= 0) f = 2.4f;
+            // daralan bolumlerde duvar olmasin: dikkatli oyuncunun harcadigi sudan az verilmez
+            if (d.n > 60 && d.intro < 0) need = Math.Max(need, Math.Min(PHBot.Solve(d, true, 1, 14, 0.4f), need * TierFactor[d.tier]) / f);
             int w = (int)Math.Ceiling(need * f / 5f) * 5;
             return Math.Max(15, w);
         }
