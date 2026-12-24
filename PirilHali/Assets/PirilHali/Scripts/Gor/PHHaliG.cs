@@ -91,17 +91,17 @@ namespace PirilHali
         // rulo halinde gelir, oyuncuya dogru acilir
         public IEnumerator Ac(float sure)
         {
-            r.enabled = sA.enabled = true; sO.enabled = false; sacakA.localScale = Vector3.one; if (PHSave.reduceMotion) sure = .05f; Rulo(.7f); PHAudio.Play("sfx_acil", .8f); float son = .7f;
-            yield return PHAnim.Run(sure, t => { float k = PHAnim.InOutCubic(t); son = Mathf.Lerp(.7f, L, k); Rulo(son); }); Rulo(L); sO.enabled = true; PHDunya.I.Sars(.05f, .16f); PHAudio.Play("sfx_pat", .6f); PHHaptics.Play(PHHaptics.Kind.Light);
+            r.enabled = sA.enabled = true; sO.enabled = false; sacakA.localScale = Vector3.one; if (PHSave.reduceMotion) sure = .05f; Rulo(.7f); PHAudio.Play("sfx_hali_ac", .5f, .06f); float son = .7f;
+            yield return PHAnim.Run(sure, t => { float k = PHAnim.InOutCubic(t); son = Mathf.Lerp(.7f, L, k); Rulo(son); }); Rulo(L); sO.enabled = true; PHDunya.I.Sars(.05f, .16f); PHAudio.Play("sfx_hali_kon", .45f, .05f); PHHaptics.Play(PHHaptics.Kind.Light);
             for (int i = -4; i <= 4; i++) PHEfekt.Toz(new Vector3(i * .95f, .1f, -L / 2 - .1f), 2, new Color(.80f, .71f, .57f, .55f), .3f, 1.3f); StartCoroutine(PHAnim.Run(.28f, t => sacakO.localScale = new Vector3(1, 1, Mathf.LerpUnclamped(.2f, 1, PHAnim.OutBack(t, 2.4f)))));
         }
         public void AcikYap() { Rulo(L); r.enabled = sA.enabled = sO.enabled = true; sacakO.localScale = Vector3.one; }
-        public IEnumerator Sar(float sure) { sO.enabled = false; PHAudio.Play("sfx_acil", .7f, .02f, 1.12f); yield return PHAnim.Run(sure, t => Rulo(Mathf.Lerp(L - .05f, .7f, PHAnim.InOutCubic(t)))); Gorun(false); }
+        public IEnumerator Sar(float sure) { sO.enabled = false; PHAudio.Play("sfx_hali_topla", .32f, .05f); yield return PHAnim.Run(sure, t => Rulo(Mathf.Lerp(L - .05f, .7f, PHAnim.InOutCubic(t)))); Gorun(false); }
         public IEnumerator Parla(float sure) { yield return PHAnim.Run(sure, t => m.SetVector(iParla, new Vector4(Mathf.Lerp(-.35f, 1.95f, t), .16f, .55f, 0))); m.SetVector(iParla, new Vector4(-9, .2f, 0, 0)); }
         // ipe birakilir: yukaridan acilir, sallanip durulur
         public IEnumerator As(float sure)
         {
-            Asili = true; ipT.gameObject.SetActive(true); PHAudio.Play("sfx_acil", .6f, .02f, 1.25f); yield return PHAnim.Run(sure, t => { float k = PHAnim.OutBack(t, 1.25f); ipT.localScale = new Vector3(.62f, .62f * Mathf.LerpUnclamped(.06f, 1, k), .62f); ipM.SetVector(iAs, new Vector4(1, Mathf.Lerp(2.6f, 1.9f, t), 0, 0)); }); PHAudio.Play("sfx_pat", .5f, .05f, 1.2f); StartCoroutine(PHAnim.Run(2.2f, t => ipM.SetVector(iAs, new Vector4(1, Mathf.Lerp(1.9f, 1f, PHAnim.OutCubic(t)), 0, 0))));
+            Asili = true; ipT.gameObject.SetActive(true); PHAudio.Play("sfx_hali_as", .32f, .05f); yield return PHAnim.Run(sure, t => { float k = PHAnim.OutBack(t, 1.25f); ipT.localScale = new Vector3(.62f, .62f * Mathf.LerpUnclamped(.06f, 1, k), .62f); ipM.SetVector(iAs, new Vector4(1, Mathf.Lerp(2.6f, 1.9f, t), 0, 0)); }); PHAudio.Play("sfx_hali_kon", .30f, .05f, 1.15f); StartCoroutine(PHAnim.Run(2.2f, t => ipM.SetVector(iAs, new Vector4(1, Mathf.Lerp(1.9f, 1f, PHAnim.OutCubic(t)), 0, 0))));
         }
         public void AsiliYap() { Asili = true; ipT.gameObject.SetActive(true); ipT.localScale = Vector3.one * .62f; ipM.SetVector(iAs, new Vector4(1, 1, 0, 0)); }
         public void IptenAl() { Asili = false; if (ipT != null) ipT.gameObject.SetActive(false); }

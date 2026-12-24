@@ -101,6 +101,12 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+### 24 Ara 2026, 21:35 — bulut oturumu — Rahatsız eden halı sesi değişti (dal `v3`)
+- Serkan 21:26 (telefonda 3.0 (36)): "Halı içinde güzel ama bölüm bitince gelen ses ve sonraki bölüm diyince bölümün başında çıkan ses çok rahatsız edici, aynı ses". İkisi de `sfx_acil` idi (açılma, toplanma, ipe asılma; `Scripts/Gor/PHHaliG.cs`). Dosya silindi.
+- Yerine dört yumuşak ses: `sfx_hali_ac`, `sfx_hali_topla`, `sfx_hali_as`, `sfx_hali_kon` (kodla üretildi: `tools/ses3/hali_kumas.py`; 200 Hz altı ve 3 kHz üstü yok, yavaş giriş, eskisinden ~9 dB kısık). `sfx_pat` bu üç yerde de kalktı (yalnız taş düşmesinde kaldı).
+- Bölüm sonundaki köpürme sesi yumuşatıldı (5,2 kHz üstü kesildi, 0,9 → 0,55), parlama 0,9 → 0,6.
+- Sonraki iPhone paketi: 37 (kırpma koruması da bunda).
+
 ### 24 Ara 2026, 18:00 — bulut oturumu — iPhone deneme paketi (36) sayfada
 - Serkan 17:58'de `PirilHali.ipa`'yı kaydetti; paket doğrulandı (com.dsco.dedemindeposu, 3.0.0, 36, 1 cihaz, imza geçerli) ve `adhoc-hali` sürümüne kondu ("PirilHali 3.0.0 (36)"). Adres: https://dsco-studio.github.io/deneme3/
 - Telefonda bakılacak: açılışta resim ters dönüyor mu, yeni Pamuk, kazanma ekranındaki jeton yazısı. Kod değişmedi.
