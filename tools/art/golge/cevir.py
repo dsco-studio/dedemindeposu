@@ -9,10 +9,20 @@ def tex(s):   # texture(a,b) -> SAMPLE_TEXTURE2D(a, sampler_a, b)
         out+=s[i:j]; k=j+8; d=1
         while d: d+= {'(':1,')':-1}.get(s[k],0); k+=1
         ic=s[j+8:k-1]; v=ic.index(','); ad=ic[:v].strip(); out+=f'SAMPLE_TEXTURE2D({ad}, sampler_{ad}, {tex(ic[v+1:].strip())})'; i=k
+def guvenli(s):   # pow(x,2.0) -> kare(x); diger pow -> gpow: Apple ekran kartlarinda pow(eksi, ..) NaN (siyah nokta) verir
+    out='';i=0
+    while True:
+        m=re.search(r'\bpow\(',s[i:])
+        if not m: return out+s[i:]
+        j=i+m.start(); k=i+m.end(); bas=k; d=1; v=-1; out+=s[i:j]
+        while d:
+            if s[k]==',' and d==1: v=k
+            d+={'(':1,')':-1}.get(s[k],0); k+=1
+        a,b=s[bas:v],s[v+1:k-1]; out+=(f'kare({guvenli(a)})' if re.fullmatch(r'\s*2\.0*\s*',b) else f'gpow({guvenli(a)},{guvenli(b)})'); i=k
 def cev(s):
     s=re.sub(r'//[^\n]*','',s); s=tex(s)
     for a,b in (('vec2','float2'),('vec3','float3'),('vec4','float4'),('mix','lerp'),('fract','frac')): s=re.sub(rf'\b{a}\b',b,s)
-    return s
+    return guvenli(s)
 def govde(ad):
     s=open(KAY+ad).read(); uni=re.findall(r'uniform[^;]*;',s); s=re.sub(r'uniform[^;]*;','',s); s=re.sub(r'\bin (vec\d|float) [^;]*;','',s).replace('out vec4 cikti;',''); return cev(s),uni
 o,_=govde('ortak.glsl'); o=re.sub(r'float golge\(.*?\n','',o,count=1)
@@ -33,6 +43,9 @@ float4 golgeYer(float3 w, float3 n){ float4 h=TransformWorldToHClip(ApplyShadowB
   h.z=max(h.z,UNITY_NEAR_CLIP_VALUE);
 #endif
   return h; }
+float kare(float x){ return x*x; }
+float gpow(float a, float b){ return pow(max(abs(a),1e-6),b); }
+float3 gpow(float3 a, float3 b){ return pow(max(abs(a),1e-6),b); }
 '''%(ON,ON)
 o=re.sub(r'float3 kareT\(.*?\}','float3 kareT(float3 c){ return c; }',o); open(f'{CIK}/{ON}Ortak.hlsl','w').write(ORT.replace('ShaderLibrary/Lighting.hlsl"','ShaderLibrary/Lighting.hlsl"\n#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"')+o+'\n#endif\n')
 def frag(ad,var):

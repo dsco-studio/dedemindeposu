@@ -43,7 +43,7 @@ Shader "PH/Nesne"
   N=normalize(N+(T1*((g.r-0.5)*0.4+(h.r-0.5)*0.6)+T2*((g.g-0.5)*0.4+(h.g-0.5)*0.6))*bmp);
   float3 L=uGunY; float nl=dot(N,L); float gol=golge(gir.vW,normalize(gir.vN)); float d=doy((nl+sar)/(1.0+sar)); d*=d>0.0?lerp(gol,1.0,0.0):1.0; float nv=max(dot(N,V),0.0); float f=1.0-nv;
   float3 ort=lerp(uYer,uGok,N.y*0.5+0.5)*lerp(0.35,1.0,ao); float3 c=alb*(uGun*d+ort)*(1.0-met*0.72); float3 H=normalize(L+V); float nh=max(dot(N,H),0.0);
-  c+=uGun*pow(nh,lerp(14.0,320.0,par*par))*lerp(0.03,1.5,par*par)*max(nl,0.0)*gol*lerp(float3(1.0,1.0,1.0),alb*1.6,met); float fr=lerp(0.04,1.0,pow(f,5.0)); float3 Rr=reflect(-V,N); c+=gokyuzu(Rr)*lerp(float3(fr,fr,fr)*par*0.75,alb*(0.55+0.45*fr),met)*lerp(0.45,1.0,ao)*lerp(0.55,1.0,gol);
+  c+=uGun*gpow(nh,lerp(14.0,320.0,par*par))*lerp(0.03,1.5,par*par)*max(nl,0.0)*gol*lerp(float3(1.0,1.0,1.0),alb*1.6,met); float fr=lerp(0.04,1.0,gpow(f,5.0)); float3 Rr=reflect(-V,N); c+=gokyuzu(Rr)*lerp(float3(fr,fr,fr)*par*0.75,alb*(0.55+0.45*fr),met)*lerp(0.45,1.0,ao)*lerp(0.55,1.0,gol);
   c+=alb*f*f*kad*(uGok+uGun*0.4)*ao*1.1; cikti=float4(c,1.0);
  cikti.rgb+=cikti.rgb*_Isi; return float4(bitir(cikti.rgb),1.0); }
             ENDHLSL

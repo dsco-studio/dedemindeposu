@@ -77,8 +77,8 @@ Shader "PH/Hali"
   float2 dal=(SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*0.23+float2(uZaman*0.02,-uZaman*0.05)).rg-0.5)+(SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*0.37+float2(-uZaman*0.03,-uZaman*0.03)).gr-0.5); n.xy=lerp(n.xy,n.xy*0.35+dal*0.55,film);
   float3 N=normalize(gir.vN+float3(n.x,0.0,n.y)*0.62); float3 L=uGunY;
   float gol=golge(gir.vW,float3(0.0,1.0,0.0)); float nl=dot(N,L); float d=doy((nl+0.18)/1.18); float ao=lerp(0.70,1.0,ilm*(1.0-kt)+kt)*lerp(0.55,1.0,smoothstep(0.0,0.012,min(min(gir.vU.x,1.0-gir.vU.x),min(gir.vU.y,1.0-gir.vU.y))));
-  float3 rs=c*(uGun*d*gol+lerp(uYer,uGok,N.y*0.5+0.5)*ao); float3 H=normalize(L+V); float nh=max(dot(N,H),0.0); float fr=pow(1.0-max(dot(N,V),0.0),5.0);
-  rs+=uGun*pow(nh,lerp(18.0,160.0,par))*lerp(0.018,0.95,par)*max(nl,0.0); float3 R=reflect(-V,N); rs+=gokyuzu(R)*(0.03+0.97*fr)*par*0.85; float tuyk=pow(1.0-max(dot(normalize(gir.vN),V),0.0),2.0); rs+=c*tuyk*0.35;
+  float3 rs=c*(uGun*d*gol+lerp(uYer,uGok,N.y*0.5+0.5)*ao); float3 H=normalize(L+V); float nh=max(dot(N,H),0.0); float fr=gpow(1.0-max(dot(N,V),0.0),5.0);
+  rs+=uGun*gpow(nh,lerp(18.0,160.0,par))*lerp(0.018,0.95,par)*max(nl,0.0); float3 R=reflect(-V,N); rs+=gokyuzu(R)*(0.03+0.97*fr)*par*0.85; float tuyk=kare(1.0-max(dot(normalize(gir.vN),V),0.0)); rs+=c*tuyk*0.35;
   float bant=(gir.vU.x+gir.vU.y*0.55-uParla.x)/uParla.y; rs+=(c*2.2+float3(0.10,0.09,0.06))*exp(-bant*bant)*uParla.z*lerp(0.55,1.25,ilm);
   
   if(iz.r>0.015){ float ss=sabunluSu(iz.r)*(0.75+0.5*g2.g); rs=lerp(rs,lerp(float3(0.60,0.66,0.72),float3(0.42,0.34,0.25),doy(iz.b*0.8))*(uGun*0.42*gol+uGok*0.75),ss);
