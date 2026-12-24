@@ -49,7 +49,7 @@ namespace PirilHali
             new Item { room = 1, id = "y_catbed",   level = 400, price = 3400, x = 0.38f, y = 0.070f, w = 0.28f, z = 4 },
             new Item { room = 1, id = "y_cauldron", level = 425, price = 3800, x = 0.88f, y = 0.070f, w = 0.26f, z = 4 },
             new Item { room = 1, id = "y_awning",   level = 450, price = 4300, x = 0.52f, y = 0.335f, w = 0.48f, z = 0 },
-            new Item { room = 1, id = "y_wringer",  level = 475, price = 5000, x = 0.60f, y = 0.025f, w = 0.28f, z = 5 },
+            new Item { room = 1, id = "y_wringer",  level = 475, price = 5000, x = 0.60f, y = 0.060f, w = 0.28f, z = 5 },
             // Usta modu: nadir halilar galerisi (her 20 bolumde bir, 3.000 jeton)
             new Item { room = 2, id = "r_hereke",   carpet = 3,  level = 500, price = 3000, x = 0.20f, y = 0.60f, w = 0.235f, z = 1 },
             new Item { room = 2, id = "r_saray",    carpet = 8,  level = 520, price = 3000, x = 0.50f, y = 0.60f, w = 0.235f, z = 1 },

@@ -172,7 +172,7 @@ namespace PirilHali
             PHUI.Stretch(stt.rectTransform, 26, 0, 26, 0); PHUI.Fit(stt, 18);
             StartCoroutine(StampIn(stamp.rectTransform));
 
-            var title = Title(PHLoc.T(hard ? "win.hard" : "win.title"), -92, 70); title.rectTransform.sizeDelta = new Vector2(560, 90); PHUI.Fit(title, 34);
+            var title = Title(PHLoc.T(hard ? "win.hard" : "win.title"), -92, 70); title.rectTransform.sizeDelta = new Vector2(400, 90); PHUI.Fit(title, 34);      // uzun cevirilerde kosedeki damgaya degmesin
             title.color = hard ? PHColors.TeaDark : PHColors.GreenDark;
             var sub = Body(PHLevels.Title(null, level), -142, 46, 34);
             sub.alignment = TextAnchor.MiddleCenter;
@@ -806,7 +806,7 @@ namespace PirilHali
             var row = RowBase(label, icon, y, 270);
             var b = PHUI.Btn(row, "Deger", new Vector2(230, 76), PHColors.Cream, onClick, null, false);
             PHUI.Place((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(-140, 0), new Vector2(230, 76));
-            PHUI.Label(b, value, value.Length <= 2 ? 52 : value.Length > 10 ? 26 : 32, PHColors.Ink);
+            PHUI.Label(b, value, value.Length <= 2 ? 52 : value.Length > 10 ? 26 : value.Length > 8 ? 28 : 32, PHColors.Ink);
         }
 
         void ConfirmReset()

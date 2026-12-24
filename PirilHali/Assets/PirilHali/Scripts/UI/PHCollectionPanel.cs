@@ -62,7 +62,7 @@ namespace PirilHali
             {
                 int rr = r;
                 var tb = PHUI.Img(cardBg.transform, "Sekme" + r, PHArt.Pill, PHColors.CreamDark, true);
-                PHUI.Place(tb.rectTransform, new Vector2(1, 1), new Vector2(-110 - (nTabs - 1 - r) * 196, -165), new Vector2(186, 72));
+                PHUI.Place(tb.rectTransform, new Vector2(1, 1), new Vector2(-138 - (nTabs - 1 - r) * 196, -165), new Vector2(186, 72));
                 var b = tb.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() => { PHAudio.Tap(); room = rr; Rebuild(-1); });

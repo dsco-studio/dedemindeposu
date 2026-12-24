@@ -101,6 +101,10 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+### 24 Ara 2026, 10:40 — bulut oturumu — Hizalama ve üst üste binme temizliği (dal `v3`)
+- **Yeni denetim** `Systems/PHDenetim.cs` (yalnız `?tasma=1` turunda): yazının üstüne binen şekil, birbirine giren yazı, simgeye taşan yazı, ekrandan çıkan yazı → konsola `ORTU|…`, sonunda `ORTU_BITTI|adet`. Yerel araç: `node hw/tur_say.js <derleme> <çıktı.txt> <diller>`. 8 dil × 51 ekran tarandı.
+- **Düzelenler:** İspanyolca/Fransızca kazanma başlığı damgaya değiyordu; Azerice dil düğmesi iki satıra taşıyordu; "Serini kurtar" ve reklam düğmelerinde simge + yazı ortada (`PHConfirm.AdLabel`); tanıtım kartında oklar iki görselin tam arasında; Nadir halılar birbirine değmiyor; dükkân sekmeleri çerçevenin içinde; seçili aletin yazısı diğerleriyle aynı hizada; sabun ve su tası alet düğmelerinin altında kalmıyor; rozet açıklamaları üç satır olsa da başlığa değmiyor.
+
 ### 24 Ara 2026, 09:25 — bulut oturumu — Mağaza durumu
 - **App Store 2.1.1 (25) YAYINDA** (09:13'te READY_FOR_SALE). 3.0 gönderilmedi; Serkan'a 09:22'de deneme sayfası + önce/sonra resmi iletildi, cevabı bekleniyor.
 
