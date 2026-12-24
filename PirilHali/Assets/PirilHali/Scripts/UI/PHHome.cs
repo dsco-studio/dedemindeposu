@@ -114,6 +114,7 @@ namespace PirilHali
             var o = label.gameObject.AddComponent<Outline>();
             o.effectColor = new Color(0.03f, 0.13f, 0.18f, 0.85f);
             o.effectDistance = new Vector2(2, -2);
+            PHUI.Zeminle(label);
             return b;
         }
 

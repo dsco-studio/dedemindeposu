@@ -58,14 +58,14 @@ namespace PirilHali
             bubbleGroup.blocksRaycasts = false;
             bubbleGroup.alpha = 0;
 
-            // hayalet firca: halinin ortasinda gidip gelir
+            // parmak isareti: halinin ortasinda gidip gelir, 3B firca da onunla yurur; oyuncu dokununca cekilir
             ghost = PHUI.Rect(root, "Hayalet");
             ghost.sizeDelta = new Vector2(220, 220);
             var ring = PHUI.Img(ghost, "Halka", PHArt.Circle, PHColors.A(PHColors.Gold, 0.35f));
             ring.rectTransform.sizeDelta = new Vector2(220, 220);
             ring.gameObject.AddComponent<PHPulse>();
-            var br = PHUI.Icon(ghost, "brush", new Vector2(190, 190), Color.white);
-            br.rectTransform.anchoredPosition = new Vector2(0, 40);
+            var br = PHUI.Icon(ghost, "el", new Vector2(230, 230), Color.white);
+            br.rectTransform.anchoredPosition = new Vector2(40, -84);      // parmak ucu halkanin ortasinda
             ghostGroup = PHUI.Group(ghost.gameObject);
             ghostGroup.blocksRaycasts = false;
             ghostGroup.alpha = 0;
@@ -83,7 +83,7 @@ namespace PirilHali
             if (board == null) return;
             board.FirstStroke -= OnFirst;
             board.Changed -= OnChanged;
-            board.TutorialMode = false;
+            board.TutorialMode = false; board.Gosterim = null;
         }
 
         IEnumerator Begin()
@@ -103,18 +103,16 @@ namespace PirilHali
 
         IEnumerator Ghost()
         {
-            float t = 0;
+            float t = 0, gor = 0;
             while (step == 0)
             {
-                t += PHTime.Dt;
-                ghostGroup.alpha = Mathf.Min(1f, ghostGroup.alpha + PHTime.Dt * 3f);
-                float k = 0.5f - 0.5f * Mathf.Cos(t * 2.4f);
-                Vector3 a = cam.WorldToScreenPoint(board.Nokta(.2f, .5f)), b = cam.WorldToScreenPoint(board.Nokta(.8f, .5f));   // kamera yerine otururken de dogru yer
-                ghost.position = Vector3.Lerp(new Vector3(a.x, a.y, 0), new Vector3(b.x, b.y, 0), k);
-                ghost.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.4f) * 12f);
+                bool gizle = board.Suruyor; t += gizle ? 0 : PHTime.Dt; gor = Mathf.MoveTowards(gor, gizle ? 0 : 1, PHTime.Dt * (gizle ? 8f : 3f)); ghostGroup.alpha = gor;
+                float k = 0.5f - 0.5f * Mathf.Cos(t * 2.4f); Vector3 w = Vector3.Lerp(board.Nokta(.2f, .5f), board.Nokta(.8f, .5f), k), a = cam.WorldToScreenPoint(w);
+                board.Gosterim = gizle ? (Vector3?)null : w; ghost.position = new Vector3(a.x, a.y, 0); ghost.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.4f) * 7f);
                 yield return null;
             }
-            yield return PHAnim.Run(0.25f, x => ghostGroup.alpha = 1f - x);
+            board.Gosterim = null; float son = gor;
+            yield return PHAnim.Run(0.25f, x => ghostGroup.alpha = son * (1f - x));
         }
 
         void OnFirst()

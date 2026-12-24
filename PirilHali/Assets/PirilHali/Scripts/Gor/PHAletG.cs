@@ -7,7 +7,7 @@ namespace PirilHali
     public class PHAletG : MonoBehaviour
     {
         Transform kok, donen; readonly Dictionary<string, Transform> hazir = new Dictionary<string, Transform>(); Transform simdi; string ad; Material kil; MeshRenderer jet; float jetG;
-        Vector3 yer, hiz, sonYer, kilY; float aci, egX, egZ, bastir, bos = 9, zip = 1; public bool Gizli; public Vector3 Yer => yer; public Vector3 Hiz => hiz; static readonly Vector3 dinlenme = new Vector3(.55f, 0, -7.35f);
+        Vector3 yer, hiz, sonYer, kilY; float aci, egX, egZ, bastir, bos = 9, zip = 1; public bool Gizli; public Vector3 Yer => yer; public Vector3 Hiz => hiz; static readonly Vector3 dinlenme = new Vector3(-.35f, 0, -6.80f);
         public static PHAletG Kur(Transform ust) { var g = new GameObject("Alet3"); g.transform.SetParent(ust, false); var a = g.AddComponent<PHAletG>(); a.kok = g.transform; a.yer = a.sonYer = dinlenme; a.jet = PHDunya.SuJeti(ust, Vector3.zero, Vector3.down, .07f, .20f, 6f); a.jet.gameObject.SetActive(false); return a; }
 
         Transform Yap(string a)

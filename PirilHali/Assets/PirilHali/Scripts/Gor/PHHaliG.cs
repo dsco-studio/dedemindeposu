@@ -10,7 +10,7 @@ namespace PirilHali
     {
         public const float W = 8, L = 11, Ust = .16f; const int GW = Carpet.GW, GH = Carpet.GH, IZW = 224, IZH = 384;
         static Mesh orgu; MeshRenderer r; Material m, izM; Texture2D hA, hB; RenderTexture kA, kB, iz0, iz1, yo0, yo1; Transform sacakO, sacakA; MeshRenderer sO, sA;
-        readonly float[][] g = new float[8][]; readonly Color32[] pA = new Color32[GW * GH], pB = new Color32[GW * GH]; bool izVar, temizle = true; public float KopukErime = .035f, SuKuruma = .018f;
+        readonly float[][] g = new float[8][]; readonly Color32[] pA = new Color32[GW * GH], pB = new Color32[GW * GH]; bool izVar, temizle = true; public float KopukErime = .07f, SuKuruma = .018f;
         struct D { public Vector4 a, b; } readonly List<D> izB = new List<D>(), yoB = new List<D>(); readonly Vector4[] dA = new Vector4[24], dB = new Vector4[24]; float izT;
         static readonly int iBas = Shader.PropertyToID("_Bas"), iRulo = Shader.PropertyToID("_Rulo"), iParla = Shader.PropertyToID("uParla"), iAs = Shader.PropertyToID("_As");
         // ipteki hali
@@ -66,7 +66,7 @@ namespace PirilHali
             if (!deg) return; const float s = 2.55f; for (int i = 0; i < pA.Length; i++) { pA[i] = new Color32((byte)(g[0][i] * s), (byte)(g[1][i] * s), (byte)(g[2][i] * s), (byte)(g[3][i] * s)); pB[i] = new Color32((byte)(g[4][i] * s), (byte)(g[5][i] * s), (byte)(g[6][i] * s), (byte)(g[7][i] * s)); }
             hA.SetPixels32(pA); hA.Apply(false); hB.SetPixels32(pB); hB.Apply(false); Graphics.Blit(hA, kA, izM, 2); Graphics.Blit(hB, kB, izM, 2);
         }
-        // iz damgasi: kopuk (+ ekler, - siler), su, kirlilik (kirAg: agirlik)
+        // iz damgasi: kopuk (0..1: varilacak kalinlik, her damga yaklastirir; 1..2: aninda kopuk-1 kalinlikta; eksi: siler), su, kirlilik (kirAg: agirlik)
         public void Damga(Vector3 p, float yari, float kopuk, float su, float kir, float kirAg) { if (izB.Count < 72) izB.Add(new D { a = new Vector4(p.x, p.z, yari, Random.value * 9), b = new Vector4(kopuk, su, kir, kirAg) }); }
         public void Yon(Vector3 p, float yari, Vector3 d, float guc) { var y = new Vector2(d.x, d.z); if (y.sqrMagnitude < 1e-6f || yoB.Count > 48) return; y.Normalize(); yoB.Add(new D { a = new Vector4(p.x, p.z, yari, 0), b = new Vector4(y.x, y.y, guc, 0) }); }
         public void Bas(Vector3 p, float yari, float guc) => m.SetVector(iBas, new Vector4(p.x, p.z, yari, guc));

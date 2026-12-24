@@ -63,8 +63,8 @@ Shader "PH/Hali"
   
   float m=B.g; float km=smoothstep(0.08,0.55,m*0.95+(g2.b-0.42)*0.95)*smoothstep(0.03,0.16,m); float4 gm=SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*1.25); c=lerp(c,lerp(float3(0.055,0.105,0.040),float3(0.24,0.33,0.16),gm.b*0.8+gm.a*0.2),km*0.92); n=lerp(n,float3((gm.rg-0.5)*1.9,1.0),km*0.8);
   
-  float t=A.r; float kt=smoothstep(0.03,0.40,t+(gt-0.5)*0.42); float3 toz=lerp(float3(0.225,0.165,0.100),float3(0.40,0.31,0.205),g1.r*0.65+g2.r*0.35); toz*=0.82+0.36*SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*2.1).a; float ben=smoothstep(0.66,0.74,SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*0.95+0.17).b)*smoothstep(0.25,0.5,t); toz=lerp(toz,float3(0.085,0.055,0.032),ben*0.75);
-  float ort=kt*(0.66+0.24*g1.b); float3 gri=lerp(c,float3(lum,lum,lum)*float3(0.75,0.66,0.53),0.65); c=lerp(c,lerp(gri,toz,ort),kt); n.xy*=1.0-0.55*kt; float4 cm=SAMPLE_TEXTURE2D(tCamur, sampler_tCamur, p*0.55); n.xy+=(cm.rg*2.0-1.0)*0.30*kt;
+  float t=A.r; float kt=smoothstep(0.03,0.40,t+(gt-0.5)*0.42); float3 toz=lerp(float3(0.225,0.165,0.100),float3(0.40,0.31,0.205),g1.r*0.65+g2.r*0.35); toz*=0.82+0.36*SAMPLE_TEXTURE2D(tGur, sampler_tGur, p*2.1).a; float2 kp=p*0.70; float4 kt4=SAMPLE_TEXTURE2D(tKopuk, sampler_tKopuk, kp); float3 kr3=rast3(floor(kp)+float2(7.0,7.0)); float kr=frac(kt4.a+kr3.x); float ben=step(0.905,kr)*smoothstep(0.60,0.74,kt4.b)*smoothstep(0.22,0.50,t+(g2.g-0.5)*0.5); toz*=0.90+0.22*g2.b; toz=lerp(toz,lerp(float3(0.120,0.080,0.048),float3(0.300,0.235,0.165),frac(kr*37.0)),ben*0.80);
+  float ort=kt*(0.66+0.24*g1.b); float3 gri=lerp(c,float3(lum,lum,lum)*float3(0.75,0.66,0.53),0.65); c=lerp(c,lerp(gri,toz,ort),kt); n.xy*=1.0-0.55*kt; n.xy=lerp(n.xy,(kt4.rg*2.0-1.0)*1.1,ben*kt); float4 cm=SAMPLE_TEXTURE2D(tCamur, sampler_tCamur, p*0.55); n.xy+=(cm.rg*2.0-1.0)*0.30*kt;
   
   float q=A.g; float yq=q*1.15+(cm.b-0.5)*0.55+(g1.g-0.5)*0.30; float kq=smoothstep(0.20,0.29,yq); float isq=doy(B.a*1.4);
   if(kq>0.0){ float2 e=float2(0.007,0.0); float2 gq=float2(SAMPLE_TEXTURE2D(tKirA, sampler_tKirA, ku+e.xy).g-SAMPLE_TEXTURE2D(tKirA, sampler_tKirA, ku-e.xy).g,SAMPLE_TEXTURE2D(tKirA, sampler_tKirA, ku+e.yx).g-SAMPLE_TEXTURE2D(tKirA, sampler_tKirA, ku-e.yx).g); float ic2=smoothstep(0.22,0.62,yq);
@@ -81,8 +81,8 @@ Shader "PH/Hali"
   rs+=uGun*pow(nh,lerp(18.0,160.0,par))*lerp(0.018,0.95,par)*max(nl,0.0); float3 R=reflect(-V,N); rs+=gokyuzu(R)*(0.03+0.97*fr)*par*0.85; float tuyk=pow(1.0-max(dot(normalize(gir.vN),V),0.0),2.0); rs+=c*tuyk*0.35;
   float bant=(gir.vU.x+gir.vU.y*0.55-uParla.x)/uParla.y; rs+=(c*2.2+float3(0.10,0.09,0.06))*exp(-bant*bant)*uParla.z*lerp(0.55,1.25,ilm);
   
-  float yk,kim; float4 ko=kopukHesap(iz.r,p*0.5,yk,kim); if(ko.w>0.0){ float2 e=float2(0.012,0.0); float2 iu=float2((gir.vW.x+7.0)/14.0,(gir.vW.z+12.0)/24.0); float2 gk=float2(SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu+e.xy).r-SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu-e.xy).r,SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu+e.yx*0.6).r-SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu-e.yx*0.6).r); float3 KN=normalize(float3(ko.x-gk.x*1.6,1.05,ko.y-gk.y*1.6)); rs=lerp(rs*(1.0-0.35*ko.w),kopukRenk(KN,V,yk,iz.r,iz.b*0.55,1.0,kim),ko.w); }
-  else { float go=smoothstep(-0.30,0.0,iz.r*1.35-(1.0-SAMPLE_TEXTURE2D(tKopuk, sampler_tKopuk, (p*0.5+float2(0.03,-0.05))*0.62).b)*0.62)*step(0.03,iz.r); rs*=1.0-0.30*go; }
+  if(iz.r>0.015){ float ss=sabunluSu(iz.r)*(0.75+0.5*g2.g); rs=lerp(rs,lerp(float3(0.60,0.66,0.72),float3(0.42,0.34,0.25),doy(iz.b*0.8))*(uGun*0.42*gol+uGok*0.75),ss);
+    float yk,kim; float4 ko=kopukHesap(iz.r,p*0.5,yk,kim); if(ko.w>0.0){ float2 e=float2(0.012,0.0); float2 iu=float2((gir.vW.x+7.0)/14.0,(gir.vW.z+12.0)/24.0); float2 gk=float2(SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu+e.xy).r-SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu-e.xy).r,SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu+e.yx*0.6).r-SAMPLE_TEXTURE2D(tIz, sampler_tIz, iu-e.yx*0.6).r); float3 KN=normalize(float3(ko.x-gk.x*1.6,1.05,ko.y-gk.y*1.6)); rs=lerp(rs*(1.0-0.30*ko.w),kopukRenk(KN,V,yk,iz.r,iz.b*0.55,lerp(0.55,1.0,gol),kim),ko.w); } }
   cikti=float4(rs,1.0);
  return float4(bitir(cikti.rgb),1.0); }
             float4 Arka(V2F gir)     // halinin sirti: dokuma izi, soluk desen

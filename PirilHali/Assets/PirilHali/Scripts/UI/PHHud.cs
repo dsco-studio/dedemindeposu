@@ -193,7 +193,7 @@ namespace PirilHali
             var s2 = t.gameObject.AddComponent<Shadow>();
             s2.effectColor = new Color(0, 0, 0, 0.45f);
             s2.effectDistance = new Vector2(0, -4);
-            t.name = "Yazi";
+            t.name = "Yazi"; PHUI.Zeminle(t, 24, 38, .50f);
             return t;
         }
 

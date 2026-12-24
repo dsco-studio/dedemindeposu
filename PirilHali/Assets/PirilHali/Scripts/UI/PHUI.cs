@@ -220,6 +220,9 @@ namespace PirilHali
         }
 
         // v2.0: tek/az satirlik etiket kutusuna sigmazsa yaziyi kucult (en az min punto). Kutu en az bir satir almali.
+        // 3B sahnenin uzerindeki kucuk yazilarin arkasina oturan, yaziya gore genisleyen koyu serit
+        public static void Zeminle(Text t, float bosluk = 26, float boy = 40, float koyu = .58f) { var z = Img(t.transform.parent, "YaziZemini", PHArt.Pill, PHColors.A(PHColors.Night, koyu)); z.raycastTarget = false; z.pixelsPerUnitMultiplier = 128f / boy; z.transform.SetSiblingIndex(t.transform.GetSiblingIndex()); var e = z.gameObject.AddComponent<PHYaziZemini>(); e.yazi = t; e.bosluk = bosluk; e.boy = boy; }
+
         public static Text Fit(Text t, int min)
         {
             t.resizeTextForBestFit = true;
@@ -480,6 +483,17 @@ namespace PirilHali
             var i = GetComponent<Image>(); if (i == null || i.sprite == null) return;
             float h = ((RectTransform)transform).rect.height, b = i.sprite.border.y + i.sprite.border.w; if (h < 4f || b <= 0f) return;
             float m = b / (h * Mathf.Max(0.01f, i.pixelsPerUnit)); if (m > 1.001f && Mathf.Abs(m - i.pixelsPerUnitMultiplier) > 0.01f) i.pixelsPerUnitMultiplier = m;
+        }
+    }
+
+    public class PHYaziZemini : MonoBehaviour
+    {
+        public Text yazi; public float bosluk = 26, boy = 40; string son; float w; RectTransform r; Graphic g;
+        void LateUpdate()
+        {
+            if (yazi == null) { Destroy(gameObject); return; } if (r == null) { r = (RectTransform)transform; g = GetComponent<Graphic>(); } var y = yazi.rectTransform;
+            if (son != yazi.text || w != y.rect.width) { son = yazi.text; w = y.rect.width; g.enabled = !string.IsNullOrEmpty(son); float k = yazi.preferredWidth; r.anchorMin = y.anchorMin; r.anchorMax = y.anchorMax; r.pivot = y.pivot; r.sizeDelta = new Vector2(Mathf.Min(k, w) + bosluk, boy); }
+            if (r.anchoredPosition != y.anchoredPosition) r.anchoredPosition = y.anchoredPosition; if (r.localScale != y.localScale) r.localScale = y.localScale;
         }
     }
 }

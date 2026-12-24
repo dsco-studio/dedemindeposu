@@ -25,11 +25,11 @@ Shader "Hidden/PH/Iz"
                 float2 kac=normalize(p*float2(1.0,0.75)+float2(0.001,0.001)); float2 v=ic>0.5?(yon*0.35+kac*0.30)*_Gider.z:(yon*1.35+float2(n1,n2)*1.6)*saturate(gd*1.2); float4 su0=tex2D(_MainTex,i.u); v*=0.25+0.9*su0.g; v+=float2(n1,n2)*0.25*su0.g;
                 float2 geri=i.u-v*dt/float2(14.0,24.0); float4 c=tex2D(_MainTex,geri); float4 kom=(tex2D(_MainTex,geri+float2(_MainTex_TexelSize.x,0))+tex2D(_MainTex,geri-float2(_MainTex_TexelSize.x,0))+tex2D(_MainTex,geri+float2(0,_MainTex_TexelSize.y))+tex2D(_MainTex,geri-float2(0,_MainTex_TexelSize.y)))*0.25;
                 c.g=lerp(c.g,kom.g,saturate(dt*(ic>0.5?1.2:3.0))); c.r=lerp(c.r,kom.r,saturate(dt*0.35)); c.b=lerp(c.b,kom.b,saturate(dt*1.0)); float yut=1.0-saturate((gd-0.55)*2.5);   // gider yutar
-                c.r-=dt*(ic>0.5?_Z.z:0.16)+yut*dt*3.0*c.r; c.g-=dt*(ic>0.5?_Z.w:0.075)+yut*dt*1.0*c.g; c.b-=dt*(ic>0.5?0.03:0.05);
+                float kal=0.45+1.1*saturate((tex2D(_Gur,p*0.29).g-0.25)*2.0); c.r-=dt*kal*(ic>0.5?_Z.z+min(_Z.z*10.7,4.5)*c.r:0.10+0.35*c.r)+yut*dt*3.0*c.r; c.g-=dt*(ic>0.5?_Z.w:0.075)+yut*dt*1.0*c.g; c.b-=dt*(ic>0.5?0.03:0.05);
                 for (int k=0;k<_N;k++)
                 {
                     float4 d=_D[k], e=_E[k]; float2 r=p-d.xy; float a=1.0-saturate(dot(r,r)/(d.z*d.z)); if (a<=0.0) continue; a=a*(2.0-a); float ben=0.55+0.9*tex2Dlod(_Gur,float4(p*0.37+d.w,0,0)).g;
-                    c.r=e.x>=0.0?max(c.r,min(c.r+e.x*a*ben,0.96)):c.r*(1.0+e.x*a); c.g=saturate(c.g+e.y*a); c.b=lerp(c.b,e.z,saturate(a*e.w));
+                    c.r=e.x>=1.0?max(c.r,(e.x-1.0)*saturate(a*ben*1.6)):e.x>=0.0?max(c.r,c.r+(e.x-c.r)*saturate(a*ben*0.34)):c.r*(1.0+e.x*a); c.g=saturate(c.g+e.y*a); c.b=lerp(c.b,e.z,saturate(a*e.w));
                 }
                 // hortum kopugu kenara iter: halka
                 float4 s=saturate(c); s+=(rast(i.u*913.0)-0.5)/255.0*_Gider.w; s.a=1; return s;

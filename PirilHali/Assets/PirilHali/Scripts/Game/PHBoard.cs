@@ -88,7 +88,7 @@ namespace PirilHali
             C.TearDone += t => { PHSave.stTears++; PHAudio.Found(); PHHaptics.Play(PHHaptics.Kind.Light); PHEfekt.Pirilti(TearCenter(t), 9, new Color(1f, 0.85f, 0.45f)); Changed?.Invoke(); };
             Tools = PHRules.ToolsFor(d); CurrentTool = Tools[0];
             var rng = new System.Random(d.seed); hairCol = rng.Next(3) switch { 0 => new Color32(240, 236, 228, 255), 1 => new Color32(222, 146, 74, 255), _ => new Color32(118, 114, 108, 255) }; paintCol = rng.Next(2) == 0 ? new Color32(38, 112, 214, 255) : new Color32(212, 40, 52, 255);
-            string ad = PHCarpetArt.Name(d.carpet); hali.Yukle(ad, hairCol, paintCol); hali.KopukErime = .035f; hali.SuKuruma = .018f; hali.Kir(C, 0, true); hali.Bas(Vector3.zero, 1, 0); hali.IpDesen(ad); hali.IptenAl(); BuildObjects(); PHEfekt.Temizle();
+            string ad = PHCarpetArt.Name(d.carpet); hali.Yukle(ad, hairCol, paintCol); hali.KopukErime = .07f; hali.SuKuruma = .018f; hali.Kir(C, 0, true); hali.Bas(Vector3.zero, 1, 0); hali.IpDesen(ad); hali.IptenAl(); BuildObjects(); PHEfekt.Temizle();
             evde = false; dunya.Isik(IsikOf(number)); dunya.Git(PHDunya.Bakis.Bolum, .85f); pamuk.Otur(new Vector3(3.35f, 0, 7.15f), 14, 1.0f); alet.Dinlen(); alet.Goster(true); acik = false; Run(Acilis()); Changed?.Invoke();
         }
         IEnumerator Acilis()
@@ -177,6 +177,7 @@ namespace PirilHali
         }
 
         // ---------------- giris ----------------
+        public Vector3? Gosterim; public bool Suruyor => stroking;      // ogretici: alet bu noktada gezinir
         bool stroking, strokeOnCarpet, strokeMoved, oto, finalde, aletTut, aletCalis; Vector2 lastCell, downCell; float downT, strokeLen, kalkan, spotT, efT, izMes; Vector3 toolWorld; int wrongShown; float wrongCooldown; public Func<Vector2, bool> TapFilter;           // ogretici: belirli bolgeye izin
         static bool Dokunmatik(Pointer p) => p is Touchscreen;
 
@@ -205,7 +206,7 @@ namespace PirilHali
                 }
                 else if (stroking) EndStroke();
             }
-            float rem = kalkan; kalkan = 0; if (!finalde) { bool super = SuperStrokes > 0; alet.Guncelle(PHAletG.Ad(CurrentTool, super, BombArmed), toolWorld, aletTut, aletCalis, dt); hali.Bas(alet.Yer, .85f, aletCalis && CurrentTool != Tool.Hose && CurrentTool != Tool.Spray ? 1 : 0); if (aletCalis) Effects(alet.Yer, rem, dt); PHAudio.Scrub(super ? Tool.Brush : CurrentTool, aletCalis ? Mathf.Clamp01(alet.Hiz.magnitude / 14f) : 0f, Mathf.Clamp01(rem / 60f)); }
+            float rem = kalkan; kalkan = 0; if (!finalde) { bool super = SuperStrokes > 0; alet.Guncelle(PHAletG.Ad(CurrentTool, super, BombArmed), Gosterim ?? toolWorld, aletTut || Gosterim.HasValue, aletCalis, dt); hali.Bas(alet.Yer, .85f, aletCalis && CurrentTool != Tool.Hose && CurrentTool != Tool.Spray ? 1 : 0); if (aletCalis) Effects(alet.Yer, rem, dt); PHAudio.Scrub(super ? Tool.Brush : CurrentTool, aletCalis ? Mathf.Clamp01(alet.Hiz.magnitude / 14f) : 0f, Mathf.Clamp01(rem / 60f)); }
             pamuk.Bak = aletTut || finalde ? alet.Yer : (Vector3?)null; hali.Kir(C, dt, false); if (tearsDirtyT >= 0) { tearsDirtyT = -1; BuildTears(); } oto = false;
         }
 
@@ -248,9 +249,9 @@ namespace PirilHali
             var yon = new Vector3(d.x, 0, d.y); float g = Mathf.Clamp01(r1 / 90f); float kir = C.lastRemovedLayer switch { (int)Lay.Mud => .95f, (int)Lay.Coffee => .75f, (int)Lay.Stubborn => .5f, (int)Lay.Mold => .5f, (int)Lay.Dust => .50f, _ => .12f };
             switch (super ? Tool.Brush : CurrentTool)
             {
-                case Tool.Brush: hali.Damga(w, super ? 1.25f : .78f, (super ? .34f : .085f) + g * .42f, .09f + g * .06f, kir * g, .18f + .4f * g); hali.Yon(w, super ? 1.15f : .72f, yon, 1); break;
+                case Tool.Brush: hali.Damga(w, super ? 1.25f : .78f, (super ? .72f : .55f) + g * (super ? .22f : .35f), .09f + g * .06f, kir * g, .18f + .4f * g); hali.Yon(w, super ? 1.15f : .72f, yon, 1); break;
                 case Tool.Hose: hali.Damga(w, .95f, -.80f, .55f, kir * g * .8f, .5f); break;
-                case Tool.Spray: hali.Damga(w, .62f, .15f + g * .14f, .06f, 0, .4f); break;
+                case Tool.Spray: hali.Damga(w, .62f, .40f + g * .22f, .06f, 0, .4f); break;
                 case Tool.Roller: hali.Yon(w, .78f, yon, .85f); hali.Damga(w, .7f, -.25f, 0, 0, 0); break;
                 case Tool.Steam: hali.Damga(w, .72f, -.14f, .07f, 0, .2f); hali.Yon(w, .7f, yon, .7f); break;
                 case Tool.Comb: hali.Yon(w, .7f, yon, 1); break;
@@ -366,7 +367,7 @@ namespace PirilHali
             float[][] start = new float[(int)Lay.Count][]; for (int l = 0; l < (int)Lay.Count; l++) start[l] = (float[])C.lay[l].Clone(); PHAudio.Play("sfx_kopur", 0.9f, 0.04f); PHHaptics.Play(PHHaptics.Kind.Medium); Vector3 son = alet.Yer; son.x = Mathf.Clamp(son.x, -3.5f, 3.5f); son.z = Mathf.Clamp(son.z, -5, 5);
             // kopuk son noktadan halka halka yayilir
             var kare = new List<Vector3>(); for (int j = 0; j < 9; j++) for (int i = 0; i < 6; i++) kare.Add(new Vector3((i + .5f) / 6 * HW - HW / 2 + UnityEngine.Random.Range(-.25f, .25f), Ust, (j + .5f) / 9 * HL - HL / 2 + UnityEngine.Random.Range(-.25f, .25f))); kare.Sort((x, y) => (x - son).sqrMagnitude.CompareTo((y - son).sqrMagnitude)); int kk = 0; hali.KopukErime = .01f;
-            yield return PHAnim.Run(az ? .1f : 0.46f, t => { for (int l = 0; l < (int)Lay.Count; l++) for (int i = 0; i < start[l].Length; i++) C.lay[l][i] = start[l][i] * (1 - t); while (kk < kare.Count && kk <= t * kare.Count) { var q = kare[kk++]; hali.Damga(q, 1.15f, UnityEngine.Random.Range(.55f, .95f), .25f, .10f, .5f); if (kk % 2 == 0) PHEfekt.KopukPuf(q, 2, .5f, .26f, 1.2f); if (kk % 3 == 0) PHEfekt.Balon(q, 2, .6f, .30f); } }, false);
+            yield return PHAnim.Run(az ? .1f : 0.46f, t => { for (int l = 0; l < (int)Lay.Count; l++) for (int i = 0; i < start[l].Length; i++) C.lay[l][i] = start[l][i] * (1 - t); while (kk < kare.Count && kk <= t * kare.Count) { var q = kare[kk++]; hali.Damga(q, 1.15f, UnityEngine.Random.Range(1.70f, 1.96f), .25f, .10f, .5f); if (kk % 2 == 0) PHEfekt.KopukPuf(q, 2, .5f, .26f, 1.2f); if (kk % 3 == 0) PHEfekt.Balon(q, 2, .6f, .30f); } }, false);
             Array.Clear(C.wet, 0, C.wet.Length); Array.Clear(C.foam, 0, C.foam.Length);
             if (!az) { yield return new WaitForSeconds(.12f); yield return Durula(); }
             hali.KopukErime = 2.2f; hali.SuKuruma = .10f; alet.Goster(false); StartCoroutine(hali.Parla(.75f)); PHAudio.Play("sfx_parla", .9f, 0); PHHaptics.Play(PHHaptics.Kind.Success); pamuk.Zipla(2); for (int k = 0; k < 22; k++) PHEfekt.Pirilti(Nokta(UnityEngine.Random.value, UnityEngine.Random.value), 2, new Color(1f, 0.95f, 0.72f), .5f, .5f); yield return Bekle(.30f); PHAudio.Meow(); yield return Bekle(az ? .1f : .55f);
@@ -416,7 +417,7 @@ namespace PirilHali
         void UseBombAt(Vector2 cell)
         {
             C.Bomb(cell.x, cell.y); var w = CellToWorld(cell.x, cell.y); PHAudio.Play("sfx_bomba", 1f, 0.03f); PHHaptics.Play(PHHaptics.Kind.Medium); dunya.Sars(.14f, .3f); PHEfekt.Halka(w + Vector3.up * .1f, .6f, 4.6f, .55f, new Color(1, 1, 1, .9f)); PHEfekt.KopukPuf(w, 26, .9f, .42f, 4.2f); PHEfekt.Balon(w, 14, 1.3f, .36f); PHEfekt.Buhar(w, 8, 1.0f, 1.3f);
-            for (int i = 0; i < 9; i++) { float a = i * .7f; hali.Damga(w + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (i == 0 ? 0 : 1.0f), 1.0f, .8f, .4f, .2f, .4f); } Changed?.Invoke(); CheckWin();
+            for (int i = 0; i < 9; i++) { float a = i * .7f; hali.Damga(w + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (i == 0 ? 0 : 1.0f), 1.0f, 1.9f, .4f, .2f, .4f); } Changed?.Invoke(); CheckWin();
         }
 
         public int UseMagnet()
