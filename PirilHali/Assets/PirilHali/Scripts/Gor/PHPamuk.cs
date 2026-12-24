@@ -84,7 +84,7 @@ namespace PirilHali
             if (sakin) { yh *= .4f; ph *= .4f; } yaw = Mathf.SmoothDamp(yaw, yh, ref hy, .20f, 20, dt); pit = Mathf.SmoothDamp(pit, ph, ref hp, .20f, 20, dt); if (rast <= 0) { rast = Random.Range(2.2f, 5.5f); egH = sakin ? 0 : Random.Range(-2.6f, 2.6f); } egB = Mathf.Lerp(egB, egH, 1 - Mathf.Exp(-dt * 3));
             // goz kirpma, ana sayfada arada bir goz kirpis (sag goz) + basparmak
             if (kirp < -.12f) kirp = Random.Range(1.8f, 5.0f); float kap = kirp < 0 ? 1 : 0; if (mutlu > 0 && poz != Poz.Ev) kap = 1; float kapS = kap; bool goster = gozS > 0; if (poz == Poz.Ev && gecici < 0 && goz <= 0) { goz = Random.Range(6f, 11f); gozS = .62f; } if (goster && poz == Poz.Ev) { kap = 0; kapS = 1; }
-            mal.SetVector(iKap, new Vector4(kap, kapS, 0, 0));
+            if (q.gozT == null) kap = kapS = 0; mal.SetVector(iKap, new Vector4(kap, kapS, 0, 0));
             // kulak seyirmesi
             if (kulT <= 0) { kulT = Random.Range(1.8f, 5.2f); kulS = .30f; kulSag = Random.value < .5f; } float kul = kulS > 0 && !sakin ? -13 * Mathf.Abs(Mathf.Sin(kulS / .30f * Mathf.PI * 2)) : 0, kl = kulSag ? 0 : -kul, kr = kulSag ? kul : 0;
             // kuyruk ve kollar
