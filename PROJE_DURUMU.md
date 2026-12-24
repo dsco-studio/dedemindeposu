@@ -106,6 +106,8 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 - **Kazanılan jeton:** desenli plaka yerine düz koyu hap + altın kenar (`PHPanels.RewardRow`).
 - **Açılışta resmin ters dönmesi (iPhone):** `Graphics.Blit` ekran hedefini değiştirip bırakıyordu, Unity açılış resmi o sırada ters çiziliyordu. Hedef geri konuyor (`PHHaliG.Ciz`) ve iPhone'da Unity açılışı kapatıldı (`PHSplashSetup`); sistemin açılış resmi ilk oyun karesine kadar duruyor.
 - Kartlardaki Pamuk resimleri de temiz kesimle yenilendi. Eski `pamuk_*.bytes` modelleri silindi.
+- Web derlemesi 86 deneme sayfasında; altı poz, bölüm sonu ve kazanma ekranı oyunun içinde tek tek görüldü. 8 dilde değişen ekranlarda taşma ve üst üste binme yok. Sınama komutu: `?test=1` ile `kedi 0-5` (poz), `kedi 8` (zıpla), `kedi 9` (silkelen).
+- iPhone paketi 3.0.0 (36) Codemagic'te derleniyor (dal `kur-hali`, build 6b2d27ea…).
 
 ### 24 Ara 2026, 10:40 — bulut oturumu — Hizalama ve üst üste binme temizliği (dal `v3`)
 - **Yeni denetim** `Systems/PHDenetim.cs` (yalnız `?tasma=1` turunda): yazının üstüne binen şekil, birbirine giren yazı, simgeye taşan yazı, ekrandan çıkan yazı → konsola `ORTU|…`, sonunda `ORTU_BITTI|adet`. Yerel araç: `node hw/tur_say.js <derleme> <çıktı.txt> <diller>`. 8 dil × 51 ekran tarandı.
