@@ -74,7 +74,7 @@ namespace PirilHali
             board.FirstStroke += OnFirst;
             board.Changed += OnChanged;
             var hud = FindAnyObjectByType<PHHud>();
-            if (hud != null) hud.Refresh();
+            if (hud != null) { hud.Refresh(); hud.AletGizle(true); }
             StartCoroutine(Begin());
         }
 
@@ -83,7 +83,7 @@ namespace PirilHali
             if (board == null) return;
             board.FirstStroke -= OnFirst;
             board.Changed -= OnChanged;
-            board.TutorialMode = false; board.Gosterim = null;
+            board.TutorialMode = false; board.Gosterim = null; var hud = FindAnyObjectByType<PHHud>(); if (hud != null) hud.AletGizle(false);
         }
 
         IEnumerator Begin()

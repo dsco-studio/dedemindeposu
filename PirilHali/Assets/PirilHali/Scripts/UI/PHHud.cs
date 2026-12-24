@@ -486,6 +486,7 @@ namespace PirilHali
 
         // 3.0: hedef tamamlaninca jeton disindaki her sey cekilir; sahne (durulama, ipteki hali) acikta kalir
         Coroutine finalCo; bool finalde;
+        public void AletGizle(bool v) { if (v || !finalde) PHUI.Group(toolRow.gameObject).alpha = v ? 0 : 1; }     // ilk bolum: tek alet var, Pamuk'un balonu onun yerinde durur
         public void Final(bool on)
         {
             if (on == finalde) return; finalde = on; if (finalCo != null) StopCoroutine(finalCo); if (gameObject.activeInHierarchy) finalCo = StartCoroutine(FinalGec(on)); else foreach (var g in FinalG()) { g.alpha = on ? 0 : 1; g.blocksRaycasts = !on; }
