@@ -92,24 +92,28 @@ namespace PirilHali
             var kat = PHUI.Rect(kok, "Resim"); PHUI.Stretch(kat);
             var img = kat.gameObject.AddComponent<RawImage>(); img.texture = tex.texture; img.raycastTarget = true;      // gecis bitene kadar dokunma yok
             var grp = kat.gameObject.AddComponent<CanvasGroup>(); kok.SetAsLastSibling();
-            yield return null;
-            var R = canvasRt.rect; float a = R.width / Mathf.Max(1f, R.height), ta = (float)tex.texture.width / tex.texture.height;
-            img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a);
+            void Kirp() { float a = canvasRt.rect.width / Mathf.Max(1f, canvasRt.rect.height), ta = (float)tex.texture.width / tex.texture.height; img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a); }
+            Kirp(); yield return null; Kirp(); yield return null; Kirp();            // ilk karede de dogru oranda; tuval olcegi ilk karelerde yerine oturdugu icin olculer her karede yeniden okunur
             // logo oyunun dilinde (acilis gorselinin kendisinde yazi yok)
             var b = home.Baslik; var lo = PHUI.Img(kok, "Logo", PHArt.Get(PHLoc.Idx == 0 ? "logo_tr" : "logo_en"), Color.white); lo.preserveAspect = true; lo.raycastTarget = false;
-            float boy0 = Mathf.Min(R.width, R.height * 0.5625f) * 0.66f / b.rect.width; Vector2 yer0 = new Vector2(0, R.height * 0.33f);
-            var lr = lo.rectTransform; PHUI.Place(lr, new Vector2(0.5f, 0.5f), yer0, b.rect.size); lr.localScale = Vector3.zero;
-            yield return null;
-            Vector2 Ev() => kok.InverseTransformPoint(b.TransformPoint(b.rect.center));
-            if (sakin) { boy0 = 1; lr.localRotation = b.localRotation; yer0 = Ev(); lr.anchoredPosition = yer0; }
-            for (float t = 0; t < 0.45f; t += PHTime.Dt) { if (sakin) { lr.localScale = Vector3.one; lo.color = new Color(1, 1, 1, t / 0.45f); } else lr.localScale = Vector3.one * boy0 * Mathf.LerpUnclamped(0.55f, 1f, PHAnim.OutBack(Mathf.Clamp01(t / 0.45f), 1.6f)); yield return null; }
-            lo.color = Color.white; lr.localScale = Vector3.one * boy0;
-            yield return PHTime.Wait(0.5f);
-            if (HomeOpen) home.Show(true);                                           // dugmeler resim solarken yerlerine gelir
-            for (float t = 0; t < 0.45f; t += PHTime.Dt)
+            var lr = lo.rectTransform; PHUI.Place(lr, new Vector2(0.5f, 0.5f), Vector2.zero, b.rect.size); lr.localScale = Vector3.zero;
+            Vector2 Ev() => kok.InverseTransformPoint(b.TransformPoint(b.rect.center));                                      // ana sayfadaki yeri
+            Vector2 Ust() => sakin ? Ev() : new Vector2(0, canvasRt.rect.height * 0.33f);                                    // acilistaki yeri: ustten %17
+            float Boy() => sakin ? 1f : Mathf.Min(canvasRt.rect.width, canvasRt.rect.height * 0.5625f) * 0.66f / b.rect.width;
+            float Adim() => Mathf.Min(PHTime.Dt, 1f / 30f);                                                                  // yukleme takilsa da gecis atlanmaz
+            if (sakin) lr.localRotation = b.localRotation;
+            for (float t = 0; t < 0.45f; t += Adim())
             {
-                float u = Mathf.Clamp01(t / 0.45f), e = PHAnim.InOutCubic(u); grp.alpha = 1f - Mathf.SmoothStep(0f, 1f, u);
-                if (!sakin) { kat.localScale = Vector3.one * (1f + 0.05f * u); lr.anchoredPosition = Vector2.Lerp(yer0, Ev(), e); lr.localScale = Vector3.one * Mathf.Lerp(boy0, 1f, e); lr.localRotation = Quaternion.Slerp(Quaternion.identity, b.localRotation, e); }
+                float u = t / 0.45f; lr.anchoredPosition = Ust(); lr.localScale = Vector3.one * Boy() * (sakin ? 1f : Mathf.LerpUnclamped(0.55f, 1f, PHAnim.OutBack(u, 1.6f))); lo.color = new Color(1, 1, 1, Mathf.Clamp01(u * (sakin ? 1f : 4f)));
+                yield return null;
+            }
+            lo.color = Color.white;
+            for (float t = 0; t < 0.5f; t += Adim()) { lr.anchoredPosition = Ust(); lr.localScale = Vector3.one * Boy(); yield return null; }
+            if (HomeOpen) home.Show(true);                                           // dugmeler resim solarken yerlerine gelir
+            for (float t = 0; t < 0.45f; t += Adim())
+            {
+                float u = t / 0.45f, e = PHAnim.InOutCubic(u); grp.alpha = 1f - Mathf.SmoothStep(0f, 1f, u);
+                if (!sakin) { kat.localScale = Vector3.one * (1f + 0.05f * u); lr.anchoredPosition = Vector2.Lerp(Ust(), Ev(), e); lr.localScale = Vector3.one * Mathf.Lerp(Boy(), 1f, e); lr.localRotation = Quaternion.Slerp(Quaternion.identity, b.localRotation, e); }
                 yield return null;
             }
             home.LogoDisarida = false; Destroy(kok.gameObject);
