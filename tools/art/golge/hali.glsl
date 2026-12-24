@@ -27,7 +27,7 @@ void main(){
     vec3 kuru=mix(vec3(0.165,0.090,0.042),vec3(0.300,0.185,0.098),cm.b*0.75+g2.r*0.25)*(1.0-0.72*cm.a*(1.0-isq)); vec3 yas=mix(vec3(0.060,0.030,0.013),vec3(0.120,0.066,0.032),cm.b); c=mix(c*(1.0-0.45*smoothstep(0.08,0.20,yq)),mix(kuru,yas,isq),kq);
     n=mix(n,vec3((cm.rg*2.0-1.0)*(1.10+0.4*ic2)-gq*3.2*(1.0-ic2*0.6),1.0),kq); par=mix(par,0.10+0.80*isq,kq); }
   // kedi tuyu
-  float h=A.a; if(h>0.02){ vec4 tl=texture(tTel,p*0.42), t2=texture(tTel,p.yx*0.42+0.41); float o1=tl.r*smoothstep(0.0,0.12,h*1.15-tl.g), o2=t2.r*smoothstep(0.0,0.12,h*1.15-t2.g); float og=max(texture(tTel,p*0.42+vec2(-0.004,0.007)).r*step(tl.g,h*1.1),0.0); c*=1.0-0.30*og*h; float o=max(o1,o2); c=mix(c,kare(uTuyR.rgb)*(0.85+0.3*tl.g),o*0.93); n.xy=mix(n.xy,(o1>o2?tl.ba:t2.ba)*2.0-1.0,o*0.8); }
+  float h=A.a; if(h>0.02){ vec4 tl=texture(tTel,p*0.33), t2=texture(tTel,p.yx*0.35+0.41); float o1=tl.r*smoothstep(0.0,0.12,h*1.15-tl.g), o2=t2.r*smoothstep(0.0,0.12,h*1.15-t2.g); float og=max(texture(tTel,p*0.33+vec2(-0.004,0.007)).r*step(tl.g,h*1.1),0.0); c*=1.0-(0.30*og+0.22*smoothstep(0.1,0.7,h))*h; float o=max(o1,o2); float ust=step(o2,o1), oba=texture(tGur,p*0.16+0.3).r; c=mix(c,kare(uTuyR.rgb)*(0.62+0.95*mix(t2.g,tl.g,ust))*mix(0.70,1.06,ust)*(0.72+0.56*oba),o*0.95); n.xy=mix(n.xy,(o1>o2?tl.ba:t2.ba)*2.0-1.0,o*0.8); }
   // islaklik
   c*=mix(1.0,0.60,islak*(1.0-kb*0.6)); par=max(par,islak*0.42); float film=smoothstep(0.55,0.95,su)*(1.0-kq);
   vec2 dal=(texture(tGur,p*0.23+vec2(uZaman*0.02,-uZaman*0.05)).rg-0.5)+(texture(tGur,p*0.37+vec2(-uZaman*0.03,-uZaman*0.03)).gr-0.5); n.xy=mix(n.xy,n.xy*0.35+dal*0.55,film);
