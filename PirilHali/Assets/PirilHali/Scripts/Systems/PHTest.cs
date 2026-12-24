@@ -29,6 +29,7 @@ namespace PirilHali
                     case "dil": PHSave.lang = s; a.OnLanguageChanged(); break;
                     case "sakin": PHSave.reduceMotion = n == 1; break;
                     case "buyuk": PHSave.big = n == 1; PHBuyuk.Yenile(); a.OnLanguageChanged(); break;
+                    case "kedi": if (n == 9) PHPamuk.I.Silkelen(); else if (n == 8) PHPamuk.I.Zipla(2); else PHPamuk.I.Dene(n); break;
                     case "alet": a.Board.SetTool((Tool)n); a.Hud.Refresh(); break;
                     case "kazan": a.Board.DebugWin(); break;
                     case "super": a.Board.DebugGuc(3, false); a.Hud.Refresh(); break;

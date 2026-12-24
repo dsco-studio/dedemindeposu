@@ -372,7 +372,7 @@ namespace PirilHali
             if (!az) { yield return new WaitForSeconds(.12f); yield return Durula(); }
             hali.KopukErime = 2.2f; hali.SuKuruma = .10f; alet.Goster(false); StartCoroutine(hali.Parla(.75f)); PHAudio.Play("sfx_parla", .9f, 0); PHHaptics.Play(PHHaptics.Kind.Success); pamuk.Zipla(2); for (int k = 0; k < 22; k++) PHEfekt.Pirilti(Nokta(UnityEngine.Random.value, UnityEngine.Random.value), 2, new Color(1f, 0.95f, 0.72f), .5f, .5f); yield return Bekle(.30f); PHAudio.Meow(); yield return Bekle(az ? .1f : .55f);
             // ipe
-            finalde = false; dunya.Git(PHDunya.Bakis.Duvar, az || atla ? .25f : 1.0f); StartCoroutine(hali.Sar(az || atla ? .12f : .50f)); nesneKok.gameObject.SetActive(false); yield return Bekle(az ? .1f : .46f); pamuk.Otur(new Vector3(2.75f, 0, 6.5f), 0, 2.2f); pamuk.Bak = new Vector3(0, 4.5f, 7.6f); StartCoroutine(hali.As(az ? .05f : .60f)); yield return Bekle(az ? .1f : .62f);
+            finalde = false; dunya.Git(PHDunya.Bakis.Duvar, az || atla ? .25f : 1.0f); StartCoroutine(hali.Sar(az || atla ? .12f : .50f)); nesneKok.gameObject.SetActive(false); yield return Bekle(az ? .1f : .46f); pamuk.Otur(new Vector3(2.22f, 0, 6.5f), 0, 2.2f); pamuk.Bak = new Vector3(0, 4.5f, 7.6f); StartCoroutine(hali.As(az ? .05f : .60f)); yield return Bekle(az ? .1f : .62f);
             PHEfekt.Pirilti(new Vector3(0, 4.4f, 7.2f), 16, new Color(1f, 0.95f, 0.72f), 2.4f, .5f); evde = true; LevelWon?.Invoke();
         }
         IEnumerator Durula()

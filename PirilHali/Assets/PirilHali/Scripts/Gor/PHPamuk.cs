@@ -8,7 +8,7 @@ namespace PirilHali
 {
     // Pamuk (3.0, ikinci hali): oyunun kendi Pamuk cizimleri avluda canlanir. Her poz 1024'luk bir cizimdir; ustundeki 32x32 izgara kemik gibi bukulur
     // (bas, yuz donusu, kulaklar, kollar, kuyruk, nefes; agirliklar tools/art/pamuk/kukla.py -> Resources/Model/pamuk_kukla.bytes).
-    // Kare hep kameraya bakar; yere dusen golge ayni silueti gunese dik ikinci (gorunmez) bir kareden alir.
+    // Kare hep kameraya bakar; yere dusen golge ayni silueti ikinci (gorunmez, gunese hafif donuk) bir kareden alir.
     public class PHPamuk : MonoBehaviour
     {
         public static PHPamuk I; public Vector3? Bak;
@@ -64,6 +64,7 @@ namespace PirilHali
             }
             ezme = 1; sicraY = 0; egim = 0; is_ = null;
         }
+        public void Dene(int p) => Gecici((Poz)Mathf.Clamp(p, 0, 5), 4);      // sinama: ?test=1, komut "kedi 5"
         // su sicradi: sasirir, hizla silkelenir
         public void Silkelen() { if (is_ != null || PHSave.reduceMotion || !isActiveAndEnabled) return; Gecici(Poz.Saskin, 1.5f); is_ = StartCoroutine(Silk()); }
         IEnumerator Silk() { yield return PHTime.Wait(.22f); PHAudio.Play("sfx_silkin", .55f, .06f); PHEfekt.Damla(yer + Vector3.up * .55f * boy, 12, new Color(.93f, .98f, 1, .9f), .2f * boy, 2.0f, .11f); yield return PHAnim.Run(.75f, t => { float k = Mathf.Sin(t * Mathf.PI); titre = Mathf.Sin(t * 62) * k; egim = Mathf.Sin(t * 58) * 3.5f * k; }); titre = 0; egim = 0; is_ = null; }
@@ -100,7 +101,7 @@ namespace PirilHali
             // yerlesim: gorunen kare kameraya paralel ve biraz one alinir (saksi, duvar basini kesmesin); golge karesi gunese doner
             float s = ezme * ez, sx = 2 - s, h = sicraY * boy; var taban = yer + Vector3.up * h; float sal = sakin ? 0 : Mathf.Sin(T * 1.05f) * .7f, one = Mathf.Lerp(.985f, .95f, Mathf.InverseLerp(15, 55, kt.eulerAngles.x)); var don = Quaternion.Euler(0, 0, egim + sal); var olc = new Vector3(boy * sx, boy * s, boy);
             govde.SetPositionAndRotation(kt.position + (taban + kt.right * titre * .035f * boy - kt.position) * one, kt.rotation * don); govde.localScale = olc * one;
-            var g = D.Gunes.transform.forward; g.y = 0; golge.SetPositionAndRotation(taban, Quaternion.LookRotation(g.sqrMagnitude > .001f ? g : Vector3.forward) * don); golge.localScale = olc;
+            var g = D.Gunes.transform.forward; g.y = 0; golge.SetPositionAndRotation(taban, Quaternion.LookRotation(Vector3.Slerp(Vector3.forward, g.sqrMagnitude > .001f ? g.normalized : Vector3.forward, .28f)) * don); golge.localScale = olc;
             var dk = dipK[(int)poz]; float dy = 1 - Mathf.Clamp01(sicraY * 1.6f); dip.position = new Vector3(yer.x + dk.x * boy, .012f, yer.z + .03f * boy); dip.localScale = new Vector3(dk.y * boy * (.75f + .25f * dy), 1, dk.y * boy * .42f * (.75f + .25f * dy)); dip.gameObject.SetActive(dy > .05f);
             // gunun isigi: kusluk ayarina gore ton (aksamustu turuncuya doner)
             Vector4 gu = Shader.GetGlobalVector(gG), go = Shader.GetGlobalVector(gK); mal.SetVector(iTon, new Vector4(Tn(gu.x, go.x, 1.111f), Tn(gu.y, go.y, 1.044f), Tn(gu.z, go.z, .949f), 1));
