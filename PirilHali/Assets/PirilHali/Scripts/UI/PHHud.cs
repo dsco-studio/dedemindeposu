@@ -484,8 +484,22 @@ namespace PirilHali
 
         public void PunchCoins() => StartCoroutine(PHAnim.Punch(coinPill, 0.2f, 0.35f));
 
+        // 3.0: hedef tamamlaninca jeton disindaki her sey cekilir; sahne (durulama, ipteki hali) acikta kalir
+        Coroutine finalCo; bool finalde;
+        public void Final(bool on)
+        {
+            if (on == finalde) return; finalde = on; if (finalCo != null) StopCoroutine(finalCo); if (gameObject.activeInHierarchy) finalCo = StartCoroutine(FinalGec(on)); else foreach (var g in FinalG()) { g.alpha = on ? 0 : 1; g.blocksRaycasts = !on; }
+        }
+        IEnumerable<CanvasGroup> FinalG() { foreach (Transform c in root) if (c != coinPill) yield return PHUI.Group(c.gameObject); }
+        IEnumerator FinalGec(bool on)
+        {
+            var l = new List<CanvasGroup>(FinalG()); var a0 = new List<float>(); foreach (var g in l) { a0.Add(g.alpha); g.blocksRaycasts = !on; }
+            Vector2 alt1 = new Vector2(0, 330), alt2 = new Vector2(0, 122); yield return PHAnim.Run(.28f, t => { float k = PHAnim.OutCubic(t); for (int i = 0; i < l.Count; i++) if (l[i] != null) l[i].alpha = Mathf.Lerp(a0[i], on ? 0 : 1, k); float y = (on ? k : 1 - k) * -120; toolRow.anchoredPosition = alt1 + new Vector2(0, y); boostRow.anchoredPosition = alt2 + new Vector2(0, y); });
+        }
+
         public void SetVisible(bool v, bool animate = true)
         {
+            if (v) Final(false);
             StopCoroutine(nameof(FadeTo));
             if (!animate) { group.alpha = v ? 1 : 0; group.blocksRaycasts = v; return; }
             StartCoroutine(FadeTo(v ? 1f : 0f));

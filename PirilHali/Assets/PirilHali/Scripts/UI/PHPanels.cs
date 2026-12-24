@@ -158,48 +158,29 @@ namespace PirilHali
             m.Build(level, hard, baseReward, bonus, streak, stars, onNext);
         }
 
+        public const float KartBoy = 940, KartAlt = 34;
         void Build(int level, bool hard, int baseReward, int bonus, int streak, int stars, Action onNext)
         {
-            // Piril Hali (20 Ara 2026): ustte ipe asili yikanmis halinin "fotografi" + murekkep damgasi; serit/rozet yok
-            BuildBase(new Vector2(860, 1560), false);
-            var rays = PHUI.Img(cardBg.transform, "Isinlar", PHArt.Get("fx_rays"), new Color(0.75f, 0.95f, 1f, 0.55f));
-            PHUI.Place(rays.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(760, 760));
-            if (!PHSave.reduceMotion) rays.gameObject.AddComponent<PHSpin>();
-            var photo = PHUI.Rect(cardBg.transform, "Fotograf");
-            PHUI.Place(photo, new Vector2(0.5f, 1), new Vector2(-40, -36), new Vector2(430, 530), new Vector2(0.5f, 1));
-            photo.localRotation = Quaternion.Euler(0, 0, -3f);
-            var psh = PHUI.Img(photo, "Golge", PHArt.Shadow, new Color(0, 0, 0, 0.35f));
-            PHUI.Stretch(psh.rectTransform, -30, -46, -30, -16);
-            var frame = PHUI.Img(photo, "Cerceve", PHArt.CardBg, Color.white);
-            PHUI.Stretch(frame.rectTransform);
-            Sprite rugSpr = null;
-            try { rugSpr = PHArt.Get("Carpets/" + PHCarpetArt.Name(PHLevels.Meta(level).carpet)); } catch { }
-            var rug = PHUI.Img(photo, "Hali", rugSpr ?? PHArt.Px, Color.white);
-            PHUI.Stretch(rug.rectTransform, 20, 20, 20, 20);
-            for (int k = -1; k <= 1; k += 2)
-            {
-                var pin = PHUI.Img(photo, "Mandal", PHArt.Round, PHColors.Tea);
-                pin.pixelsPerUnitMultiplier = 3f;
-                PHUI.Place(pin.rectTransform, new Vector2(0.5f, 1), new Vector2(k * 130, 22), new Vector2(34, 64), new Vector2(0.5f, 1));
-            }
-            StartCoroutine(PHAnim.Pop(photo, 0.45f, 0.1f));
-            // damga: halinin sag altina "basilir"
-            var stamp = PHUI.Img(cardBg.transform, "Damga", PHArt.Ring, PHColors.A(hard ? PHColors.TeaDark : PHColors.Tea, 0.92f));
-            PHUI.Place(stamp.rectTransform, new Vector2(0.5f, 1), new Vector2(220, -450), new Vector2(250, 250));
+            // 3.0: ust yarida avlu duvarinda ipe asilan hali gorunur (PHDunya.Duvar), kart alt yarida; damga kartin kosesine basilir
+            BuildBase(new Vector2(900, KartBoy), false);
+            var dim = transform.GetChild(0).GetComponent<Image>(); if (dim != null) dim.color = new Color(0, 0, 0, 0);
+            PHUI.Place(card, new Vector2(0.5f, 0), new Vector2(0, KartAlt + KartBoy / 2), new Vector2(900, KartBoy));
+            var stamp = PHUI.Img(cardBg.transform, "Damga", PHArt.Ring, PHColors.A(hard ? PHColors.TeaDark : PHColors.Tea, 0.95f));
+            PHUI.Place(stamp.rectTransform, new Vector2(1, 1), new Vector2(-138, -128), new Vector2(214, 214));
             stamp.rectTransform.localRotation = Quaternion.Euler(0, 0, 14f);
             var inner = PHUI.Img(stamp.transform, "Ic", PHArt.Ring, PHColors.A(hard ? PHColors.TeaDark : PHColors.Tea, 0.6f));
-            PHUI.Stretch(inner.rectTransform, 22, 22, 22, 22);
-            var stt = PHUI.Txt(stamp.transform, PHLoc2.T("win.stamp"), 38, hard ? PHColors.TeaDark : PHColors.Tea, true);
-            PHUI.Stretch(stt.rectTransform, 30, 0, 30, 0); PHUI.Fit(stt, 20);
+            PHUI.Stretch(inner.rectTransform, 20, 20, 20, 20);
+            var stt = PHUI.Txt(stamp.transform, PHLoc2.T("win.stamp"), 34, hard ? PHColors.TeaDark : PHColors.Tea, true);
+            PHUI.Stretch(stt.rectTransform, 26, 0, 26, 0); PHUI.Fit(stt, 18);
             StartCoroutine(StampIn(stamp.rectTransform));
 
-            var title = Title(PHLoc.T(hard ? "win.hard" : "win.title"), -620, 70);
+            var title = Title(PHLoc.T(hard ? "win.hard" : "win.title"), -92, 70); title.rectTransform.sizeDelta = new Vector2(560, 90); PHUI.Fit(title, 34);
             title.color = hard ? PHColors.TeaDark : PHColors.GreenDark;
-            var sub = Body(PHLevels.Title(null, level), -692, 50, 34);
+            var sub = Body(PHLevels.Title(null, level), -142, 46, 34);
             sub.alignment = TextAnchor.MiddleCenter;
 
-            StarRow(-812, stars);
-            RewardRow(-912, -1024);
+            StarRow(-272, stars);
+            RewardRow(-366, -474);
 
             PHUsta.Mood mood; string say;
             if (hard) { mood = PHUsta.Mood.Proud; say = "usta.hard"; }
@@ -210,9 +191,9 @@ namespace PirilHali
                 mood = r == 1 ? PHUsta.Mood.Wink : PHUsta.Mood.Smile;
                 say = r == 0 ? "usta.win1" : r == 1 ? "usta.win3" : "usta.win4";
             }
-            UstaSays(-1170, mood, PHLoc.T(say));
+            UstaSays(-612, mood, PHLoc.T(say));
 
-            float y = -1262;
+            float y = -684;
             if (bonus > 0)
             {
                 var b = Body(PHLoc2.F("win.water", bonus), y, 44, 30);
@@ -233,7 +214,7 @@ namespace PirilHali
                 StartCoroutine(FlyCoins(() => Close(onNext)));
             });
             StartCoroutine(CountUp(baseReward + bonus));
-            AdDouble(-1024, baseReward + bonus);
+            AdDouble(-474, baseReward + bonus);
         }
 
         // damga: buyukten kucuge carparak oturur
@@ -469,7 +450,7 @@ namespace PirilHali
             PHAudio.Win();
             PHHaptics.Play(PHHaptics.Kind.Success);
             var b = PHApp.I.Board;
-            PHFx.I.Confetti(new Vector3(0, b.ViewTop - b.ViewH * 0.95f, 0), b.ViewW, 140);
+            PHEfekt.Kutla();
             Button btn = null;
             btn = MainButton(PHLoc.T("mile.take"), PHColors.Green, PHColors.Cream, 90, 560, () =>
             {

@@ -163,7 +163,7 @@ namespace PirilHali
 
         // surtme sesi: alet hareket ettikce kisa ornegi tekrar tetikler (hiz/kaldirilan kire gore ses)
         float nextScrub;
-        public static void Scrub(Tool t, float intensity)
+        public static void Scrub(Tool t, float intensity, float kir = 0f)
         {
             if (I == null || intensity <= 0.02f || PHTime.T < I.nextScrub) return;
             string c; float gap;

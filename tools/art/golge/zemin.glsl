@@ -1,0 +1,7 @@
+uniform sampler2D tTas, tTasN; in vec3 vW, vN, vM, vNo; in vec4 vC, vE; out vec4 cikti;
+void main(){ vec2 p=vW.xz; vec3 c=kareT(texture(tTas,p/9.6).rgb); vec4 tn=texture(tTasN,p/9.6); vec4 g=texture(tGur,p*0.055+0.1); c*=0.80+0.36*g.r; vec4 iz=texture(tIz,vec2((vW.x+7.0)/14.0,(vW.z+12.0)/24.0)); vec3 V=normalize(uGoz-vW);
+  float gol=golge(vW,vec3(0.0,1.0,0.0)); vec2 d2=max(abs(p)-vec2(4.0,5.5),0.0); float ao=mix(0.42,1.0,smoothstep(0.0,0.55,length(d2))); ao*=mix(0.72,1.0,smoothstep(0.0,1.6,9.0-vW.z));
+  float su=smoothstep(0.06,0.50,iz.g+(tn.a-0.45)*0.35)*step(0.02,iz.g); c*=mix(1.0,0.50,su); float film=smoothstep(0.42,0.80,iz.g*0.95+(tn.a-0.4)*0.75); vec2 dal=(texture(tGur,p*0.23+vec2(uZaman*0.02,-uZaman*0.05)).rg-0.5)+(texture(tGur,p*0.37-uZaman*0.03).gr-0.5);
+  vec3 n=vec3(tn.r*2.0-1.0,1.0,tn.g*2.0-1.0); n.xz=mix(n.xz*1.0,n.xz*0.18+dal*0.16,film); vec3 N=normalize(n); float nl=dot(N,uGunY); vec3 rs=c*(uGun*doy(nl)*gol+mix(uYer,uGok,N.y*0.5+0.5)*ao*mix(0.70,1.0,tn.b));
+  float fr=mix(0.03,1.0,pow(1.0-doy(dot(N,V)),5.0)); vec3 R=reflect(-V,N); vec3 H=normalize(uGunY+V); rs+=(gokyuzu(R)*fr*1.6+uGun*pow(max(dot(N,H),0.0),mix(60.0,420.0,film))*mix(0.25,1.6,film)*gol)*su*mix(0.5,1.0,film)*ao; rs+=uGun*pow(max(dot(N,H),0.0),22.0)*0.05*gol*(1.0-su);
+  float yk,kim; vec4 ko=kopukHesap(iz.r,p*0.5,yk,kim); if(ko.w>0.0){ vec3 KN=normalize(vec3(ko.x,1.05,ko.y)); rs=mix(rs,kopukRenk(KN,V,yk,iz.r,iz.b*0.55,gol,kim),ko.w); } cikti=vec4(rs,1.0); }

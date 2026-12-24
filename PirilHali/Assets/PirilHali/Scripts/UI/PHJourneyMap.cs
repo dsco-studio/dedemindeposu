@@ -199,7 +199,7 @@ namespace PirilHali
             }
             MainButton(PHLoc2.T("btn.great"), PHColors.Green, PHColors.Cream, 150, 560, () => Close(onDone));
             PHAudio.Win();
-            PHFx.I.Confetti(new Vector3(0, 6, 0), 8, 60);
+            PHEfekt.Kutla();
         }
     }
 }

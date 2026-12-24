@@ -53,7 +53,6 @@ namespace PirilHali
             SetupCamera();
             EnsureEventSystem();
             PHAudio.Create(transform);
-            PHFx.Create(transform);
 
             if (PHDebugTour.ShotDir != null) Debug.Log("EKRAN_TURU: init ses_fx");
             Board = PHBoard.Create(transform, cam);
@@ -61,6 +60,7 @@ namespace PirilHali
 
             if (PHDebugTour.ShotDir != null) Debug.Log("EKRAN_TURU: init tahta_arayuz");
             Board.LevelWon += OnLevelWon;
+            Board.WashDone += () => Hud.Final(true);
             Board.MovesRanOut += () => PHOutOfMoves.Show();          // v2.0: su bitti
 
             Board.LoadLevel(PHSave.level);
@@ -121,9 +121,7 @@ namespace PirilHali
                 go.tag = "MainCamera";
                 cam = go.AddComponent<Camera>();
             }
-            cam.orthographic = true;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.22f, 0.18f, 0.14f);
+            cam.clearFlags = CameraClearFlags.SolidColor;           // 3.0: bakis ve isik PHDunya'da
         }
 
         static void EnsureEventSystem()
@@ -431,7 +429,7 @@ namespace PirilHali
             int next = replay && n + 1 < PHSave.level ? n + 1 : PHSave.level;
             PHWin.Show(n, hard, reward, bonus, PHSave.streak, stars, () =>
             {
-                System.Action go0 = () => Board.NextLevel(next, () =>
+                System.Action go0 = () => { Hud.Final(false); Board.NextLevel(next, () =>
                 {
                     PHAudio.SetMusic(1 + next % 2);
                     Board.InputLocked = false;
@@ -440,7 +438,7 @@ namespace PirilHali
                     if (unlocked != null) PHToast.Show(PHLoc2.F("shopd.unlocked", unlocked.DisplayName), 2.4f);
                     PHAchievements.Check();
                     MaybeAskReview(n, replay);
-                });
+                }); };
                 System.Action go = () => PHAds.AfterLevel(n, go0);
                 System.Action withBook0 = albumNew >= 0 ? () => PHBookCard.Show(albumNew, go) : go;
                 int stop = replay ? -1 : PHJourney.ClaimReached();

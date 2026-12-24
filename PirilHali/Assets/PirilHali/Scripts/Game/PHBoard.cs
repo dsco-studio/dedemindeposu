@@ -7,8 +7,8 @@ using UnityEngine.InputSystem;
 
 namespace PirilHali
 {
-    // Oyun dunyasi: avlu zemini, hali, piksel kir dokusu (Carpet hucre izgarasindan cizilir), nesneler (sakiz, tas,
-    // kayip esya, sacak dugumu), parmagi izleyen alet, parcaciklar. Kurallar PHCarpet.cs'de (Unity'siz, bot ile ortak).
+    // Oyun sahnesi (3.0, 3B): kurallar PHCarpet.cs'de (Unity'siz, bot ile ortak); gorunum Scripts/Gor altinda
+    // (PHDunya avlu+kamera, PHHaliG hali+kir+kopuk+su, PHAletG aletler, PHPamuk, PHEfekt). Bu sinif ikisini baglar.
     public class PHBoard : MonoBehaviour
     {
         public static PHBoard I { get; private set; }
@@ -32,597 +32,186 @@ namespace PirilHali
         public bool BombArmed { get; private set; }
         public bool UsedBoosters { get; private set; }
         public int WaterBought { get; private set; }    // bu denemede alinan su paketi (fiyat artar)
-        public Rect CarpetRect { get; private set; }    // dunya koordinati
 
         public event Action Changed;                    // su, hedef, alet (HUD yenilensin)
         public event Action LevelWon;
+        public event Action WashDone;                   // hedef tamam: HUD cekilir, final baslar
         public event Action MovesRanOut;                // su bitti
         public event Action<CarpetObj, Vector3> ObjCollected;
         public event Action<Tool> ToolSuggested;        // yanlis alet: HUD dogru aleti titretir
         public event Action FirstStroke;
 
         // ---------------- sahne ----------------
-        Camera cam;
-        SpriteRenderer bg, shadow, carpetSR, dirtSR, cursorSR, hintSR, under;
-        Transform objRoot, itemRoot;
-        Texture2D dirtTex;
-        Color32[] px;
-        int TW, TH;
-        const int PXC = 9;                              // hucre basina doku pikseli
-        const float ViewHalf = 10f;                     // kamera yari yuksekligi (dunya birimi)
-        float[] grain, hairMask, speck, crack, mott;
-        Color32 hairCol, paintCol;
-        readonly Dictionary<CarpetObj, SpriteRenderer> objSR = new Dictionary<CarpetObj, SpriteRenderer>();
-        readonly Dictionary<CarpetObj, float> objSize = new Dictionary<CarpetObj, float>();
-        readonly List<SpriteRenderer> tearSR = new List<SpriteRenderer>();
-        float tearsDirtyT = -1;
+        Camera cam; PHDunya dunya; PHHaliG hali; PHAletG alet; PHPamuk pamuk; SpriteRenderer hintSR; Transform nesneKok; MeshFilter yirtikM; bool evde = true, ilk = true, acik;
+        Color32 hairCol, paintCol; readonly Dictionary<CarpetObj, Transform> objT = new Dictionary<CarpetObj, Transform>(); readonly Dictionary<CarpetObj, MeshRenderer> objR = new Dictionary<CarpetObj, MeshRenderer>(); float tearsDirtyT = -1;
+        public const float HW = PHHaliG.W, HL = PHHaliG.L, Ust = PHHaliG.Ust; public const float CellW = HW / Carpet.GW, CellH = HL / Carpet.GH;
 
         public static PHBoard Create(Transform parent, Camera cam)
         {
-            var go = new GameObject("Tahta");
-            go.transform.SetParent(parent, false);
-            var b = go.AddComponent<PHBoard>();
-            I = b;
-            b.cam = cam;
-            b.Build();
-            return b;
+            var go = new GameObject("Tahta"); go.transform.SetParent(parent, false); var b = go.AddComponent<PHBoard>(); I = b; b.cam = cam; b.Build(); return b;
         }
-
-        SpriteRenderer SR(string n, int order, Transform parent = null)
-        {
-            var go = new GameObject(n);
-            go.transform.SetParent(parent ?? transform, false);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sortingOrder = order;
-            sr.sharedMaterial = PHArt.SpriteMat;
-            return sr;
-        }
-
         void Build()
         {
-            bg = SR("Avlu", -100);
-            bg.sprite = PHArt.Get("bg_yard");
-            under = SR("HaliAlti", -12);
-            under.sprite = PHArt.Shadow;
-            under.color = new Color(0, 0, 0, 0.35f);
-            under.drawMode = SpriteDrawMode.Sliced;
-            carpetSR = SR("Hali", -10);
-            itemRoot = new GameObject("Esyalar").transform; itemRoot.SetParent(transform, false);
-            dirtSR = SR("Kir", 0);
-            objRoot = new GameObject("Nesneler").transform; objRoot.SetParent(transform, false);
-            cursorSR = SR("Alet", 500);
-            cursorSR.color = new Color(1, 1, 1, 0);
-            hintSR = SR("Ipucu", 520);
-            hintSR.sprite = PHArt.Icon("hintarrow");
-            hintSR.enabled = false;
-            BuildPatterns();
-            FitCamera();
+            dunya = PHDunya.Kur(transform, cam); hali = PHHaliG.Kur(transform); alet = PHAletG.Kur(transform); pamuk = PHPamuk.Kur(transform); nesneKok = new GameObject("Nesneler").transform; nesneKok.SetParent(transform, false);
+            var y = new GameObject("Yirtiklar"); y.transform.SetParent(nesneKok, false); yirtikM = y.AddComponent<MeshFilter>(); yirtikM.sharedMesh = new Mesh { name = "Yirtik" }; PHModel.Ayar(y.AddComponent<MeshRenderer>(), PHModel.Malzeme(Color.white), false);
+            var h = new GameObject("Ipucu"); h.transform.SetParent(transform, false); hintSR = h.AddComponent<SpriteRenderer>(); hintSR.sharedMaterial = PHArt.SpriteMat; hintSR.sprite = PHArt.Icon("hintarrow"); hintSR.sortingOrder = 520; hintSR.enabled = false;
         }
 
-        public void FitCamera()
-        {
-            cam.orthographic = true;
-            cam.orthographicSize = ViewHalf;
-            cam.transform.position = new Vector3(0, 0, -10);
-            float vw = ViewHalf * 2f * PHSutun.Oran, vh = ViewHalf * 2f;
-            if (bg.sprite != null)
-            {
-                var s = bg.sprite.bounds.size;
-                bg.transform.localScale = Vector3.one * Mathf.Max(vw / s.x, vh / s.y);
-            }
-            // hali alani: ust HUD (~%21) ile alt alet cubugu (~%23) arasi
-            float top = ViewHalf - vh * 0.215f, bottom = -ViewHalf + vh * 0.235f;
-            float areaH = (top - bottom) * 0.97f, areaW = vw * 0.94f;
-            float w = Mathf.Min(areaW, areaH * 0.8f), h = w / 0.8f;
-            float cy = (top + bottom) * 0.5f;
-            CarpetRect = new Rect(-w / 2, cy - h / 2, w, h);
-            if (carpetSR.sprite != null) LayoutCarpet();
-        }
-
-        int lastW, lastH;
-        void LateUpdate()
-        {
-            if (Screen.width != lastW || Screen.height != lastH) { lastW = Screen.width; lastH = Screen.height; FitCamera(); }
-        }
-
-        float CellW => CarpetRect.width / Carpet.GW;
-        float CellH => CarpetRect.height / Carpet.GH;
-
-        // hali gorselinde saçaklar ust/alt %3: kir izgarasi dokuma alanini kaplar
-        const float Fringe = 0.03f;
-        Rect Woven => new Rect(CarpetRect.x, CarpetRect.y + CarpetRect.height * Fringe, CarpetRect.width, CarpetRect.height * (1 - 2 * Fringe));
-
-        public Vector3 CellToWorld(float cx, float cy)
-        {
-            var r = Woven;
-            return new Vector3(r.x + cx / Carpet.GW * r.width, r.y + cy / Carpet.GH * r.height, 0);
-        }
-
-        public Vector2 WorldToCell(Vector3 w)
-        {
-            var r = Woven;
-            return new Vector2((w.x - r.x) / r.width * Carpet.GW, (w.y - r.y) / r.height * Carpet.GH);
-        }
-
-        void LayoutCarpet()
-        {
-            var r = CarpetRect;
-            var s = carpetSR.sprite.bounds.size;
-            carpetSR.transform.localPosition = new Vector3(r.center.x, r.center.y, 0);
-            carpetSR.transform.localScale = new Vector3(r.width / s.x, r.height / s.y, 1);
-            var wv = Woven;
-            dirtSR.transform.localPosition = new Vector3(wv.center.x, wv.center.y, 0);
-            if (dirtSR.sprite != null)
-            {
-                var ds = dirtSR.sprite.bounds.size;
-                dirtSR.transform.localScale = new Vector3(wv.width / ds.x, wv.height / ds.y, 1);
-            }
-            under.transform.localPosition = new Vector3(r.center.x + 0.08f, r.center.y - 0.25f, 0);
-            under.size = new Vector2(r.width + 1.2f, r.height + 1.0f) / under.transform.lossyScale.x;
-            foreach (var kv in objSR) PlaceObj(kv.Key, kv.Value);
-            BuildTears();
-        }
+        // hucre (0..32, 0..40) <-> dunya; hali merkezde, y = halinin ustu
+        public Vector3 CellToWorld(float cx, float cy) => new Vector3(cx / Carpet.GW * HW - HW / 2, Ust, cy / Carpet.GH * HL - HL / 2);
+        public Vector2 WorldToCell(Vector3 w) => new Vector2((w.x + HW / 2) / HW * Carpet.GW, (w.z + HL / 2) / HL * Carpet.GH);
+        public Vector3 Nokta(float u, float v) => new Vector3((u - .5f) * HW, Ust, (v - .5f) * HL);
 
         // ---------------- bolum yukleme ----------------
         public void LoadLevel(int number) => LoadDef(number, PHLevels.Get(number));
         public void LoadDaily(LevelDef d) => LoadDef(0, d);
         public void Restart() => LoadDef(LevelNumber, IsDaily ? Def : PHLevels.Get(LevelNumber));
-
         public void NextLevel(int number, Action done) => StartCoroutine(NextRoutine(number, done));
+        IEnumerator NextRoutine(int number, Action done) { InputLocked = true; LoadLevel(number); yield return new WaitForSeconds(0.9f); done?.Invoke(); }
 
-        IEnumerator NextRoutine(int number, Action done)
-        {
-            InputLocked = true;
-            var t0 = transform.position;
-            Vector3 a = carpetSR.transform.localPosition;
-            yield return PHAnim.Run(0.35f, t =>
-            {
-                float k = PHAnim.InCubic(t);
-                foreach (var sr in new[] { carpetSR, dirtSR, under }) sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, sr == under ? 0.35f * (1 - k) : 1 - k);
-                itemRoot.localPosition = objRoot.localPosition = new Vector3(0, -k * 0.6f, 0);
-            });
-            itemRoot.localPosition = objRoot.localPosition = Vector3.zero;
-            LoadLevel(number);
-            yield return new WaitForSeconds(0.45f);
-            done?.Invoke();
-        }
-
-        public float ViewH => cam.orthographicSize * 2f;
-        public float ViewW => ViewH * PHSutun.Oran;
-        public float ViewTop => cam.transform.position.y + cam.orthographicSize;
+        // v = false: ana sayfa (avlu, ipte son yikanan hali, ortada Pamuk)
         public void SetVisible(bool v)
         {
-            carpetSR.enabled = dirtSR.enabled = under.enabled = v;
-            objRoot.gameObject.SetActive(v);
-            itemRoot.gameObject.SetActive(v);
-            if (!v) { cursorSR.color = new Color(1, 1, 1, 0); hintSR.enabled = false; }
+            if (v) return; Durdur(); evde = true; acik = false; hintSR.enabled = false; hali.Gorun(false); nesneKok.gameObject.SetActive(false); alet.Goster(false); hali.Bas(Vector3.zero, 1, 0); PHEfekt.Temizle(); int son = Mathf.Max(1, PHSave.level - 1); hali.IpDesen(PHCarpetArt.Name(PHLevels.Get(son).carpet)); hali.AsiliYap(); pamuk.Bak = null; pamuk.Otur(new Vector3(.25f, 0, 2.7f), 6, 1.62f); dunya.Isik(IsikOf(PHSave.level)); dunya.Git(PHDunya.Bakis.Ev, ilk ? 0 : .9f); ilk = false;
         }
+        static int IsikOf(int n) => n <= 0 ? 1 : (n - 1) / 10 % 4;
 
-        // bolume bagli coroutine'ler (yeni bolum yuklenince durdurulur; NextRoutine gibi disaridakiler etkilenmez)
+        // bolume bagli coroutine'ler (yeni bolum yuklenince durdurulur)
         readonly List<Coroutine> levelCos = new List<Coroutine>();
         Coroutine Run(IEnumerator e) { var c = StartCoroutine(e); levelCos.Add(c); return c; }
+        void Durdur() { foreach (var c in levelCos) if (c != null) StopCoroutine(c); levelCos.Clear(); hali.StopAllCoroutines(); }
 
         void LoadDef(int number, LevelDef d)
         {
-            foreach (var c in levelCos) if (c != null) StopCoroutine(c);
-            levelCos.Clear();
-            ranOutPending = false;
-            Def = d;
-            LevelNumber = number;
-            Won = false;
-            Strokes = 0; SuperStrokes = 0; BombArmed = false; UsedBoosters = false; WaterBought = 0; WaterByAd = 0;
-            stroking = false; hintSR.enabled = false; wrongShown = 0;
-            C = new Carpet(d);
-            C.Water = C.WaterMax = d.water;
-            C.ObjDone += OnObjDone;
-            C.TearDone += t => { PHSave.stTears++; PHAudio.Found(); PHHaptics.Play(PHHaptics.Kind.Light); Spark(TearCenter(t), new Color(1f, 0.85f, 0.45f), 10); Changed?.Invoke(); };
-            Tools = PHRules.ToolsFor(d);
-            if (!Tools.Contains(CurrentTool)) CurrentTool = Tools[0];
-            CurrentTool = Tools[0];
-
-            var rng = new System.Random(d.seed);
-            hairCol = rng.Next(3) switch { 0 => new Color32(236, 232, 224, 255), 1 => new Color32(214, 140, 70, 255), _ => new Color32(120, 116, 110, 255) };
-            paintCol = rng.Next(2) == 0 ? new Color32(48, 120, 210, 255) : new Color32(206, 48, 58, 255);
-
-            carpetSR.sprite = PHArt.Get("Carpets/" + PHCarpetArt.Name(d.carpet));
-            foreach (var sr in new[] { carpetSR, dirtSR }) sr.color = Color.white;
-            under.color = new Color(0, 0, 0, 0.35f);
-            BuildDirtTexture();
-            BuildObjects();
-            SetVisible(true);
-            FitCamera();
-            Run(DropIn());
-            Changed?.Invoke();
+            Durdur(); ranOutPending = false; Def = d; LevelNumber = number; Won = false; Strokes = 0; SuperStrokes = 0; BombArmed = false; UsedBoosters = false; WaterBought = 0; WaterByAd = 0; stroking = false; hintSR.enabled = false; wrongShown = 0; finalde = false; oto = false; kalkan = 0;
+            C = new Carpet(d); C.Water = C.WaterMax = d.water; C.ObjDone += OnObjDone;
+            C.TearDone += t => { PHSave.stTears++; PHAudio.Found(); PHHaptics.Play(PHHaptics.Kind.Light); PHEfekt.Pirilti(TearCenter(t), 9, new Color(1f, 0.85f, 0.45f)); Changed?.Invoke(); };
+            Tools = PHRules.ToolsFor(d); CurrentTool = Tools[0];
+            var rng = new System.Random(d.seed); hairCol = rng.Next(3) switch { 0 => new Color32(240, 236, 228, 255), 1 => new Color32(222, 146, 74, 255), _ => new Color32(118, 114, 108, 255) }; paintCol = rng.Next(2) == 0 ? new Color32(38, 112, 214, 255) : new Color32(212, 40, 52, 255);
+            string ad = PHCarpetArt.Name(d.carpet); hali.Yukle(ad, hairCol, paintCol); hali.KopukErime = .035f; hali.SuKuruma = .018f; hali.Kir(C, 0, true); hali.Bas(Vector3.zero, 1, 0); hali.IpDesen(ad); hali.IptenAl(); BuildObjects(); PHEfekt.Temizle();
+            evde = false; dunya.Isik(IsikOf(number)); dunya.Git(PHDunya.Bakis.Bolum, .85f); pamuk.Otur(new Vector3(3.35f, 0, 7.15f), 14, 1.0f); alet.Dinlen(); alet.Goster(true); acik = false; Run(Acilis()); Changed?.Invoke();
         }
-
-        IEnumerator DropIn()
+        IEnumerator Acilis()
         {
-            float s0 = 1.06f;
-            var baseC = carpetSR.transform.localScale; var baseD = dirtSR.transform.localScale;
-            yield return PHAnim.Run(0.4f, t =>
-            {
-                float k = PHAnim.OutBack(t, 1.2f);
-                float s = Mathf.LerpUnclamped(s0, 1f, k);
-                carpetSR.transform.localScale = baseC * s;
-                dirtSR.transform.localScale = baseD * s;
-                carpetSR.color = dirtSR.color = new Color(1, 1, 1, Mathf.Clamp01(t * 2.5f));
-            }, false);
-            carpetSR.transform.localScale = baseC; dirtSR.transform.localScale = baseD;
-        }
-
-        // ---------------- kir dokusu ----------------
-        void BuildPatterns()
-        {
-            TW = Carpet.GW * PXC; TH = Carpet.GH * PXC;
-            int n = TW * TH;
-            grain = new float[n]; hairMask = new float[n]; speck = new float[n]; crack = new float[n]; mott = new float[n];
-            var r = new System.Random(12345);
-            for (int i = 0; i < n; i++) grain[i] = (float)r.NextDouble() - 0.5f;
-            for (int y = 0; y < TH; y++)
-                for (int x = 0; x < TW; x++)
-                {
-                    int i = y * TW + x;
-                    float sp = Noise.Value(x * 0.45f + 3.3f, y * 0.45f + 9.1f);
-                    speck[i] = sp > 0.55f ? 1f : sp > 0.45f ? (sp - 0.45f) * 10f : 0f;
-                    float cr = Mathf.Abs(Noise.Value(x * 0.09f + 51f, y * 0.09f + 17f) - 0.5f);
-                    crack[i] = cr < 0.035f ? 1f - cr / 0.035f : 0f;
-                    mott[i] = Noise.Fbm(x * 0.028f + 7.7f, y * 0.028f + 2.2f);   // tozun lekeli (benekli) gorunumu
-                }
-            // kedi tuyu: kivrik ince teller
-            int strands = n / 70;
-            for (int k = 0; k < strands; k++)
-            {
-                float x = (float)r.NextDouble() * TW, y = (float)r.NextDouble() * TH;
-                float ang = (float)r.NextDouble() * Mathf.PI * 2f, curve = ((float)r.NextDouble() - 0.5f) * 0.3f;
-                int len = 8 + r.Next(14);
-                for (float s = 0; s < len; s += 0.5f)
-                {
-                    ang += curve * 0.5f;
-                    x += Mathf.Cos(ang) * 0.5f; y += Mathf.Sin(ang) * 0.5f;
-                    int ix = (int)x, iy = (int)y;
-                    if (ix < 0 || iy < 0 || ix >= TW || iy >= TH) break;
-                    hairMask[iy * TW + ix] = 1f;
-                }
-            }
-            px = new Color32[n];
-        }
-
-        void BuildDirtTexture()
-        {
-            if (dirtTex == null)
-            {
-                dirtTex = new Texture2D(TW, TH, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-                dirtSR.sprite = Sprite.Create(dirtTex, new Rect(0, 0, TW, TH), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-            }
-            C.anyDirty = true; C.dirtyX0 = 0; C.dirtyY0 = 0; C.dirtyX1 = Carpet.GW - 1; C.dirtyY1 = Carpet.GH - 1;
-            RedrawDirt(true);
-        }
-
-        float Sample(float[] a, float fx, float fy)
-        {
-            // hucre merkezli bilinear
-            fx -= 0.5f; fy -= 0.5f;
-            int x0 = Mathf.Clamp((int)Mathf.Floor(fx), 0, Carpet.GW - 1), y0 = Mathf.Clamp((int)Mathf.Floor(fy), 0, Carpet.GH - 1);
-            int x1 = Mathf.Min(x0 + 1, Carpet.GW - 1), y1 = Mathf.Min(y0 + 1, Carpet.GH - 1);
-            float tx = Mathf.Clamp01(fx - x0), ty = Mathf.Clamp01(fy - y0);
-            float a0 = a[y0 * Carpet.GW + x0], a1 = a[y0 * Carpet.GW + x1], b0 = a[y1 * Carpet.GW + x0], b1 = a[y1 * Carpet.GW + x1];
-            return (a0 + (a1 - a0) * tx) + ((b0 + (b1 - b0) * tx) - (a0 + (a1 - a0) * tx)) * ty;
-        }
-
-        float SampleB(bool[] a, float fx, float fy)
-        {
-            int x = Mathf.Clamp((int)fx, 0, Carpet.GW - 1), y = Mathf.Clamp((int)fy, 0, Carpet.GH - 1);
-            return a[y * Carpet.GW + x] ? 1f : 0f;
-        }
-
-        static float S01(float e0, float e1, float v) { float t = Mathf.Clamp01((v - e0) / (e1 - e0)); return t * t * (3 - 2 * t); }
-
-        void Over(ref float r, ref float g, ref float b, ref float a, Color32 c, float al)
-        {
-            if (al <= 0) return;
-            r = c.r * al + r * (1 - al); g = c.g * al + g * (1 - al); b = c.b * al + b * (1 - al);
-            a = al + a * (1 - al);
-        }
-
-        void RedrawDirt(bool full)
-        {
-            if (!C.anyDirty && !full) return;
-            int x0 = Mathf.Max(0, (C.dirtyX0 - 1) * PXC), x1 = Mathf.Min(TW - 1, (C.dirtyX1 + 2) * PXC);
-            int y0 = Mathf.Max(0, (C.dirtyY0 - 1) * PXC), y1 = Mathf.Min(TH - 1, (C.dirtyY1 + 2) * PXC);
-            if (full) { x0 = 0; y0 = 0; x1 = TW - 1; y1 = TH - 1; }
-            C.anyDirty = false;
-            var L = C.lay;
-            float[] dust = L[(int)Lay.Dust], mud = L[(int)Lay.Mud], cof = L[(int)Lay.Coffee], hair = L[(int)Lay.Hair],
-                    stub = L[(int)Lay.Stubborn], mold = L[(int)Lay.Mold], paint = L[(int)Lay.Paint];
-            for (int y = y0; y <= y1; y++)
-            {
-                float fy = (y + 0.5f) / PXC;
-                for (int x = x0; x <= x1; x++)
-                {
-                    float fx = (x + 0.5f) / PXC;
-                    int i = y * TW + x;
-                    float gr = grain[i];
-                    float r = 0, g = 0, b = 0, a = 0;
-                    float v;
-                    // alttan uste: inatci leke, boya, kahve, kuf, camur, toz, tuy, kopuk
-                    v = Sample(stub, fx, fy);
-                    if (v > 1f)
-                    {
-                        float al = S01(8f, 22f, v + gr * 10f) * (0.5f + 0.42f * v / 100f);
-                        var c = new Color32((byte)(96 - 20 * v / 100f), 22, 34, 255);
-                        if (v < 90f && crack[i] > 0) c = Color32.Lerp(c, new Color32(196, 150, 120, 255), crack[i] * (1f - v / 100f) * 1.2f);
-                        Over(ref r, ref g, ref b, ref a, c, al);
-                    }
-                    v = Sample(paint, fx, fy);
-                    if (v > 1f)
-                    {
-                        float soft = SampleB(C.foam, fx, fy);
-                        var c = soft > 0 ? Color32.Lerp(paintCol, new Color32(240, 240, 250, 255), 0.35f) : paintCol;
-                        Over(ref r, ref g, ref b, ref a, c, S01(14f, 26f, v + gr * 8f) * 0.96f);
-                    }
-                    v = Sample(cof, fx, fy);
-                    if (v > 1f)
-                    {
-                        float inner = S01(40f, 85f, v);
-                        var c = Color32.Lerp(new Color32(84, 44, 18, 255), new Color32(150, 98, 52, 255), inner);
-                        Over(ref r, ref g, ref b, ref a, c, S01(12f, 24f, v + gr * 10f) * (0.62f + 0.2f * (1 - inner)));
-                    }
-                    v = Sample(mold, fx, fy);
-                    if (v > 1f)
-                    {
-                        var c = Color32.Lerp(new Color32(66, 92, 48, 255), new Color32(110, 128, 70, 255), speck[i]);
-                        Over(ref r, ref g, ref b, ref a, c, S01(10f, 40f, v + gr * 16f) * (0.45f + 0.45f * speck[i]));
-                    }
-                    v = Sample(mud, fx, fy);
-                    if (v > 1f)
-                    {
-                        float wet = SampleB(C.wet, fx, fy);
-                        var c = wet > 0 ? new Color32((byte)(64 + gr * 20), (byte)(44 + gr * 14), 28, 255) : new Color32((byte)(104 + gr * 30), (byte)(76 + gr * 22), 48, 255);
-                        if (wet > 0 && gr > 0.42f) c = new Color32(150, 130, 110, 255);   // islak parlama
-                        Over(ref r, ref g, ref b, ref a, c, S01(14f, 34f, v + gr * 12f) * 0.95f);
-                    }
-                    v = Sample(dust, fx, fy);
-                    if (v > 1f)
-                    {
-                        float m = mott[i];
-                        float sh = 1f + gr * 0.22f;
-                        var c = new Color32((byte)Mathf.Clamp((178 - 62 * m) * sh, 0, 255), (byte)Mathf.Clamp((158 - 64 * m) * sh, 0, 255), (byte)Mathf.Clamp((126 - 56 * m) * sh, 0, 255), 255);
-                        if (speck[i] > 0.85f && v > 35f) c = new Color32(92, 74, 54, 255);       // kir benekleri
-                        Over(ref r, ref g, ref b, ref a, c, S01(4f, 46f, v + gr * 18f) * (0.6f + 0.32f * m));
-                    }
-                    v = Sample(hair, fx, fy);
-                    if (v > 1f && hairMask[i] > 0)
-                        Over(ref r, ref g, ref b, ref a, hairCol, S01(10f, 40f, v) * 0.95f);
-                    if (C.foam[Mathf.Min(Carpet.GH - 1, (int)fy) * Carpet.GW + Mathf.Min(Carpet.GW - 1, (int)fx)] && speck[i] > 0.5f)
-                        Over(ref r, ref g, ref b, ref a, new Color32(255, 255, 255, 255), 0.55f);
-                    px[i] = a <= 0.003f ? new Color32(0, 0, 0, 0) : new Color32((byte)Mathf.Min(255, r / a), (byte)Mathf.Min(255, g / a), (byte)Mathf.Min(255, b / a), (byte)(a * 255f));
-                }
-            }
-            dirtTex.SetPixels32(px);
-            dirtTex.Apply(false);
+            nesneKok.gameObject.SetActive(false); yield return hali.Ac(PHDebugTour.ShotDir != null ? .05f : .85f); nesneKok.gameObject.SetActive(true); acik = true;
+            foreach (var kv in objT) { var t = kv.Value; var o = t.localScale; StartCoroutine(PHAnim.Run(.3f, k => { if (t != null) t.localScale = o * Mathf.LerpUnclamped(.2f, 1, PHAnim.OutBack(k, 2)); })); }
         }
 
         // ---------------- nesneler ----------------
-        static readonly string[] ItemNames = { "it_ring", "it_marble", "it_key", "it_button", "it_earring", "it_coin" };
+        static readonly string[] ItemNames = { "it_ring", "it_marble", "it_key", "it_button", "it_earring", "it_coin" }; static readonly string[] ItemModel = { "yuzuk", "misket", "anahtar", "dugme", "kupe", "para" };
         public static string ItemSprite(int v) => "Obj/" + ItemNames[Mathf.Clamp(v, 0, ItemNames.Length - 1)];
-
         void BuildObjects()
         {
-            foreach (var kv in objSR) if (kv.Value) Destroy(kv.Value.gameObject);
-            objSR.Clear(); objSize.Clear();
+            foreach (var kv in objT) if (kv.Value) Destroy(kv.Value.gameObject); objT.Clear(); objR.Clear();
             foreach (var o in C.objs)
             {
-                string spr; Transform parent = objRoot; int order = 20; float size = 1.6f;
+                string mo; float b; Material m = null; float a = (o.variant * 47 + (int)(o.x * 13)) % 360; var p = CellToWorld(o.x, o.y);
                 switch (o.kind)
                 {
-                    case ObjKind.Gum: spr = o.variant == 0 ? "Obj/ob_gum_green" : "Obj/ob_gum_pink"; size = 2.8f; break;
-                    case ObjKind.Stone: spr = "Obj/ob_stones"; size = 3.0f; order = 22; break;
-                    case ObjKind.Item: spr = ItemSprite(o.variant); parent = itemRoot; order = -5; size = 2.3f; break;
-                    default: spr = "Obj/ob_knot"; size = 3.2f; order = 24; break;
+                    case ObjKind.Gum: mo = "sakiz"; b = 1.02f; m = PHModel.Malzeme(PHModel.H(o.variant == 0 ? "7CC45A" : "F27FA5")); break;
+                    case ObjKind.Stone: mo = "tas" + Mathf.Abs(o.variant) % 3; b = .95f; break;
+                    case ObjKind.Item: mo = ItemModel[Mathf.Clamp(o.variant, 0, 5)]; b = .92f; m = PHModel.Malzeme(Color.white, 0, -.55f); p.y -= .10f; break;
+                    default: mo = "dugum"; b = 1.12f; p.z = o.y > Carpet.GH / 2 ? HL / 2 + .20f : -HL / 2 - .20f; p.y = .05f; break;
                 }
-                var sr = SR(o.kind.ToString(), order, parent);
-                sr.sprite = PHArt.Get(spr);
-                objSR[o] = sr;
-                sr.transform.localRotation = Quaternion.Euler(0, 0, (o.variant * 37 + (int)(o.x * 13)) % 40 - 20);
-                objSize[o] = size;
-                PlaceObj(o, sr);
+                var r = PHModel.Koy(nesneKok, mo, p, a, b, m); objT[o] = r.transform; objR[o] = r;
             }
             BuildTears();
         }
 
-        void PlaceObj(CarpetObj o, SpriteRenderer sr)
+        // yirtik: koyu yarik + kenar iplikleri; dikilen parca kirmizi capraz dikis olur. Hepsi tek orgu.
+        readonly List<Vector3> yv = new List<Vector3>(), yn = new List<Vector3>(); readonly List<Color32> yc = new List<Color32>(); readonly List<Vector4> ye = new List<Vector4>(); readonly List<int> yt = new List<int>();
+        void Cubuk(Vector3 a, Vector3 b, float r, Color32 c, float mal, float par, float yassi = 1)
         {
-            if (sr == null || sr.sprite == null) return;
-            if (!objSize.TryGetValue(o, out float size)) size = 1.6f;
-            float cell = CellW;
-            var bs = sr.sprite.bounds.size;
-            float k = size * cell / Mathf.Max(bs.x, bs.y);
-            if (o.kind == ObjKind.Gum && o.hp == 1) k *= 0.75f;
-            sr.transform.localScale = Vector3.one * k;
-            var p = CellToWorld(o.x, o.y);
-            if (o.kind == ObjKind.Knot) p.y = o.y > Carpet.GH / 2 ? CarpetRect.yMax - CarpetRect.height * 0.012f : CarpetRect.yMin + CarpetRect.height * 0.012f;
-            sr.transform.localPosition = p;
+            var d = (b - a).normalized; var x = Vector3.Cross(Vector3.up, d).normalized; if (x.sqrMagnitude < .5f) x = Vector3.right; var y = Vector3.Cross(d, x); int o = yv.Count; const int N = 6;
+            for (int j = 0; j < 2; j++) for (int i = 0; i < N; i++) { float q = i * Mathf.PI * 2 / N; var n = x * Mathf.Cos(q) + y * Mathf.Sin(q) * yassi; yv.Add((j == 0 ? a : b) + n * r); yn.Add((x * Mathf.Cos(q) * yassi + y * Mathf.Sin(q)).normalized); yc.Add(c); ye.Add(new Vector4(1, 0, par, mal / 255f)); }
+            for (int i = 0; i < N; i++) { int k = (i + 1) % N; yt.Add(o + i); yt.Add(o + N + i); yt.Add(o + N + k); yt.Add(o + i); yt.Add(o + N + k); yt.Add(o + k); }
         }
-
-        // yirtik: koyu kirik cizgi (dikilince iplik dikisi) — kucuk kareli sprite'lardan
         void BuildTears()
         {
-            foreach (var s in tearSR) if (s) Destroy(s.gameObject);
-            tearSR.Clear();
-            if (C == null) return;
-            foreach (var t in C.tears)
+            yv.Clear(); yn.Clear(); yc.Clear(); ye.Clear(); yt.Clear();
+            if (C != null) foreach (var t in C.tears)
                 for (int s = 0; s < t.sewn.Length; s++)
                 {
-                    var a = CellToWorld(t.px[s], t.py[s]); var b = CellToWorld(t.px[s + 1], t.py[s + 1]);
-                    var sr = SR("Yirtik", 10, objRoot);
-                    sr.sprite = PHArt.Px;
-                    var mid = (a + b) * 0.5f; var d = b - a;
-                    sr.transform.localPosition = mid;
-                    sr.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
-                    float pxs = PHArt.Px.bounds.size.x;
-                    sr.transform.localScale = new Vector3((d.magnitude + CellW * 0.25f) / pxs, CellW * (t.sewn[s] ? 0.28f : 0.42f) / pxs, 1);
-                    sr.color = t.sewn[s] ? new Color(0.93f, 0.8f, 0.5f) : new Color(0.05f, 0.14f, 0.19f, 0.95f);
-                    tearSR.Add(sr);
-                    if (t.sewn[s])
+                    var a = CellToWorld(t.px[s], t.py[s]); var b = CellToWorld(t.px[s + 1], t.py[s + 1]); var d = b - a; float l = d.magnitude; d /= Mathf.Max(l, .001f); var yan = Vector3.Cross(Vector3.up, d); var ek = d * .05f; var rr = new System.Random(s * 31 + (int)(t.px[0] * 7));
+                    if (!t.sewn[s])
                     {
-                        // capraz dikis izleri
-                        int n = Mathf.Max(2, Mathf.RoundToInt(d.magnitude / (CellW * 0.45f)));
-                        for (int k = 0; k < n; k++)
-                        {
-                            var st = SR("Dikis", 11, objRoot);
-                            st.sprite = PHArt.Px;
-                            st.transform.localPosition = Vector3.Lerp(a, b, (k + 0.5f) / n);
-                            st.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 90f + (k % 2 == 0 ? 30 : -30));
-                            st.transform.localScale = new Vector3(CellW * 0.95f / pxs, CellW * 0.12f / pxs, 1);
-                            st.color = new Color(0.78f, 0.22f, 0.18f);
-                            tearSR.Add(st);
-                        }
+                        Cubuk(a - ek, b + ek, .115f, new Color32(26, 17, 14, 255), 0, 0, .12f); int n = Mathf.Max(3, (int)(l / .07f));
+                        for (int k = 0; k < n; k++) { float q = (k + (float)rr.NextDouble()) / n, u = .09f + .10f * (float)rr.NextDouble(); int y = k % 2 == 0 ? 1 : -1; var p = Vector3.Lerp(a, b, q) + yan * y * .13f; Cubuk(p + Vector3.up * .005f, p - yan * y * u + d * ((float)rr.NextDouble() - .5f) * .12f + Vector3.up * .035f, .012f, k % 3 == 0 ? new Color32(222, 200, 160, 255) : new Color32(168, 72, 56, 255), 7, .05f); }
                     }
+                    else { int n = Mathf.Max(2, Mathf.RoundToInt(l / .16f)); for (int k = 0; k < n; k++) { var p = Vector3.Lerp(a, b, (k + .5f) / n) + Vector3.up * .02f; Cubuk(p - yan * .15f - d * .06f, p + yan * .15f + d * .06f, .024f, new Color32(226, 58, 48, 255), 7, .12f); } Cubuk(a, b, .02f, new Color32(150, 60, 48, 255), 7, .05f, .5f); }
                 }
+            var m = yirtikM.sharedMesh; m.Clear(); if (yv.Count == 0) return; m.SetVertices(yv); m.SetNormals(yn); m.SetColors(yc); m.SetUVs(0, ye); m.SetTriangles(yt, 0); m.RecalculateBounds();
         }
-
         Vector3 TearCenter(Tear t) => CellToWorld((t.px[0] + t.px[t.px.Length - 1]) / 2, (t.py[0] + t.py[t.py.Length - 1]) / 2);
 
         void OnObjDone(CarpetObj o)
         {
-            objSR.TryGetValue(o, out var sr);
-            Vector3 p = sr ? sr.transform.position : CellToWorld(o.x, o.y);
+            objT.TryGetValue(o, out var t); Vector3 p = t ? t.position : CellToWorld(o.x, o.y);
             switch (o.kind)
             {
                 case ObjKind.Gum: PHAudio.Gum(); PHSave.stGum++; break;
-                case ObjKind.Stone: PHAudio.Play("sfx_select", 0.7f, 0.1f, 0.8f); PHSave.stStones++; break;
-                case ObjKind.Item: PHAudio.Found(); PHSave.stItems++; PHSave.itemsSeen |= 1 << o.variant; break;
+                case ObjKind.Stone: PHAudio.Play("sfx_tas", 0.7f, 0.1f); PHSave.stStones++; break;
+                case ObjKind.Item: PHAudio.Found(); PHSave.stItems++; PHSave.itemsSeen |= 1 << o.variant; pamuk.Mutlu(1.2f); break;
                 case ObjKind.Knot: PHAudio.Found(); PHSave.stKnots++; break;
             }
-            PHHaptics.Play(o.kind == ObjKind.Item ? PHHaptics.Kind.Medium : PHHaptics.Kind.Light);
-            if (sr) Run(Collect(o, sr));
-            ObjCollected?.Invoke(o, p);
-            Changed?.Invoke();
+            PHHaptics.Play(o.kind == ObjKind.Item ? PHHaptics.Kind.Medium : PHHaptics.Kind.Light); if (t) StartCoroutine(Collect(o, t)); ObjCollected?.Invoke(o, p); Changed?.Invoke();
         }
-
-        IEnumerator Collect(CarpetObj o, SpriteRenderer sr)
+        IEnumerator Collect(CarpetObj o, Transform t)
         {
-            var tr = sr.transform;
-            Vector3 p0 = tr.position, s0 = tr.localScale;
+            Vector3 p0 = t.position, s0 = t.localScale; Quaternion q0 = t.rotation;
             if (o.kind == ObjKind.Item)
             {
-                sr.sortingOrder = 450;
-                tr.SetParent(objRoot, true);
-                Spark(p0, new Color(1f, 0.9f, 0.5f), 14);
-                yield return PHAnim.Run(0.35f, t => tr.localScale = s0 * (1f + 0.6f * PHAnim.OutBack(t)), false);
-                yield return new WaitForSeconds(0.25f);
-                Vector3 target = cam.ScreenToWorldPoint(new Vector3(Screen.width * 0.5f, Screen.height * 0.86f, 10f));
-                yield return PHAnim.Run(0.5f, t =>
-                {
-                    float k = PHAnim.InCubic(t);
-                    tr.position = Vector3.Lerp(p0, target, k) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 1.2f;
-                    tr.localScale = s0 * Mathf.Lerp(1.6f, 0.6f, k);
-                }, false);
-                sr.enabled = false;
-                yield break;
+                if (objR.TryGetValue(o, out var r)) r.sharedMaterial = PHModel.Malzeme(Color.white, 0, .12f); PHEfekt.Pirilti(p0 + Vector3.up * .3f, 14, new Color(1f, 0.9f, 0.5f)); PHEfekt.Halka(p0 + Vector3.up * .05f, .4f, 2.2f, .5f, new Color(1, .95f, .7f, .8f));
+                yield return PHAnim.Run(0.45f, k => { if (t == null) return; t.position = p0 + Vector3.up * 1.6f * PHAnim.OutBack(k); t.localScale = s0 * (1 + .9f * PHAnim.OutBack(k)); t.rotation = Quaternion.Euler(-55 * k, 0, 0) * Quaternion.Euler(0, 360 * PHAnim.OutCubic(k), 0) * q0; }, false);
+                yield return new WaitForSeconds(0.22f); if (t == null) yield break; var a = t.position; var sa = t.localScale; Vector3 h = cam.ScreenToWorldPoint(new Vector3(Screen.width * 0.5f, Screen.height * 0.87f, 24f));
+                yield return PHAnim.Run(0.5f, k => { if (t == null) return; float e = PHAnim.InCubic(k); t.position = Vector3.Lerp(a, h, e) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 1.0f; t.localScale = sa * Mathf.Lerp(1f, 0.3f, e); t.Rotate(0, 400 * Time.deltaTime, 0, Space.World); }, false);
+                if (t) t.gameObject.SetActive(false); yield break;
             }
-            if (o.kind == ObjKind.Knot)
-            {
-                Spark(p0, new Color(1f, 0.85f, 0.5f), 10);
-                yield return PHAnim.Run(0.4f, t => { tr.localScale = s0 * (1f - t); tr.Rotate(0, 0, 900 * Time.deltaTime); }, false);
-                sr.enabled = false;
-                yield break;
-            }
-            // sakiz / tas: firlayip kaybolur
-            float dir = UnityEngine.Random.value < 0.5f ? -1 : 1;
-            yield return PHAnim.Run(0.45f, t =>
-            {
-                tr.position = p0 + new Vector3(dir * 2.2f * t, 2.6f * t - 5f * t * t, 0);
-                tr.localScale = s0 * (1f - 0.5f * t);
-                tr.Rotate(0, 0, dir * -500 * Time.deltaTime);
-                sr.color = new Color(1, 1, 1, 1 - t * t);
-            }, false);
-            sr.enabled = false;
+            if (o.kind == ObjKind.Knot) { PHEfekt.Pirilti(p0, 8, new Color(1f, 0.85f, 0.5f)); yield return PHAnim.Run(0.4f, k => { if (t == null) return; t.localScale = s0 * (1f - k); t.position = p0 + Vector3.up * k * .8f; t.Rotate(0, 900 * Time.deltaTime, 0); }, false); if (t) t.gameObject.SetActive(false); yield break; }
+            float yon = p0.x < 0 ? -1 : 1; if (o.kind == ObjKind.Stone) { PHEfekt.Toz(p0, 6, new Color(.62f, .53f, .42f, .8f), .3f, 1.6f); PHAudio.Play("sfx_pat", .35f, .1f, 1.3f); }
+            yield return PHAnim.Run(0.75f, k => { if (t == null) return; float s = k * .75f; t.position = new Vector3(p0.x + yon * 7.5f * s, Mathf.Max(.05f, p0.y + 7.4f * s - 11.5f * s * s), p0.z + 1.2f * s); t.Rotate(new Vector3(300, 200, yon * -420) * Time.deltaTime); if (k > .8f) t.localScale = s0 * (1 - (k - .8f) * 5); }, false); if (t) t.gameObject.SetActive(false);
         }
-
         void GumHit(CarpetObj o)
         {
-            if (!objSR.TryGetValue(o, out var sr) || sr == null) return;
-            PHAudio.Gum();
-            PlaceObj(o, sr);
-            Run(PHAnim.Punch(sr.transform, 0.2f, 0.2f));
-            Crumbs(sr.transform.position, o.variant == 0 ? new Color(0.55f, 0.8f, 0.5f) : new Color(0.95f, 0.65f, 0.75f), 6);
+            if (!objT.TryGetValue(o, out var t) || t == null) return; PHAudio.Gum(); t.localScale = Vector3.one * .78f; Run(PHAnim.Punch(t, 0.25f, 0.25f)); PHEfekt.Toz(t.position + Vector3.up * .1f, 6, o.variant == 0 ? new Color(0.45f, 0.75f, 0.35f) : new Color(0.95f, 0.5f, 0.66f), .2f, 1.5f);
         }
 
         // ---------------- giris ----------------
-        bool stroking, strokeOnCarpet, strokeMoved;
-        Vector2 lastCell, downCell; float downT, strokeLen;
-        Vector3 toolWorld, cursorPos;
-        float cursorA, wobT, effAcc;
-        int wrongShown;
-        float wrongCooldown;
-        public Func<Vector2, bool> TapFilter;           // ogretici: belirli bolgeye izin (dunya koordinati)
+        bool stroking, strokeOnCarpet, strokeMoved, oto, finalde, aletTut, aletCalis; Vector2 lastCell, downCell; float downT, strokeLen, kalkan, spotT, efT, izMes; Vector3 toolWorld; int wrongShown; float wrongCooldown; public Func<Vector2, bool> TapFilter;           // ogretici: belirli bolgeye izin
+        static bool Dokunmatik(Pointer p) => p is Touchscreen;
 
         void Update()
         {
-            if (C == null) return;
-            float dt = Time.deltaTime;
-            // son %5: kalan kirli yerler hafifce parildar (oyuncu kucuk noktalari aramak zorunda kalmasin)
-            spotT += dt;
-            if (spotT > 1.4f && !Won && !InputLocked)
+            if (C == null || evde) return; float dt = Time.deltaTime; spotT += dt;
+            if (spotT > 1.4f && !Won && !InputLocked && acik) { spotT = 0f; if (C.CleanFrac * 100f >= C.Def.cleanPct - 5f) SpotRemaining(); }
+            var p = Pointer.current; bool canPlay = !InputLocked && !Won && acik && p != null;
+            if (!oto && !finalde)
             {
-                spotT = 0f;
-                if (C.CleanFrac * 100f >= C.Def.cleanPct - 5f) SpotRemaining();
-            }
-            bool working = false; float removedNow = 0;
-            var p = Pointer.current;
-            bool canPlay = !InputLocked && !Won && p != null;
-            if (canPlay)
-            {
-                bool pressed = p.press.isPressed;
-                Vector2 sp = p.position.ReadValue();
-                Vector3 w = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, 10f)); w.z = 0;
-                if (pressed && !stroking && p.press.wasPressedThisFrame)
+                aletTut = aletCalis = false;
+                if (canPlay)
                 {
-                    bool overUI = OverUI(sp);
-                    bool inArea = CarpetRect.Contains(new Vector2(w.x, w.y)) || Expand(CarpetRect, 0.6f).Contains(new Vector2(w.x, w.y));
-                    if (!overUI && inArea && (TapFilter == null || TapFilter(w)))
+                    bool pressed = p.press.isPressed; Vector2 sp = p.position.ReadValue(); Vector3 w = dunya.Zemin(sp);
+                    if (pressed && !stroking && p.press.wasPressedThisFrame)
                     {
-                        stroking = true; strokeMoved = false; strokeLen = 0;
-                        downCell = lastCell = WorldToCell(w); downT = PHTime.T;
-                        strokeOnCarpet = false;
-                        HideHint();
+                        bool inArea = Mathf.Abs(w.x) < HW / 2 + .45f && Mathf.Abs(w.z) < HL / 2 + .55f;
+                        if (!OverUI(sp) && inArea && (TapFilter == null || TapFilter(w))) { stroking = true; strokeMoved = false; strokeLen = 0; izMes = 9; downCell = lastCell = WorldToCell(w); downT = PHTime.T; strokeOnCarpet = false; HideHint(); }
                     }
+                    if (stroking && pressed)
+                    {
+                        Vector2 cell = WorldToCell(w); if ((cell - downCell).magnitude > 0.45f) strokeMoved = true; if (!PHRules.TapTool(CurrentTool) && !BombArmed && strokeMoved) kalkan += StrokeSegment(lastCell, cell);
+                        lastCell = cell; toolWorld = w + new Vector3(0, 0, Dokunmatik(p) ? .22f : 0); aletTut = true; aletCalis = strokeMoved && !PHRules.TapTool(CurrentTool) && !BombArmed;
+                    }
+                    if (stroking && !pressed) EndStroke();
                 }
-                if (stroking && pressed)
-                {
-                    Vector2 cell = WorldToCell(w);
-                    if ((cell - downCell).magnitude > 0.45f) strokeMoved = true;
-                    if (!PHRules.TapTool(CurrentTool) && !BombArmed && strokeMoved)
-                        removedNow += StrokeSegment(lastCell, cell);
-                    lastCell = cell;
-                    toolWorld = w + (p is Touchscreen ? new Vector3(0, 0.7f, 0) : Vector3.zero);
-                    working = strokeMoved && !PHRules.TapTool(CurrentTool) && !BombArmed;
-                }
-                if (stroking && !pressed) EndStroke();
+                else if (stroking) EndStroke();
             }
-            else if (stroking) EndStroke();
-
-            UpdateCursor(working, dt);
-            if (working) Effects(toolWorld, removedNow, dt);
-            PHAudio.Scrub(CurrentTool, working ? Mathf.Clamp01(removedNow / 60f + 0.15f) : 0f);
-            RedrawDirt(false);
-            if (tearsDirtyT >= 0) { tearsDirtyT = -1; BuildTears(); }
+            float rem = kalkan; kalkan = 0; if (!finalde) { bool super = SuperStrokes > 0; alet.Guncelle(PHAletG.Ad(CurrentTool, super, BombArmed), toolWorld, aletTut, aletCalis, dt); hali.Bas(alet.Yer, .85f, aletCalis && CurrentTool != Tool.Hose && CurrentTool != Tool.Spray ? 1 : 0); if (aletCalis) Effects(alet.Yer, rem, dt); PHAudio.Scrub(super ? Tool.Brush : CurrentTool, aletCalis ? Mathf.Clamp01(alet.Hiz.magnitude / 14f) : 0f, Mathf.Clamp01(rem / 60f)); }
+            pamuk.Bak = aletTut || finalde ? alet.Yer : (Vector3?)null; hali.Kir(C, dt, false); if (tearsDirtyT >= 0) { tearsDirtyT = -1; BuildTears(); } oto = false;
         }
 
         // basilan nokta bir arayuz ogesinin ustunde mi (dugme, panel): EventSystem guncellemesinin sirasina bagli kalmadan
         static readonly List<RaycastResult> rayHits = new List<RaycastResult>();
-        static bool OverUI(Vector2 sp)
-        {
-            var es = EventSystem.current;
-            if (es == null) return false;
-            var ped = new PointerEventData(es) { position = sp };
-            rayHits.Clear();
-            es.RaycastAll(ped, rayHits);
-            return rayHits.Count > 0;
-        }
-
-        static Rect Expand(Rect r, float m) => new Rect(r.x - m, r.y - m, r.width + 2 * m, r.height + 2 * m);
+        static bool OverUI(Vector2 sp) { var es = EventSystem.current; if (es == null) return false; var ped = new PointerEventData(es) { position = sp }; rayHits.Clear(); es.RaycastAll(ped, rayHits); return rayHits.Count > 0; }
 
         float StrokeSegment(Vector2 a, Vector2 b)
         {
@@ -641,7 +230,7 @@ namespace PirilHali
                 float segCost = len / n * PHRules.Cost(CurrentTool) * (super ? 0.5f : 1f);
                 C.Water = Mathf.Max(0, C.Water - segCost);
                 onLen += len / n;
-                removed += C.Stamp(super ? Tool.Brush : CurrentTool, c.x, c.y, super);
+                float r1 = C.Stamp(super ? Tool.Brush : CurrentTool, c.x, c.y, super); removed += r1; izMes += len / n * CellW; if (izMes > .20f) { izMes = 0; Iz(CellToWorld(c.x, c.y), b - a, r1, super); }
             }
             if (onLen > 0) { strokeOnCarpet = true; strokeLen += onLen; }
             if (SewnCount() != tearsBefore) tearsDirtyT = 0;
@@ -652,6 +241,21 @@ namespace PirilHali
         }
 
         int SewnCount() { int k = 0; foreach (var t in C.tears) foreach (var s in t.sewn) if (s) k++; return k; }
+
+        // her damganin gorunen izi: kopuk, su, kirlilik ve havin yatma yonu
+        void Iz(Vector3 w, Vector2 d, float r1, bool super)
+        {
+            var yon = new Vector3(d.x, 0, d.y); float g = Mathf.Clamp01(r1 / 90f); float kir = C.lastRemovedLayer switch { (int)Lay.Mud => .95f, (int)Lay.Coffee => .75f, (int)Lay.Stubborn => .5f, (int)Lay.Mold => .5f, (int)Lay.Dust => .50f, _ => .12f };
+            switch (super ? Tool.Brush : CurrentTool)
+            {
+                case Tool.Brush: hali.Damga(w, super ? 1.25f : .78f, (super ? .34f : .085f) + g * .42f, .09f + g * .06f, kir * g, .18f + .4f * g); hali.Yon(w, super ? 1.15f : .72f, yon, 1); break;
+                case Tool.Hose: hali.Damga(w, .95f, -.80f, .55f, kir * g * .8f, .5f); break;
+                case Tool.Spray: hali.Damga(w, .62f, .15f + g * .14f, .06f, 0, .4f); break;
+                case Tool.Roller: hali.Yon(w, .78f, yon, .85f); hali.Damga(w, .7f, -.25f, 0, 0, 0); break;
+                case Tool.Steam: hali.Damga(w, .72f, -.14f, .07f, 0, .2f); hali.Yon(w, .7f, yon, .7f); break;
+                case Tool.Comb: hali.Yon(w, .7f, yon, 1); break;
+            }
+        }
 
         void EndStroke()
         {
@@ -754,29 +358,33 @@ namespace PirilHali
             Run(WinRoutine());
         }
 
+        // hedef tamam: kopuk cosar -> hortumla durulama (parmagini basan kendi durular) -> gunes seridi -> hali sarilir, duvardaki ipe asilir
+        bool atla; IEnumerator Bekle(float s) { for (float t = 0; t < s && !atla; t += Time.deltaTime) { var p = Pointer.current; if (p != null && p.press.wasPressedThisFrame) atla = true; yield return null; } }
         IEnumerator WinRoutine()
         {
-            InputLocked = true;
-            stroking = false;
-            yield return new WaitForSeconds(0.25f);
-            // kalan ince kir parildayarak kalkar
-            float[][] start = new float[(int)Lay.Count][];
-            for (int l = 0; l < (int)Lay.Count; l++) start[l] = (float[])C.lay[l].Clone();
-            PHAudio.Play("sfx_bubble", 0.7f, 0.1f);
-            yield return PHAnim.Run(0.6f, t =>
-            {
-                for (int l = 0; l < (int)Lay.Count; l++) for (int i = 0; i < start[l].Length; i++) C.lay[l][i] = start[l][i] * (1 - t);
-                C.anyDirty = true; C.dirtyX0 = 0; C.dirtyY0 = 0; C.dirtyX1 = Carpet.GW - 1; C.dirtyY1 = Carpet.GH - 1;
-            }, false);
+            InputLocked = true; stroking = false; atla = false; HideHint(); WashDone?.Invoke(); bool az = PHSave.reduceMotion || PHDebugTour.ShotDir != null; yield return new WaitForSeconds(0.12f);
+            float[][] start = new float[(int)Lay.Count][]; for (int l = 0; l < (int)Lay.Count; l++) start[l] = (float[])C.lay[l].Clone(); PHAudio.Play("sfx_kopur", 0.9f, 0.04f); PHHaptics.Play(PHHaptics.Kind.Medium); Vector3 son = alet.Yer; son.x = Mathf.Clamp(son.x, -3.5f, 3.5f); son.z = Mathf.Clamp(son.z, -5, 5);
+            // kopuk son noktadan halka halka yayilir
+            var kare = new List<Vector3>(); for (int j = 0; j < 9; j++) for (int i = 0; i < 6; i++) kare.Add(new Vector3((i + .5f) / 6 * HW - HW / 2 + UnityEngine.Random.Range(-.25f, .25f), Ust, (j + .5f) / 9 * HL - HL / 2 + UnityEngine.Random.Range(-.25f, .25f))); kare.Sort((x, y) => (x - son).sqrMagnitude.CompareTo((y - son).sqrMagnitude)); int kk = 0; hali.KopukErime = .01f;
+            yield return PHAnim.Run(az ? .1f : 0.46f, t => { for (int l = 0; l < (int)Lay.Count; l++) for (int i = 0; i < start[l].Length; i++) C.lay[l][i] = start[l][i] * (1 - t); while (kk < kare.Count && kk <= t * kare.Count) { var q = kare[kk++]; hali.Damga(q, 1.15f, UnityEngine.Random.Range(.55f, .95f), .25f, .10f, .5f); if (kk % 2 == 0) PHEfekt.KopukPuf(q, 2, .5f, .26f, 1.2f); if (kk % 3 == 0) PHEfekt.Balon(q, 2, .6f, .30f); } }, false);
             Array.Clear(C.wet, 0, C.wet.Length); Array.Clear(C.foam, 0, C.foam.Length);
-            RedrawDirt(true);
-            var r = CarpetRect;
-            for (int k = 0; k < 26; k++)
-                Spark(new Vector3(UnityEngine.Random.Range(r.xMin, r.xMax), UnityEngine.Random.Range(r.yMin, r.yMax), 0), new Color(1f, 0.92f, 0.6f), 2);
-            PHAudio.Meow();
-            PHHaptics.Play(PHHaptics.Kind.Success);
-            yield return new WaitForSeconds(0.75f);
-            LevelWon?.Invoke();
+            if (!az) { yield return new WaitForSeconds(.12f); yield return Durula(); }
+            hali.KopukErime = 2.2f; hali.SuKuruma = .10f; alet.Goster(false); StartCoroutine(hali.Parla(.75f)); PHAudio.Play("sfx_parla", .9f, 0); PHHaptics.Play(PHHaptics.Kind.Success); pamuk.Zipla(2); for (int k = 0; k < 22; k++) PHEfekt.Pirilti(Nokta(UnityEngine.Random.value, UnityEngine.Random.value), 2, new Color(1f, 0.95f, 0.72f), .5f, .5f); yield return Bekle(.30f); PHAudio.Meow(); yield return Bekle(az ? .1f : .55f);
+            // ipe
+            finalde = false; dunya.Git(PHDunya.Bakis.Duvar, az || atla ? .25f : 1.0f); StartCoroutine(hali.Sar(az || atla ? .12f : .50f)); nesneKok.gameObject.SetActive(false); yield return Bekle(az ? .1f : .46f); pamuk.Otur(new Vector3(2.95f, 0, 6.7f), 16, 1.05f); pamuk.Bak = new Vector3(0, 4.5f, 7.6f); StartCoroutine(hali.As(az ? .05f : .60f)); yield return Bekle(az ? .1f : .62f);
+            PHEfekt.Pirilti(new Vector3(0, 4.4f, 7.2f), 16, new Color(1f, 0.95f, 0.72f), 2.4f, .5f); evde = true; LevelWon?.Invoke();
+        }
+        IEnumerator Durula()
+        {
+            finalde = true; float sure = LevelNumber > 40 ? 1.55f : 1.95f, t = 0, ses = 0, el = 0; alet.Birak(new Vector3(-3.4f, 0, 5.2f)); Vector3 h = new Vector3(-3.4f, Ust, 5.2f), son = h;
+            while (t < sure)
+            {
+                float dt = Mathf.Min(Time.deltaTime, .05f); var p = Pointer.current; bool bas = p != null && p.press.isPressed; if (bas) { var w = dunya.Zemin(p.position.ReadValue()); if (Mathf.Abs(w.x) < 4.6f && Mathf.Abs(w.z) < 6.2f) { h = w; el += dt; if (el < 1.4f) t -= dt * .55f; } }
+                else { float k = Mathf.Clamp01(t / sure); h = new Vector3(Mathf.Sin(k * Mathf.PI * 6.5f - 1.2f) * 3.3f, Ust, Mathf.Lerp(5.1f, -5.2f, k)); }
+                t += dt; alet.Guncelle("hortum", h, true, true, dt); var y = alet.Yer; int n = Mathf.Clamp(Mathf.CeilToInt((y - son).magnitude / .45f), 1, 8); for (int i = 1; i <= n; i++) hali.Damga(Vector3.Lerp(son, y, i / (float)n), 1.75f, -.93f, .8f, .08f, .5f); son = y; efT += dt; if (efT > .03f) { efT = 0; PHEfekt.Damla(y, 3, new Color(.92f, .98f, 1, .95f), .25f, 2.9f, .15f); PHEfekt.KopukPuf(y, 1, .7f, .24f, 2.4f); if (UnityEngine.Random.value < .3f) PHEfekt.Balon(y, 1, .7f, .3f); }
+                ses -= dt; if (ses <= 0) { ses = .42f; PHAudio.Play("sfx_hortum", .75f, .05f); PHHaptics.Play(PHHaptics.Kind.Light); } pamuk.Bak = y; yield return null;
+            }
+            for (int j = 0; j < 9; j++) for (int i = 0; i < 6; i++) hali.Damga(new Vector3((i + .5f) / 6 * HW - HW / 2, Ust, (j + .5f) / 9 * HL - HL / 2), 1.3f, -.6f, .05f, 0, .3f); alet.Guncelle("hortum", h, true, false, .016f); if ((alet.Yer - new Vector3(3.3f, 0, 7)).magnitude < 4) pamuk.Silkelen();
         }
 
         // ---------------- guclendiriciler ----------------
@@ -807,14 +415,8 @@ namespace PirilHali
 
         void UseBombAt(Vector2 cell)
         {
-            C.Bomb(cell.x, cell.y);
-            var w = CellToWorld(cell.x, cell.y);
-            PHAudio.Play("sfx_steam", 1f, 0f, 0.8f);
-            PHHaptics.Play(PHHaptics.Kind.Medium);
-            for (int k = 0; k < 18; k++) PHFx.I.SteamPuff(w + (Vector3)UnityEngine.Random.insideUnitCircle * CellW * 4f, CellW * 3f, 2, 1.4f);
-            Spark(w, Color.white, 16);
-            Changed?.Invoke();
-            CheckWin();
+            C.Bomb(cell.x, cell.y); var w = CellToWorld(cell.x, cell.y); PHAudio.Play("sfx_bomba", 1f, 0.03f); PHHaptics.Play(PHHaptics.Kind.Medium); dunya.Sars(.14f, .3f); PHEfekt.Halka(w + Vector3.up * .1f, .6f, 4.6f, .55f, new Color(1, 1, 1, .9f)); PHEfekt.KopukPuf(w, 26, .9f, .42f, 4.2f); PHEfekt.Balon(w, 14, 1.3f, .36f); PHEfekt.Buhar(w, 8, 1.0f, 1.3f);
+            for (int i = 0; i < 9; i++) { float a = i * .7f; hali.Damga(w + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (i == 0 ? 0 : 1.0f), 1.0f, .8f, .4f, .2f, .4f); } Changed?.Invoke(); CheckWin();
         }
 
         public int UseMagnet()
@@ -835,33 +437,16 @@ namespace PirilHali
         // ---------------- ipucu ----------------
         public bool ShowHint()
         {
-            if (C == null || Won) return false;
-            if (!C.Hint(out float hx, out float hy, out var tool)) return false;
-            if (Tools.Contains(tool) && tool != CurrentTool) ToolSuggested?.Invoke(tool);
-            var w = CellToWorld(hx, hy);
-            if (hintCo != null) StopCoroutine(hintCo);
-            hintCo = Run(HintRoutine(w));
-            PHSave.stHints++;
-            return true;
+            if (C == null || Won) return false; if (!C.Hint(out float hx, out float hy, out var tool)) return false; if (Tools.Contains(tool) && tool != CurrentTool) ToolSuggested?.Invoke(tool);
+            if (hintCo != null) StopCoroutine(hintCo); hintCo = Run(HintRoutine(CellToWorld(hx, hy))); PHSave.stHints++; pamuk.Mutlu(1f); return true;
         }
-
         Coroutine hintCo;
         IEnumerator HintRoutine(Vector3 w)
         {
-            hintSR.enabled = true;
-            var s = hintSR.sprite.bounds.size;
-            float k = 2.2f / Mathf.Max(s.x, s.y);
-            hintSR.transform.localScale = Vector3.one * k;
-            hintSR.transform.localRotation = Quaternion.identity;
-            for (float t = 0; t < 4f && hintSR.enabled; t += Time.deltaTime)
-            {
-                hintSR.transform.localPosition = w + new Vector3(0, 1.4f + Mathf.Abs(Mathf.Sin(t * 5f)) * 0.5f, 0);
-                hintSR.color = new Color(1, 1, 1, Mathf.Clamp01(t * 4f) * Mathf.Clamp01((4f - t) * 3f));
-                yield return null;
-            }
+            hintSR.enabled = true; var s = hintSR.sprite.bounds.size; float k = 1.7f / Mathf.Max(s.x, s.y); hintSR.transform.localScale = Vector3.one * k; float hal = 0;
+            for (float t = 0; t < 4f && hintSR.enabled; t += Time.deltaTime) { hintSR.transform.position = w + cam.transform.up * (1.0f + Mathf.Abs(Mathf.Sin(t * 5f)) * 0.45f) + Vector3.up * .6f; hintSR.transform.rotation = cam.transform.rotation; hintSR.color = new Color(1, 1, 1, Mathf.Clamp01(t * 4f) * Mathf.Clamp01((4f - t) * 3f)); hal -= Time.deltaTime; if (hal <= 0) { hal = .63f; PHEfekt.Halka(w + Vector3.up * .03f, .3f, 1.7f, .6f, new Color(1f, .86f, .35f, .9f)); } yield return null; }
             hintSR.enabled = false;
         }
-
         void HideHint() { hintSR.enabled = false; }
 
         // tanitim yonlendirmesi: mekanigin ilk ornegine ok
@@ -888,123 +473,57 @@ namespace PirilHali
             if (Tools.Contains(tool)) ToolSuggested?.Invoke(tool);
         }
 
-        // ---------------- imlec / efekt ----------------
-        void UpdateCursor(bool show, float dt)
-        {
-            cursorSR.sprite = PHArt.Icon(BombArmed ? "steambomb" : SuperStrokes > 0 ? "widebrush" : PHCarpetArt.ToolIcon(CurrentTool));
-            cursorA = Mathf.MoveTowards(cursorA, show ? 1f : 0f, dt * (show ? 10f : 4f));
-            cursorSR.color = new Color(1, 1, 1, cursorA);
-            if (cursorA <= 0f) { cursorPos = toolWorld; return; }
-            var prev = cursorPos;
-            cursorPos = Vector3.Lerp(cursorPos, toolWorld, 1f - Mathf.Exp(-dt * 30f));
-            var vel = (cursorPos - prev) / Mathf.Max(dt, 0.001f);
-            float moving = Mathf.Clamp01(vel.magnitude / 6f);
-            wobT += dt * (8f + 18f * moving);
-            float rot = Mathf.Sin(wobT) * 8f * moving + Mathf.Clamp(-vel.x * 2f, -16f, 16f);
-            var s = cursorSR.sprite.bounds.size;
-            float size = CellW * PHRules.Radius(CurrentTool) * (SuperStrokes > 0 ? 3.2f : 2.4f);
-            cursorSR.transform.localScale = Vector3.one * (size / Mathf.Max(s.x, s.y));
-            cursorSR.transform.localPosition = cursorPos + new Vector3(0, size * 0.25f, 0);
-            cursorSR.transform.localRotation = Quaternion.Euler(0, 0, rot);
-        }
-
+        // ---------------- efekt ----------------
         void Effects(Vector3 at, float removed, float dt)
         {
-            if (PHFx.I == null) return;
-            effAcc += dt;
-            float spread = CellW * PHRules.Radius(CurrentTool);
-            int lay = C.lastRemovedLayer;
-            if (removed > 0.5f && effAcc > 0.05f)
-            {
-                effAcc = 0;
-                Color c = lay switch
+            efT += dt; if (efT < .045f) return; efT = 0; float g = Mathf.Clamp01(removed / 45f), hz = Mathf.Clamp01(alet.Hiz.magnitude / 10f); int lay = C.lastRemovedLayer; at.y = Ust;
+            if (removed > .5f)
+                switch (lay)
                 {
-                    (int)Lay.Mud => new Color(0.15f, 0.30f, 0.38f),
-                    (int)Lay.Coffee => new Color(0.16f, 0.42f, 0.50f),
-                    (int)Lay.Hair => new Color(hairCol.r / 255f, hairCol.g / 255f, hairCol.b / 255f),
-                    (int)Lay.Mold => new Color(0.45f, 0.55f, 0.3f),
-                    (int)Lay.Paint => new Color(paintCol.r / 255f, paintCol.g / 255f, paintCol.b / 255f),
-                    (int)Lay.Stubborn => new Color(0.5f, 0.15f, 0.2f),
-                    _ => new Color(0.62f, 0.78f, 0.82f),
-                };
-                Crumbs(at, c, 2);
-            }
-            switch (CurrentTool)
+                    case (int)Lay.Mud: PHEfekt.Damla(at, 2, new Color(.40f, .25f, .13f, 1), .45f, 1.9f, .16f); break;
+                    case (int)Lay.Coffee: PHEfekt.Damla(at, 1, new Color(.36f, .20f, .10f, .9f), .4f, 1.5f, .12f); break;
+                    case (int)Lay.Hair: PHEfekt.Kil(at, 1, hairCol); break;
+                    case (int)Lay.Mold: PHEfekt.Toz(at, 1, new Color(.42f, .52f, .28f, .9f), .4f); break;
+                    case (int)Lay.Paint: PHEfekt.Damla(at, 2, paintCol, .4f, 1.6f, .14f); break;
+                    case (int)Lay.Stubborn: PHEfekt.Damla(at, 1, new Color(.45f, .08f, .14f, .95f), .4f, 1.4f, .12f); break;
+                    default: PHEfekt.Toz(at, 1, new Color(.66f, .56f, .43f, .75f), .5f); break;
+                }
+            switch (SuperStrokes > 0 ? Tool.Brush : CurrentTool)
             {
-                case Tool.Hose: if (UnityEngine.Random.value < 0.7f) PHFx.I.Splash(at + (Vector3)UnityEngine.Random.insideUnitCircle * spread * 0.4f, new Color(0.7f, 0.85f, 1f), 2, 2.4f); break;
-                case Tool.Spray: if (UnityEngine.Random.value < 0.4f) PHFx.I.Bubbles(at, spread, Color.white, 1); break;
-                case Tool.Steam: if (UnityEngine.Random.value < 0.35f) PHFx.I.SteamPuff(at, spread, 1, 0.9f); break;
+                case Tool.Brush: if (UnityEngine.Random.value < .25f + .5f * hz) PHEfekt.KopukPuf(at, 1, .55f, .17f + .10f * g, 1.3f); if (UnityEngine.Random.value < .10f + .14f * hz) PHEfekt.Balon(at, 1, .6f, .24f); break;
+                case Tool.Hose: PHEfekt.Damla(at, 2, new Color(.92f, .98f, 1, .95f), .2f, 2.4f, .14f); if (UnityEngine.Random.value < .3f) PHEfekt.Halka(at + Vector3.up * .02f, .2f, 1.4f, .4f, new Color(1, 1, 1, .5f)); break;
+                case Tool.Spray: PHEfekt.Hava(at + new Vector3(PHEfekt.R(-.1f, .1f), .75f, -.55f), new Vector3(PHEfekt.R(-.5f, .5f), -1.4f, 1.3f), PHEfekt.Goz.Buhar, .22f, .75f, .34f, new Color(1, 1, 1, .6f)); if (UnityEngine.Random.value < .35f) PHEfekt.Balon(at, 1, .4f, .20f); break;
+                case Tool.Steam: PHEfekt.Buhar(at, 1, .5f, .8f); break;
             }
         }
 
-        void Crumbs(Vector3 at, Color c, int n)
-        {
-            if (PHFx.I == null) return;
-            for (int k = 0; k < n; k++) PHFx.I.Splash(at + (Vector3)UnityEngine.Random.insideUnitCircle * CellW, c, 1, 2.2f);
-        }
-
-        float spotT;
-        readonly System.Collections.Generic.List<int> spotCells = new System.Collections.Generic.List<int>();
+        readonly List<int> spotCells = new List<int>();
         void SpotRemaining()
         {
-            spotCells.Clear();
-            for (int i = 0; i < Carpet.GW * Carpet.GH; i++)
-            {
-                float sum = 0;
-                for (int l = 0; l < C.lay.Length; l++) sum += C.lay[l][i];
-                if (sum > 6f) spotCells.Add(i);
-            }
-            int n = Mathf.Min(5, spotCells.Count);
-            for (int k = 0; k < n; k++)
-            {
-                int i = spotCells[UnityEngine.Random.Range(0, spotCells.Count)];
-                Spark(CellToWorld(i % Carpet.GW + 0.5f, i / Carpet.GW + 0.5f), new Color(0.65f, 0.95f, 1f), 3);
-            }
+            spotCells.Clear(); for (int i = 0; i < Carpet.GW * Carpet.GH; i++) { float sum = 0; for (int l = 0; l < C.lay.Length; l++) sum += C.lay[l][i]; if (sum > 6f) spotCells.Add(i); }
+            int n = Mathf.Min(5, spotCells.Count); for (int k = 0; k < n; k++) { int i = spotCells[UnityEngine.Random.Range(0, spotCells.Count)]; PHEfekt.Pirilti(CellToWorld(i % Carpet.GW + 0.5f, i / Carpet.GW + 0.5f), 3, new Color(0.65f, 0.95f, 1f), .3f); }
         }
-
-        void Spark(Vector3 at, Color c, int n) { if (PHFx.I != null) PHFx.I.Sparkles(at, c, n, 1.2f); }
 
         // ---------------- otomatik oynama (video / test) ----------------
         public IEnumerator VideoPlay(int maxStrokes, float gap) => AutoPlay(maxStrokes, gap, 0.38f);
         public void DebugAutoSolve() { Run(AutoSolveCo()); }
         IEnumerator AutoSolveCo() => AutoPlay(400, 0.05f, 0.3f);
-
         IEnumerator AutoPlay(int maxStrokes, float gap, float strokeTime)
         {
+            while (!acik) yield return null;
             for (int s = 0; s < maxStrokes && !Won && C.Water > 0; s++)
             {
-                if (!C.Hint(out float hx, out float hy, out var tool)) break;
-                if (Tools.Contains(tool) && tool != CurrentTool) { SetTool(tool); yield return new WaitForSeconds(gap * 2f); }
-                if (PHRules.TapTool(tool) || IsTapTarget(hx, hy))
-                {
-                    toolWorld = CellToWorld(hx, hy); cursorA = 1f; cursorPos = toolWorld;
-                    DoTap(new Vector2(hx, hy));
-                    yield return new WaitForSeconds(gap + 0.15f);
-                    continue;
-                }
+                if (!C.Hint(out float hx, out float hy, out var tool)) break; if (Tools.Contains(tool) && tool != CurrentTool) { SetTool(tool); yield return new WaitForSeconds(gap * 2f); }
+                if (PHRules.TapTool(tool) || IsTapTarget(hx, hy)) { toolWorld = CellToWorld(hx, hy); alet.Birak(toolWorld); DoTap(new Vector2(hx, hy)); yield return new WaitForSeconds(gap + 0.15f); continue; }
                 // bolgeyi yatay surterek gec
-                float r = PHRules.Radius(tool) * 1.2f;
-                Vector2 a = new Vector2(Mathf.Max(0, hx - 7f), hy), b = new Vector2(Mathf.Min(Carpet.GW, hx + 7f), hy);
+                float r = PHRules.Radius(tool) * 1.2f; Vector2 a = new Vector2(Mathf.Max(0, hx - 7f), hy), b = new Vector2(Mathf.Min(Carpet.GW, hx + 7f), hy);
                 for (int pass = 0; pass < 3 && !Won; pass++)
                 {
-                    float yy = hy + (pass - 1) * r;
-                    Vector2 from = pass % 2 == 0 ? new Vector2(a.x, yy) : new Vector2(b.x, yy), to = pass % 2 == 0 ? new Vector2(b.x, yy) : new Vector2(a.x, yy);
-                    Vector2 last = from;
-                    for (float t = 0; t < strokeTime && !Won; t += Time.deltaTime)
-                    {
-                        var c = Vector2.Lerp(from, to, t / strokeTime);
-                        toolWorld = CellToWorld(c.x, c.y);
-                        float rem = StrokeSegment(last, c);
-                        last = c;
-                        UpdateCursor(true, Time.deltaTime);
-                        Effects(toolWorld, rem, Time.deltaTime);
-                        PHAudio.Scrub(CurrentTool, 0.6f);
-                        yield return null;
-                    }
+                    float yy = hy + (pass - 1) * r; Vector2 from = pass % 2 == 0 ? new Vector2(a.x, yy) : new Vector2(b.x, yy), to = pass % 2 == 0 ? new Vector2(b.x, yy) : new Vector2(a.x, yy), last = from; izMes = 9;
+                    for (float t = 0; t < strokeTime && !Won; t += Time.deltaTime) { var c = Vector2.Lerp(from, to, t / strokeTime) + new Vector2(0, Mathf.Sin(t * 9 + s) * .5f); toolWorld = CellToWorld(c.x, c.y); kalkan += StrokeSegment(last, c); last = c; oto = aletTut = aletCalis = true; yield return null; }
                     Strokes++; C.Stroke++;
                 }
-                Changed?.Invoke();
-                yield return new WaitForSeconds(gap);
+                Changed?.Invoke(); yield return new WaitForSeconds(gap);
             }
         }
 

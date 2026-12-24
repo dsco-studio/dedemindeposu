@@ -88,7 +88,7 @@ namespace PirilHali
 
         IEnumerator Begin()
         {
-            yield return PHTime.Wait(0.8f);
+            yield return PHTime.Wait(1.3f);
             Say("tut.1");
             StartCoroutine(Ghost());
         }
@@ -103,16 +103,14 @@ namespace PirilHali
 
         IEnumerator Ghost()
         {
-            var cr = board.CarpetRect;
-            Vector3 a = cam.WorldToScreenPoint(new Vector3(cr.xMin + cr.width * 0.2f, cr.center.y, 0));
-            Vector3 b = cam.WorldToScreenPoint(new Vector3(cr.xMin + cr.width * 0.8f, cr.center.y, 0));
             float t = 0;
             while (step == 0)
             {
                 t += PHTime.Dt;
                 ghostGroup.alpha = Mathf.Min(1f, ghostGroup.alpha + PHTime.Dt * 3f);
                 float k = 0.5f - 0.5f * Mathf.Cos(t * 2.4f);
-                ghost.position = Vector3.Lerp(a, b, k);
+                Vector3 a = cam.WorldToScreenPoint(board.Nokta(.2f, .5f)), b = cam.WorldToScreenPoint(board.Nokta(.8f, .5f));   // kamera yerine otururken de dogru yer
+                ghost.position = Vector3.Lerp(new Vector3(a.x, a.y, 0), new Vector3(b.x, b.y, 0), k);
                 ghost.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.4f) * 12f);
                 yield return null;
             }

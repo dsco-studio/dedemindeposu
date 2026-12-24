@@ -9,7 +9,7 @@ namespace PirilHali
     // sagda dikey raf (gunun halisi, hediye, carsi). Sol altta musterinin siparis karti, sag altta buyuk yuvarlak "Yika".
     public class PHHome : MonoBehaviour
     {
-        RectTransform root, inner, heroRt, titleRt, playRt, coinPill, orderRt;
+        RectTransform root, inner, titleRt, playRt, coinPill, orderRt;
         Image dailyBadge, dailyGlow, colBadge, bookBadge, giftDot, washGlow;
         RectTransform weekRt; Text weekLabel, weekBadgeText; Image weekBadge;   // v2.1 dev hali
         Text dailyBadgeText, colBadgeText, bookBadgeText;
@@ -17,7 +17,6 @@ namespace PirilHali
         Image dailyCheck;
         Text playText, levelText, coinText, starText;
         CanvasGroup group;
-        RawImage yard;
         // siparis karti
         Image custImg;
         Text custName, orderTitle, orderCount, orderStep;
@@ -37,13 +36,7 @@ namespace PirilHali
         {
             group = PHUI.Group(gameObject);
 
-            // avlu (ekrani kaplar) + ust/alt okunurluk gecisi
-            yard = new GameObject("Avlu", typeof(RectTransform)).AddComponent<RawImage>();
-            yard.transform.SetParent(root, false);
-            PHUI.Stretch(yard.rectTransform);
-            yard.raycastTarget = false;
-            var spr = PHArt.Get("bg_home");
-            if (spr != null) yard.texture = spr.texture;
+            // 3.0: arkada canli 3B avlu (PHDunya.Ev); burada yalniz ust/alt okunurluk gecisi
             var shade = new GameObject("Golgelendirme", typeof(RectTransform)).AddComponent<RawImage>();
             shade.transform.SetParent(root, false);
             PHUI.Stretch(shade.rectTransform);
@@ -53,16 +46,6 @@ namespace PirilHali
             inner = PHUI.Rect(root, "Guvenli");
             PHUI.Stretch(inner);
             inner.gameObject.AddComponent<PHSafeArea>();
-
-            // Pamuk: avlunun ortasinda, havuzun kenarinda
-            var pam = PHUI.Img(inner, "Pamuk", PHArt.Get("pamuk_cheer"), Color.white);
-            pam.preserveAspect = true;
-            heroRt = pam.rectTransform;
-            PHUI.Place(heroRt, new Vector2(0.5f, 0), new Vector2(-20, 640), new Vector2(380, 380), new Vector2(0.5f, 0));
-            heroRt.gameObject.AddComponent<PHBob>().Amp = 10f;
-            var pamSh = PHUI.Img(inner, "PamukGolge", PHArt.Circle, new Color(0.02f, 0.12f, 0.16f, 0.28f));
-            PHUI.Place(pamSh.rectTransform, new Vector2(0.5f, 0), new Vector2(-20, 640), new Vector2(240, 46));
-            pamSh.transform.SetSiblingIndex(heroRt.GetSiblingIndex());
 
             // logo: sol ust, hafif egik (asili tabela gibi)
             var title = PHUI.Img(inner, "Baslik", PHArt.Get("logo_tr"), Color.white);
@@ -212,22 +195,11 @@ namespace PirilHali
             for (int y = 0; y < H; y++)
             {
                 float v = y / (H - 1f);
-                float a = Mathf.Max(Mathf.Clamp01((0.24f - v) / 0.24f) * 0.45f, Mathf.Clamp01((v - 0.78f) / 0.22f) * 0.40f);
+                float a = Mathf.Max(Mathf.Clamp01((0.20f - v) / 0.20f) * 0.30f, Mathf.Clamp01((v - 0.86f) / 0.14f) * 0.30f);
                 shadeTex.SetPixel(0, y, new Color(0.02f, 0.10f, 0.14f, a));
             }
             shadeTex.Apply();
             return shadeTex;
-        }
-
-        Vector2 lastRootSize;
-
-        void FitYard()
-        {
-            var sz = root.rect.size;
-            if (yard.texture == null || sz.x < 1f || sz.y < 1f) return;
-            lastRootSize = sz;
-            float a = sz.x / sz.y, ta = (float)yard.texture.width / yard.texture.height;
-            yard.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a);
         }
 
         void RefreshOrder()
@@ -283,7 +255,6 @@ namespace PirilHali
         void Update()
         {
             if (group.alpha < 0.05f) return;
-            if (root.rect.size != lastRootSize) FitYard();
             // Yika butonunun arkasinda su isigi nabzi
             float k = 0.35f + 0.18f * Mathf.Sin(PHTime.T * 2.0f);
             washGlow.color = new Color(0.6f, 0.95f, 1f, k);
@@ -301,7 +272,6 @@ namespace PirilHali
             gameObject.SetActive(true);
             group.blocksRaycasts = true;
             StopAllCoroutines();
-            FitYard();
             if (!animate) { group.alpha = 1; return; }
             StartCoroutine(Enter());
         }

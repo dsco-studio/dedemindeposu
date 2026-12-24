@@ -13,8 +13,17 @@ namespace PirilHali.EditorTools
         const string ArtPath = "Assets/PirilHali/Resources/Art/";
         const string AudioPath = "Assets/PirilHali/Resources/Audio/";
 
+        // 3.0: 3B sahnenin dokulari (Resources/Doku): renk dokulari sRGB, kabartma/gurultu dogrusal; doseli ve mip'li
+        void DokuAyar(TextureImporter ti)
+        {
+            string d = Path.GetFileNameWithoutExtension(assetPath); bool hali = assetPath.Contains("/Doku/Hali/"), renk = hali || d == "tas_c" || d == "parca3";
+            ti.textureType = TextureImporterType.Default; ti.sRGBTexture = renk; ti.mipmapEnabled = true; ti.alphaIsTransparency = d == "parca3"; ti.alphaSource = TextureImporterAlphaSource.FromInput; ti.npotScale = TextureImporterNPOTScale.None;
+            ti.wrapMode = hali || d == "parca3" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; ti.filterMode = FilterMode.Bilinear; ti.anisoLevel = hali || d == "tas_c" || d == "tas_n" || d == "ilmek" ? 4 : 1; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
+
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/PirilHali/Resources/Doku/")) { DokuAyar((TextureImporter)assetImporter); return; }
             if (!assetPath.StartsWith(ArtPath)) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
