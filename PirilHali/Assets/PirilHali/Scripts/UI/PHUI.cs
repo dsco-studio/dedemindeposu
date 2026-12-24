@@ -365,12 +365,12 @@ namespace PirilHali
         void Awake() { rt = (RectTransform)transform; Apply(); }
         void Update()
         {
-            if (Screen.safeArea != last || lastScreen.x != Screen.width || lastScreen.y != Screen.height) Apply();
+            if (PHKenar.Alan != last || lastScreen.x != Screen.width || lastScreen.y != Screen.height) Apply();
         }
 
         void Apply()
         {
-            var sa = Screen.safeArea;
+            var sa = PHKenar.Alan;
             last = sa;
             lastScreen = new Vector2Int(Screen.width, Screen.height);
             if (Screen.width <= 0 || Screen.height <= 0) return;
@@ -426,7 +426,7 @@ namespace PirilHali
             float w = Mathf.Clamp(text.preferredWidth + 110, 360, 980);
             card.sizeDelta = new Vector2(w, 110);
             card.sizeDelta = new Vector2(w, Mathf.Max(110, text.preferredHeight + 44));      // iki satir da kutunun icinde kalsin
-            float y1 = PHApp.I != null && !PHApp.I.HomeOpen ? -392 : -262;           // 3.0: oyunda hedef ciplerinin altinda, halinin ustunde
+            float y1 = (PHApp.I != null && !PHApp.I.HomeOpen ? -392 : -262) - ((RectTransform)transform.parent).rect.height * PHKenar.Ust;           // 3.0: oyunda hedef ciplerinin altinda, halinin ustunde
             yield return PHAnim.Run(0.25f, t =>
             {
                 g.alpha = t;

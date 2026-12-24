@@ -25,6 +25,7 @@ namespace PirilHali
                     case "oyna": a.Board.StartCoroutine(a.Board.VideoPlay(n, .12f)); break;
                     case "vitrin": a.Board.DebugShowcase(n / 100f); break;
                     case "susuz": a.Board.DebugEmptyWater(); break;
+                    case "kenar": PHKenar.DenemeUst = n / 1000f; PHKenar.DenemeAlt = p.Length > 2 ? int.Parse(p[2]) / 1000f : 0; break;
                     case "dil": PHSave.lang = s; a.OnLanguageChanged(); break;
                     case "sakin": PHSave.reduceMotion = n == 1; break;
                     case "buyuk": PHSave.big = n == 1; PHBuyuk.Yenile(); a.OnLanguageChanged(); break;

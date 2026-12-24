@@ -13,7 +13,7 @@ namespace PirilHali
         public static PHDunya I; public Camera Kam; public Light Gunes; public Transform Avlu; Transform gunesT;
         public enum Bakis { Bolum, Duvar, Ev } public Bakis Simdi { get; private set; } = Bakis.Ev;
         struct Poz { public Vector3 p; public Quaternion r; public float fov; }
-        Poz poz; Coroutine hareket; int sonW, sonH; public float Salin = 1;            // ana sayfada kameranin hafif nefesi
+        Poz poz; Coroutine hareket; int sonW, sonH; float sonUst = -1; public float Salin = 1;            // ana sayfada kameranin hafif nefesi
         static readonly int gY = Shader.PropertyToID("uGunY"), gG = Shader.PropertyToID("uGun"), gK = Shader.PropertyToID("uGok"), gYe = Shader.PropertyToID("uYer"), gZ = Shader.PropertyToID("uZaman");
 
         public static PHDunya Kur(Transform ust, Camera k) { var g = new GameObject("Dunya"); g.transform.SetParent(ust, false); I = g.AddComponent<PHDunya>(); I.Kam = k; I.Hazirla(); return I; }
@@ -84,11 +84,11 @@ namespace PirilHali
         static readonly Vector3[] evN = { new Vector3(-5.0f, 9.5f, 8.6f), new Vector3(5.0f, 9.5f, 8.6f), new Vector3(-3.4f, 0, 1.6f), new Vector3(3.4f, 0, 1.6f) };
         Poz Hesapla(Bakis b)
         {
-            float sutun = PHSutun.W / Mathf.Max(1f, Screen.width); float en = Screen.width / Mathf.Max(1f, (float)Screen.height);
+            float sutun = PHSutun.W / Mathf.Max(1f, Screen.width); float en = Screen.width / Mathf.Max(1f, (float)Screen.height), u = PHKenar.Ust; sonUst = u;     // u: centik payi; ust cubuk indigi kadar sahne de iner
             switch (b)
             {
-                case Bakis.Bolum: return Sigdir(bolumN, 62, 30.5f, new Rect(.5f - .4775f * sutun, .232f, .955f * sutun, .565f), en);
-                case Bakis.Duvar: { float o = PHSutun.Oran, ch = o > .6f ? 1920f : 1080f / o, alt = (PHWin.KartAlt + PHWin.KartBoy + 26) / ch; return Sigdir(duvarN, 13, 30, new Rect(.5f - .47f * sutun, alt, .94f * sutun, .955f - alt), en); }
+                case Bakis.Bolum: return Sigdir(bolumN, 62, 30.5f, new Rect(.5f - .4775f * sutun, .232f, .955f * sutun, .565f - Mathf.Min(.045f, u * .83f)), en);
+                case Bakis.Duvar: { float o = PHSutun.Oran, ch = o > .6f ? 1920f : 1080f / o, alt = (PHWin.KartAlt + PHWin.KartBoy + 26) / ch; return Sigdir(duvarN, 13, 30, new Rect(.5f - .47f * sutun, alt, .94f * sutun, .955f - Mathf.Max(0, u - .01f) - alt), en); }
                 default: return Sigdir(evN, 11, 34, new Rect(.5f - .56f * sutun, .20f, 1.12f * sutun, .755f), en);
             }
         }
@@ -113,7 +113,7 @@ namespace PirilHali
         float sars, sarsG; public void Sars(float guc, float sure = .22f) { if (PHSave.reduceMotion) return; sars = sure; sarsG = guc; }
         void Update()
         {
-            Shader.SetGlobalFloat(gZ, PHTime.T % 3600f); if (Screen.width != sonW || Screen.height != sonH) { sonW = Screen.width; sonH = Screen.height; if (hareket == null) { poz = Hesapla(Simdi); Uygula(poz); } }
+            Shader.SetGlobalFloat(gZ, PHTime.T % 3600f); if (Screen.width != sonW || Screen.height != sonH || PHKenar.Ust != sonUst) { sonW = Screen.width; sonH = Screen.height; if (hareket == null) { poz = Hesapla(Simdi); Uygula(poz); } }
             if (hareket != null) return; Vector3 ek = Vector3.zero;
             if (Simdi != Bakis.Bolum && !PHSave.reduceMotion) { float t = PHTime.T; ek = Kam.transform.right * Mathf.Sin(t * .31f) * .16f + Kam.transform.up * Mathf.Sin(t * .23f) * .09f; }
             if (sars > 0) { sars -= PHTime.Dt; ek += (Vector3)Random.insideUnitCircle * sarsG * Mathf.Clamp01(sars * 5); } Kam.transform.SetPositionAndRotation(poz.p + ek, poz.r);

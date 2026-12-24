@@ -142,7 +142,7 @@ namespace PirilHali
                 PHAudio.Play("sfx_star", 0.75f, 0f, 1.25f);
                 PHHaptics.Play(PHHaptics.Kind.Success);
                 // guvenli alan: centik altina insin
-                float topInset = (Screen.height - Screen.safeArea.yMax) / Mathf.Max(1f, ((RectTransform)transform).lossyScale.y);
+                float topInset = (Screen.height - PHKenar.Alan.yMax) / Mathf.Max(1f, ((RectTransform)transform).lossyScale.y);
                 float down = -110 - topInset;
                 yield return PHAnim.Run(0.4f, k => rt.anchoredPosition = new Vector2(0, Mathf.LerpUnclamped(140, down, PHAnim.OutBack(k, 1.6f))));
                 yield return PHTime.Wait(2.4f);
