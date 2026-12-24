@@ -101,6 +101,12 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+### 24 Ara 2026, 16:25 — bulut oturumu — Serkan'ın 3.0 denemesinden gelen üç düzeltme (dal `v3`)
+- **Pamuk yenilendi:** 3B kedi yerine oyunun kendi Pamuk çizimleri avluda canlanıyor (`Gor/PHPamuk.cs`, `Shader/PHKedi.shader`, `Resources/Doku/Pamuk`, `Resources/Model/pamuk_kukla.bytes`; üretim `tools/art/pamuk`). Altı poz; nefes, göz kırpma, baş ve yüz dönüşü, kulak, kol, kuyruk. Yeni görsel üretilmedi, kredi harcanmadı. Taslak resmi Serkan 16:12'de onayladı ("olsun").
+- **Kazanılan jeton:** desenli plaka yerine düz koyu hap + altın kenar (`PHPanels.RewardRow`).
+- **Açılışta resmin ters dönmesi (iPhone):** `Graphics.Blit` ekran hedefini değiştirip bırakıyordu, Unity açılış resmi o sırada ters çiziliyordu. Hedef geri konuyor (`PHHaliG.Ciz`) ve iPhone'da Unity açılışı kapatıldı (`PHSplashSetup`); sistemin açılış resmi ilk oyun karesine kadar duruyor.
+- Kartlardaki Pamuk resimleri de temiz kesimle yenilendi. Eski `pamuk_*.bytes` modelleri silindi.
+
 ### 24 Ara 2026, 10:40 — bulut oturumu — Hizalama ve üst üste binme temizliği (dal `v3`)
 - **Yeni denetim** `Systems/PHDenetim.cs` (yalnız `?tasma=1` turunda): yazının üstüne binen şekil, birbirine giren yazı, simgeye taşan yazı, ekrandan çıkan yazı → konsola `ORTU|…`, sonunda `ORTU_BITTI|adet`. Yerel araç: `node hw/tur_say.js <derleme> <çıktı.txt> <diller>`. 8 dil × 51 ekran tarandı.
 - **Düzelenler:** İspanyolca/Fransızca kazanma başlığı damgaya değiyordu; Azerice dil düğmesi iki satıra taşıyordu; "Serini kurtar" ve reklam düğmelerinde simge + yazı ortada (`PHConfirm.AdLabel`); tanıtım kartında oklar iki görselin tam arasında; Nadir halılar birbirine değmiyor; dükkân sekmeleri çerçevenin içinde; seçili aletin yazısı diğerleriyle aynı hizada; sabun ve su tası alet düğmelerinin altında kalmıyor; rozet açıklamaları üç satır olsa da başlığa değmiyor.
