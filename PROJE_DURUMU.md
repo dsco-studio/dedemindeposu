@@ -101,6 +101,10 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
+### 24 Ara 2026, 18:00 — bulut oturumu — iPhone deneme paketi (36) sayfada
+- Serkan 17:58'de `PirilHali.ipa`'yı kaydetti; paket doğrulandı (com.dsco.dedemindeposu, 3.0.0, 36, 1 cihaz, imza geçerli) ve `adhoc-hali` sürümüne kondu ("PirilHali 3.0.0 (36)"). Adres: https://dsco-studio.github.io/deneme3/
+- Telefonda bakılacak: açılışta resim ters dönüyor mu, yeni Pamuk, kazanma ekranındaki jeton yazısı. Kod değişmedi.
+
 ### 24 Ara 2026, 16:25 — bulut oturumu — Serkan'ın 3.0 denemesinden gelen üç düzeltme (dal `v3`)
 - **Pamuk yenilendi:** 3B kedi yerine oyunun kendi Pamuk çizimleri avluda canlanıyor (`Gor/PHPamuk.cs`, `Shader/PHKedi.shader`, `Resources/Doku/Pamuk`, `Resources/Model/pamuk_kukla.bytes`; üretim `tools/art/pamuk`). Altı poz; nefes, göz kırpma, baş ve yüz dönüşü, kulak, kol, kuyruk. Yeni görsel üretilmedi, kredi harcanmadı. Taslak resmi Serkan 16:12'de onayladı ("olsun").
 - **Kazanılan jeton:** desenli plaka yerine düz koyu hap + altın kenar (`PHPanels.RewardRow`).
