@@ -42,9 +42,17 @@ def bomba():
     for i in range(12): a=U(0,6.28); e=U(-.6,1.2); L.append(kure_((np.cos(a)*np.cos(e)*.46,np.sin(a)*np.cos(e)*.46,.52+np.sin(e)*.46),U(.05,.10),9,6,renk='FFFFFF',mal=DUZ,par=.5))
     return L
 # ---------- nesneler ----------
-def sakiz():
-    f=lambda p: bir(bir(elips(p,(0,0,.05),(.30,.25,.13)),elips(p,(.17,.10,.06),(.16,.15,.10)),.08),bir(elips(p,(-.18,-.06,.05),(.16,.17,.10)),elips(p,(.03,-.02,.15),(.13,.11,.09)),.06),.07); g=lambda p: np.maximum(bir(f(p),np.minimum(elips(p,(.38,-.05,.02),(.10,.05,.04)),elips(p,(-.32,.17,.02),(.09,.06,.04))),.09),-p[...,2]-.01)
-    return [govde(g,(-.55,-.45,-.03),(.55,.45,.32),.026,None,1500,DUZ,.62,renk='FFFFFF')[:3]+(lambda n:(np.ones((n,4)),np.full(n,.62),np.full(n,DUZ),np.zeros(n)))(len(govde(g,(-.55,-.45,-.03),(.55,.45,.32),.026,None,1500,DUZ,.62)[0]))]
+def sakiz():   # basilmis sakiz: yayvan dalgali kenar, ortada katlanmis topak, haliya yapisip uzayan bir iki iplik
+    q=np.random.RandomState(9)
+    def z(x,y):
+        t=np.arctan2(y,x); ro=np.hypot(x,y); Rk=.350+.062*np.sin(2*t+.7)+.050*np.sin(3*t+2.1)+.022*np.sin(5*t+1.0); k=np.clip(1-(ro/Rk)**2,0,1); h=.070*np.sqrt(k)+.022*np.exp(-((ro/Rk-.78)/.12)**2)
+        u=x*.8+y*.6; v=-x*.6+y*.8; g=np.exp(-((u+.03)**2/.034+(v-.02)**2/.013)); h=h+.150*g*(1+.24*np.sin(u*24+v*10))+.050*np.exp(-((x-.15)**2+(y+.11)**2)/.007)+.036*np.exp(-((x+.17)**2+(y+.09)**2)/.005); return np.where(ro<Rk,h,-.05-(ro-Rk))
+    f=lambda p: np.maximum((p[...,2]-z(p[...,0],p[...,1]))*.72,-p[...,2]-.012); L=[govde(f,(-.52,-.52,-.03),(.52,.52,.32),.020,None,2400,DUZ,.80,renk='FFFFFF')]
+    n=len(L[0][0]); L=[L[0][:3]+(np.ones((n,4)),np.full(n,.80),np.full(n,DUZ),np.zeros(n))]
+    for a,l,kv in ((.35,.17,.16),(2.75,.20,-.18),(4.35,.13,.10)):
+        d=np.array([np.cos(a),np.sin(a)]); yan=np.array([-d[1],d[0]])*kv; p=[(d[0]*.20,d[1]*.20,.030),(d[0]*.36+yan[0]*.25,d[1]*.36+yan[1]*.25,.030),(d[0]*(.36+l*.6)+yan[0]*.7,d[1]*(.36+l*.6)+yan[1]*.7,.020),(d[0]*(.36+l)+yan[0]*1.5,d[1]*(.36+l)+yan[1]*1.5,.016)]; uc=p[-1]
+        for t in (tup_(egri(p,12),np.array([.075,.070,.062,.052,.044,.036,.030,.026,.023,.022,.022,.022]),8,renk='FFFFFF',mal=DUZ,par=.80),kure_((uc[0],uc[1],.020),(.052,.046,.026),12,7,renk='FFFFFF',mal=DUZ,par=.80)): m=len(t[0]); L.append(t[:3]+(np.ones((m,4)),)+t[4:])
+    return L
 def tas_(t):
     q=np.random.RandomState(40+t); L=[]
     for k in range(3+t%2):
