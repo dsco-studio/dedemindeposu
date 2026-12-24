@@ -25,6 +25,11 @@ Aşağıdaki eski bölümler (DD* kodu, DDBuild, hikâye) **1.x içindir**, 2.0'
 - Diskte yer az: gereksiz derleme çıktısı ve yedek biriktirme.
 - Her değişiklikten sonra aşağıdaki "Değişiklik günlüğü"nün EN ÜSTÜNE tarih-saat, ne yapıldığı ve değişen dosyalar yazılır.
 
+### 24 Ara 2026 21:55 — Yeni açılış (D&S açılış standardı) — bulut oturumu
+- Serkan: "tüm oyunlarımızın açılışını bi standarta sokalım, mesela kedinin ve vızırın güzel". Altı oyunda aynı kural: oyunun kendi 3B dünyası + ortada büyük kahraman + altta aynı yerde amblem (merkez 540,1580; genişlik 170). Yapay zekâ avlu resmi yerine oyunun gerçek 3B avlusu: asılı dört halı, köpük içinde sevinen Pamuk, baloncuklar. Üretim `tools/art/acilis/` (OKU.txt), 0 kredi.
+- Akış (`PHApp.BootCover`): resim durur → logo üst ortada belirir (0,45 sn) → 0,5 sn → resim 0,45 sn'de solup hafif büyürken logo ana sayfadaki yerine süzülür, düğmeler o sırada gelir. Hareketi Azalt'ta yalnız solma. `PHHome.LogoDisarida/Baslik` eklendi.
+- `perde.jpg` ve `Marka/acilis_yatay.png` yeni avludan (genis.py).
+
 ## Klasör yapısı
 - `C:\Dedemin Deposu\` — dış klasör (bu dosya burada)
 - `C:\Dedemin Deposu\` — **git deposu kökü** (GitHub: `dsco-studio/dedemindeposu`, gizli). `.gitignore` gizli/, anahtarlar, Library/Temp/Logs/UserSettings, Build/ vb. dışarıda tutar.

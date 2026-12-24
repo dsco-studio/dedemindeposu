@@ -81,35 +81,38 @@ namespace PirilHali
             PHTest.Kur(); PHAkici.Kur(gameObject); if (PHDebugTour.VideoMode) StartCoroutine(PHDebugTour.VideoRun());       // v2.0: ?video=1 tanitim videosu            // v2.0 test: ?tasma=1 yazi tasmasi turu
         }
 
-        // Acilis ekraninin (Unity splash) aynisi: logolu cini zemin. Oyun ilk karede bununla baslar, sonra ana sayfaya
-        // yumusakca gecer; boylece splash bitince siyah kare ya da logosuz zemin gorunmez. (Lokum Ustasi ile ayni.)
+        // Acilis standardi (D&S oyunlarinin hepsinde ayni): sistemin acilis resmi oyunun ilk karesinde aynen durur (siyah/gri kare yok),
+        // logo ust ortada belirir; sonra resim 0,45 sn'de solup hafifce buyurken logo ana sayfadaki yerine suzulur.
         System.Collections.IEnumerator BootCover()
         {
             var tex = Resources.Load<Sprite>("Art/Acilis/acilis_tam");
             if (tex == null) yield break;
-            var rt = PHUI.Rect(canvasRt, "AcilisKapak");
-            PHUI.Stretch(rt);
-            var img = rt.gameObject.AddComponent<RawImage>();
-            img.texture = tex.texture;
-            img.raycastTarget = true;                                                // gecis bitene kadar dokunma yok
-            var grp = rt.gameObject.AddComponent<CanvasGroup>();
-            rt.SetAsLastSibling();
+            bool sakin = PHSave.reduceMotion; home.LogoDisarida = true;
+            var kok = PHUI.Rect(canvasRt, "AcilisKapak"); PHUI.Stretch(kok);
+            var kat = PHUI.Rect(kok, "Resim"); PHUI.Stretch(kat);
+            var img = kat.gameObject.AddComponent<RawImage>(); img.texture = tex.texture; img.raycastTarget = true;      // gecis bitene kadar dokunma yok
+            var grp = kat.gameObject.AddComponent<CanvasGroup>(); kok.SetAsLastSibling();
             yield return null;
-            float a = canvasRt.rect.width / Mathf.Max(1f, canvasRt.rect.height), ta = (float)tex.texture.width / tex.texture.height;
+            var R = canvasRt.rect; float a = R.width / Mathf.Max(1f, R.height), ta = (float)tex.texture.width / tex.texture.height;
             img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a);
-            // logo oyunun dilinde, gorselin ust ortasinda belirir (acilis gorselinin kendisinde yazi yok)
-            float ol = Mathf.Max(canvasRt.rect.width / 1080f, canvasRt.rect.height / 1920f);
-            var lo = PHUI.Img(rt, "Logo", PHArt.Get(PHLoc.Idx == 0 ? "logo_tr" : "logo_en"), Color.white); lo.preserveAspect = true; lo.raycastTarget = false;
-            PHUI.Place(lo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 300 * ol), new Vector2(860, 620) * ol);
-            for (float t = 0; t < 0.42f; t += PHTime.Dt) { lo.rectTransform.localScale = Vector3.one * (PHSave.reduceMotion ? 1f : Mathf.LerpUnclamped(0.5f, 1f, PHAnim.OutBack(Mathf.Clamp01(t / 0.42f), 1.6f))); yield return null; }
-            lo.rectTransform.localScale = Vector3.one;
-            yield return PHTime.Wait(0.45f);
-            for (float t = 0; t < 0.6f; t += PHTime.Dt)
+            // logo oyunun dilinde (acilis gorselinin kendisinde yazi yok)
+            var b = home.Baslik; var lo = PHUI.Img(kok, "Logo", PHArt.Get(PHLoc.Idx == 0 ? "logo_tr" : "logo_en"), Color.white); lo.preserveAspect = true; lo.raycastTarget = false;
+            float boy0 = Mathf.Min(R.width, R.height * 0.5625f) * 0.66f / b.rect.width; Vector2 yer0 = new Vector2(0, R.height * 0.33f);
+            var lr = lo.rectTransform; PHUI.Place(lr, new Vector2(0.5f, 0.5f), yer0, b.rect.size); lr.localScale = Vector3.zero;
+            yield return null;
+            Vector2 Ev() => kok.InverseTransformPoint(b.TransformPoint(b.rect.center));
+            if (sakin) { boy0 = 1; lr.localRotation = b.localRotation; yer0 = Ev(); lr.anchoredPosition = yer0; }
+            for (float t = 0; t < 0.45f; t += PHTime.Dt) { if (sakin) { lr.localScale = Vector3.one; lo.color = new Color(1, 1, 1, t / 0.45f); } else lr.localScale = Vector3.one * boy0 * Mathf.LerpUnclamped(0.55f, 1f, PHAnim.OutBack(Mathf.Clamp01(t / 0.45f), 1.6f)); yield return null; }
+            lo.color = Color.white; lr.localScale = Vector3.one * boy0;
+            yield return PHTime.Wait(0.5f);
+            if (HomeOpen) home.Show(true);                                           // dugmeler resim solarken yerlerine gelir
+            for (float t = 0; t < 0.45f; t += PHTime.Dt)
             {
-                grp.alpha = 1f - Mathf.SmoothStep(0f, 1f, t / 0.6f);
+                float u = Mathf.Clamp01(t / 0.45f), e = PHAnim.InOutCubic(u); grp.alpha = 1f - Mathf.SmoothStep(0f, 1f, u);
+                if (!sakin) { kat.localScale = Vector3.one * (1f + 0.05f * u); lr.anchoredPosition = Vector2.Lerp(yer0, Ev(), e); lr.localScale = Vector3.one * Mathf.Lerp(boy0, 1f, e); lr.localRotation = Quaternion.Slerp(Quaternion.identity, b.localRotation, e); }
                 yield return null;
             }
-            Destroy(rt.gameObject);
+            home.LogoDisarida = false; Destroy(kok.gameObject);
         }
 
         void SetupCamera()

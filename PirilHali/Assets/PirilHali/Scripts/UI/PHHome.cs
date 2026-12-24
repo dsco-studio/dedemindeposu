@@ -267,6 +267,11 @@ namespace PirilHali
 
         public bool IsOpen => gameObject.activeSelf && group.alpha > 0.01f;
 
+        // acilis: logo resmin ustunden kendi yerine suzulurken ana sayfadaki logo gizli durur (PHApp.BootCover)
+        public RectTransform Baslik => titleRt;
+        public bool LogoDisarida { get => disarida; set { disarida = value; titleRt.GetComponent<Image>().enabled = !value; } }
+        bool disarida;
+
         public void Show(bool animate)
         {
             Refresh();
@@ -286,7 +291,7 @@ namespace PirilHali
             {
                 float e = PHAnim.OutCubic(t);
                 group.alpha = Mathf.Clamp01(t * 2.2f);
-                titleRt.anchoredPosition = tp + new Vector2(-60f * (1 - e), 0);
+                if (!LogoDisarida) titleRt.anchoredPosition = tp + new Vector2(-60f * (1 - e), 0);
                 orderRt.anchoredPosition = op + new Vector2(0, -60f * (1 - PHAnim.OutBack(t)));
                 playRt.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, PHAnim.OutBack(t));
             });

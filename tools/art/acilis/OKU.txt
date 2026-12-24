@@ -1,0 +1,4 @@
+Acilis resmi (3.0, D&S acilis standardi): oyunun kendi avlusu + ortada Pamuk + altta amblem.
+model_h.py (kopuk, bulut, tepe, servi, ip, direk) -> hali_acilis.py b (sahne, 2160x3840) -> node sah.js ha.json -> son.py ham.png acilis_tam.png (parilti, baloncuk, amblem)
+Sonra ../genis.py: perde.jpg + yatay acilis. Yollar bulut calisma klasorune (/home/claude/ac3) goredir.
+STANDART: 1080x1920; amblem merkez (540,1580) genislik 170; onemli her sey y 240-1680 ve x 97-983 icinde; logo ustte %17 (oyun icinde, dile gore), kahraman ortada.
