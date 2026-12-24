@@ -18,7 +18,7 @@ namespace PirilHali.EditorTools
         {
             string d = Path.GetFileNameWithoutExtension(assetPath); bool hali = assetPath.Contains("/Doku/Hali/"), renk = hali || d == "tas_c" || d == "parca3";
             ti.textureType = TextureImporterType.Default; ti.sRGBTexture = renk; ti.mipmapEnabled = true; ti.alphaIsTransparency = d == "parca3"; ti.alphaSource = TextureImporterAlphaSource.FromInput; ti.npotScale = TextureImporterNPOTScale.None;
-            ti.wrapMode = hali || d == "parca3" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; ti.filterMode = FilterMode.Bilinear; ti.anisoLevel = hali || d == "tas_c" || d == "tas_n" || d == "ilmek" ? 4 : 1; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            ti.wrapMode = hali || d == "parca3" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; ti.filterMode = FilterMode.Bilinear; ti.anisoLevel = hali || d == "tas_c" || d == "tas_n" || d == "ilmek" ? 4 : 1; ti.maxTextureSize = 1024; ti.textureCompression = hali || d == "tas_c" ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
         }
 
         void OnPreprocessTexture()
@@ -34,7 +34,7 @@ namespace PirilHali.EditorTools
             ti.npotScale = TextureImporterNPOTScale.None;
             // buyuk arka planlar ve koleksiyon onizlemeleri sikistirilir (uygulama boyutu); geri kalan her sey kayipsiz
             string file = Path.GetFileName(assetPath);
-            bool big = file.StartsWith("bg_") || file.StartsWith("thumb_") || file.StartsWith("map_") || file.StartsWith("acilis_") || file.StartsWith("hali_") || file.StartsWith("d_") || file.StartsWith("pamuk_") || file.StartsWith("logo_");   // v2.0: harita duraklari, halilar, dukkan
+            bool big = file.StartsWith("bg_") || file.StartsWith("perde") || file.StartsWith("thumb_") || file.StartsWith("map_") || file.StartsWith("acilis_") || file.StartsWith("hali_") || file.StartsWith("d_") || file.StartsWith("pamuk_") || file.StartsWith("logo_");   // v2.0: harita duraklari, halilar, dukkan
             ti.textureCompression = big ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             ti.filterMode = FilterMode.Bilinear;
             ti.wrapMode = TextureWrapMode.Clamp;
