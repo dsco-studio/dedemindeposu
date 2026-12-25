@@ -100,6 +100,8 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 9. `Builds/Web/` (44 MB eski WebGL derlemesi) gereksizse silinebilir — kullanıcıya sorulmalı.
 
 ## Değişiklik günlüğü
+- **25 Ara 2026 19:38 (bulut, dal `v3`)** — **Google Play üretim erişimi VERİLDİ, 3.0.0 (16) üretim incelemesine gönderildi** (Serkan 19:34 "gönder"). Başvuru 25 Ara 10:23'te yapılmıştı, aynı akşam onaylandı. Kanal: Üretim, tam kullanıma sunma; ülkeler: 146 ülke + "Dünyanın Geri Kalanı", kapalı olanlar AEA (30) + Birleşik Krallık. 9 dilde ilk sürüm notu ("Pırıl Halı Google Play'de! …"). Yönetilen yayınlama kapalı: onaylanınca kendiliğinden yayına girer (genelde 7 gün içinde). İki uyarı zararsız (kod gösterme ve sembol dosyası yok). **Yayına girince:** AdMob'da Android uygulamasını mağazaya bağla, siteye Google Play düğmesi ekle, Serkan'a haber ver.
+- **25 Ara 2026 19:21 (bulut, dal `v3`)** — Android için iki küçük iyileştirme (sonraki pakete girer, 3.0.0 (16)'da yok): ilk kare de ara dokudan çıkar (renk ilk andan doğru, `PHApp.OnAcilis`), kare düzeni açık (`androidUseSwappy`, Çay ile aynı). Tip denetimi temiz.
 
 ### 25 Ara 2026, 15:45 — bulut oturumu — 3.0 mağazalara yüklendi, App Store incelemesinde
 - **"Su bitti" kartı iki kez açılıyordu:** su biterken parmak ekranda kalırsa ikinci kart çıkıyordu. Su bitince sürtme kendiliğinden biter, ikinci kart beklemez (`PHBoard.RanOutSoon`). Web 106'da ve sanal telefonda (Android 15) denendi: tek kart.
