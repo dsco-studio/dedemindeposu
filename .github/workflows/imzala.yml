@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       oyun: { description: "ucteuc | vizir | pati", required: true, type: choice, options: [ucteuc, vizir, pati] }
+      dal: { description: "ucteuc deposunda kaynak dal (bos: 1.x dali; 2.0 icin uu3-android / vz3-android)", required: false, type: string, default: "" }
 permissions: { contents: write }
 jobs:
   imzala:
@@ -17,11 +18,12 @@ jobs:
           AL: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           KP: ${{ secrets.ANDROID_KEYALIAS_PASS }}
           OYUN: ${{ inputs.oyun }}
+          OZEL: ${{ inputs.dal }}
         run: |
           set -e
           DAL=android; [ "$OYUN" = vizir ] && DAL=vizir-android
           [ "$OYUN" = pati ] && DAL=pati-android
-          true
+          case "$OZEL" in "") ;; uu3-android|vz3-android|pati-android) DAL="$OZEL" ;; *) echo "taninmayan dal"; exit 1 ;; esac
           git clone -q --depth 1 -b $DAL https://github.com/dsco-studio/ucteuc.git al && cd al && ls -la
           for p in *.aab.part-00; do [ -e "$p" ] && cat "${p%00}"* > "${p%.part-00}" && rm "${p%00}"*; done
           F=$(ls *.aab | head -1); unzip -l "$F" | grep -c "META-INF/.*\.\(RSA\|SF\|DSA\|EC\)" || true
