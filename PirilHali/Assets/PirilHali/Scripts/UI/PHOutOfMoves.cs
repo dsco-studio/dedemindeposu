@@ -15,7 +15,7 @@ namespace PirilHali
 
         public static void Show()
         {
-            var m = Spawn<PHOutOfMoves>("HamleBitti");
+            var m = Spawn<PHOutOfMoves>("HamleBitti"); m.Geri = () => PHApp.I.ShowHome();
             m.Build();
         }
 

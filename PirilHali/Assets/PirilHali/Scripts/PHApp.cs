@@ -46,13 +46,21 @@ namespace PirilHali
 #endif
         }
 
+        // acilis sureleri (cihaz gunlugunde "ACILIS|adim|sn"): yavas telefonda hangi adimin uzadigini gosterir
+        static void Sure(string adim)
+        {
+#if UNITY_ANDROID || UNITY_IOS
+            Debug.Log("ACILIS|" + adim + "|" + Time.realtimeSinceStartup.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+#endif
+        }
+
         bool hazir;          // oyun kuruldu mu (Android'de once acilis resmi cizilir)
 #if UNITY_ANDROID && !UNITY_EDITOR
         // Android: motor acilir acilmaz yalniz acilis resmi cizilir (sistemin duragan resmiyle ayni kare, bkz. PHSplashSetup.AndroidResmi), oyun ondan sonra kurulur:
         // yukleme ve ilk golgelendirici derlemesi surerken ekranda bos/siyah kare kalmaz.
         System.Collections.IEnumerator OnAcilis()
         {
-            var k = Camera.main; if (k != null) k.cullingMask = 0;
+            Sure("motor"); var k = Camera.main; if (k != null) k.cullingMask = 0;
             var spr = Resources.Load<Sprite>("Art/Acilis/acilis_tam"); GameObject g = null;
             if (spr != null)
             {
@@ -62,8 +70,8 @@ namespace PirilHali
                 float a = Screen.width / (float)Mathf.Max(1, Screen.height), ta = spr.texture.width / (float)spr.texture.height;
                 r.uvRect = a < ta ? new Rect(.5f - a / ta * .5f, 0, a / ta, 1) : new Rect(0, .5f - ta / a * .5f, 1, ta / a);
             }
-            for (int i = 0; i < 3; i++) yield return null;
-            Init();
+            float bas = Time.realtimeSinceStartup; for (int i = 0; i < 8 || Time.realtimeSinceStartup - bas < .25f; i++) yield return null;      // resim gercekten ekrana gelsin, agir isler sonra ekran kartina gitsin
+            Sure("resim"); Init(); Sure("kurulum");
             for (int i = 0; i < 6; i++) yield return null;      // oyunun kendi acilis kapagi yerine otursun
             if (g != null) Destroy(g);
         }
@@ -122,7 +130,7 @@ namespace PirilHali
             var grp = kat.gameObject.AddComponent<CanvasGroup>(); kok.SetAsLastSibling();
             void Kirp() { float a = canvasRt.rect.width / Mathf.Max(1f, canvasRt.rect.height), ta = (float)tex.texture.width / tex.texture.height; img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a); }
             int maske = cam.cullingMask; cam.cullingMask = 0;                                                               // ilk iki kare yalniz bu resim: 3B avlunun golgelendiricileri ilk kez derlenirken (Android) ekranda resim durur
-            Kirp(); yield return null; Kirp(); yield return null; Kirp(); cam.cullingMask = maske; yield return null; Kirp();            // ilk karede de dogru oranda; tuval olcegi ilk karelerde yerine oturdugu icin olculer her karede yeniden okunur
+            Kirp(); yield return null; Kirp(); yield return null; Kirp(); Sure("kapak"); cam.cullingMask = maske; yield return null; Kirp(); yield return null; Kirp(); Sure("sahne");            // ilk karede de dogru oranda; tuval olcegi ilk karelerde yerine oturdugu icin olculer her karede yeniden okunur
             // logo oyunun dilinde (acilis gorselinin kendisinde yazi yok)
             var b = home.Baslik; var lo = PHUI.Img(kok, "Logo", PHArt.Get(PHLoc.Idx == 0 ? "logo_tr" : "logo_en"), Color.white); lo.preserveAspect = true; lo.raycastTarget = false;
             var lr = lo.rectTransform; PHUI.Place(lr, new Vector2(0.5f, 0.5f), Vector2.zero, b.rect.size); lr.localScale = Vector3.zero;
@@ -146,6 +154,7 @@ namespace PirilHali
                 yield return null;
             }
             home.LogoDisarida = false; Destroy(kok.gameObject);
+            Sure("ana sayfa");
         }
 
         void SetupCamera()
@@ -327,7 +336,7 @@ namespace PirilHali
             if (modals.Length > 0)
             {
                 var top = modals[modals.Length - 1];
-                if (top.BackClosable) top.Close();
+                if (top.BackClosable) top.Close(); else if (top.Geri != null) { var g = top.Geri; top.Geri = null; top.Close(g); }
                 return;
             }
             if (!HomeOpen) { ShowHome(); return; }
@@ -491,7 +500,7 @@ namespace PirilHali
                 if (purse > 0) PHToast.Show(PHLoc2.F("purse", purse), 1.8f);
                 if (mile > 0) PHMilestone.Show(mile, withBook);
                 else withBook();
-            });
+            }, mile > 0 ? (System.Action)null : () => { Hud.Final(false); ShowHome(); PHAchievements.Check(); });
         }
 
         public static int MileBit(int n) => n == 100 ? 1 : n == 240 ? 2 : 4;

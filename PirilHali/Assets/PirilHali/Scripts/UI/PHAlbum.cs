@@ -235,7 +235,7 @@ namespace PirilHali
             var body = Body(PHAlbum.Text(i), -822, 250, 34);
             body.alignment = TextAnchor.UpperCenter;
             body.lineSpacing = 1.08f;
-            body.resizeTextForBestFit = true; body.resizeTextMinSize = 24; body.resizeTextMaxSize = 34;
+            body.resizeTextForBestFit = true; body.resizeTextMinSize = 22; body.resizeTextMaxSize = 34; body.verticalOverflow = VerticalWrapMode.Truncate;
             var pam = PHUsta.Portrait(cardBg.transform, fresh ? PHUsta.Mood.Cheer : PHUsta.Mood.Wink, 150);
             PHUI.Place(pam, new Vector2(0, 1), new Vector2(40, 0), new Vector2(150, 150));
             if (fresh) { PHAudio.Found(); PHHaptics.Play(PHHaptics.Kind.Light); }

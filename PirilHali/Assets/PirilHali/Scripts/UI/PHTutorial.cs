@@ -35,12 +35,12 @@ namespace PirilHali
         {
             // konusma balonu (alt cubugun ustunde), solda Pamuk
             bubble = PHUI.Rect(root, "Balon");
-            PHUI.Place(bubble, new Vector2(0.5f, 0), new Vector2(0, 360), new Vector2(960, 200));
+            PHUI.Place(bubble, new Vector2(0.5f, 0), new Vector2(0, 360), new Vector2(960, 226));
             var bsh = PHUI.Img(bubble, "Golge", PHArt.Shadow, new Color(0.08f, 0.03f, 0.01f, 0.45f));
-            PHUI.Place(bsh.rectTransform, new Vector2(1, 0.5f), new Vector2(-350, -10), new Vector2(760, 230));
+            PHUI.Place(bsh.rectTransform, new Vector2(1, 0.5f), new Vector2(-350, -10), new Vector2(760, 258));
             var bg = PHUI.Img(bubble, "Zemin", PHArt.Panel, Color.white);
             bg.pixelsPerUnitMultiplier = 1.8f;
-            PHUI.Place(bg.rectTransform, new Vector2(1, 0.5f), new Vector2(-350, 0), new Vector2(700, 190));
+            PHUI.Place(bg.rectTransform, new Vector2(1, 0.5f), new Vector2(-350, 0), new Vector2(700, 218));
             var tail = PHUI.Img(bubble, "Kuyruk", PHArt.Px, new Color(0.11f, 0.31f, 0.40f, 1f));
             PHUI.Place(tail.rectTransform, new Vector2(1, 0.5f), new Vector2(-700, -8), new Vector2(44, 44));
             tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
@@ -50,7 +50,7 @@ namespace PirilHali
             tailIn.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             bubbleText = PHUI.Txt(bg.transform, "", 36, PHColors.Ink, true);
             PHUI.Stretch(bubbleText.rectTransform, 40, 24, 36, 24);
-            bubbleText.resizeTextForBestFit = true; bubbleText.resizeTextMinSize = 24; bubbleText.resizeTextMaxSize = 36;
+            PHUI.Fit(bubbleText, 26);                                            // uzun dillerde balondan tasmasin
             bubbleText.lineSpacing = 0.95f;
             var pam = PHUsta.Portrait(bubble, PHUsta.Mood.Talk, 200);
             PHUI.Place(pam, new Vector2(0, 0.5f), new Vector2(112, 0), new Vector2(200, 200));
@@ -93,7 +93,7 @@ namespace PirilHali
             StartCoroutine(Ghost());
         }
 
-        void Say(string key)
+        public void Say(string key)
         {
             bubbleKey = key;
             bubbleText.text = PHLoc2.T(key);

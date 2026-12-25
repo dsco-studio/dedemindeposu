@@ -15,6 +15,8 @@ namespace PirilHali
 
         // geri tusuyla kapatilabilir mi (arka plana dokununca kapanan pencereler)
         public bool BackClosable { get; private set; }
+        // arka plana dokununca kapanmayan kartlarda Android geri tusu: kart kapanir, bu is yapilir (cogunda ana sayfa); null = geri tusu ise yaramaz
+        public Action Geri;
 
         protected void BuildBase(Vector2 size, bool dimClose)
         {
@@ -150,9 +152,9 @@ namespace PirilHali
         protected Text rewardText;
         protected RectTransform rewardIcon;
 
-        public static void Show(int level, bool hard, int baseReward, int bonus, int streak, int stars, Action onNext)
+        public static void Show(int level, bool hard, int baseReward, int bonus, int streak, int stars, Action onNext, Action geri = null)
         {
-            var m = Spawn<PHWin>("Kazandin");
+            var m = Spawn<PHWin>("Kazandin"); m.Geri = geri;
             m.Build(level, hard, baseReward, bonus, streak, stars, onNext);
         }
 
@@ -274,7 +276,7 @@ namespace PirilHali
             tailIn.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             var t = PHUI.Txt(bub.transform, text, 32, PHColors.Ink, true, TextAnchor.MiddleCenter);
             PHUI.Stretch(t.rectTransform, 28, 12, 24, 10);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 22; t.resizeTextMaxSize = 32;
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 22; t.resizeTextMaxSize = 32; t.verticalOverflow = VerticalWrapMode.Truncate;
             t.lineSpacing = 0.92f;
             var p = PHUsta.Portrait(row, mood, 124);
             PHUI.Place(p, new Vector2(0, 0.5f), new Vector2(62, 0), new Vector2(124, 124));
@@ -605,7 +607,7 @@ namespace PirilHali
     {
         public static void Show(int baseReward, int bonus, int streak, Action onNext)
         {
-            var m = Spawn<PHDailyWin>("GununCayiKazandin");
+            var m = Spawn<PHDailyWin>("GununCayiKazandin"); m.Geri = onNext;
             m.Build(baseReward, bonus, streak, onNext);
         }
 
@@ -651,7 +653,7 @@ namespace PirilHali
             PHUI.Place(sic.rectTransform, new Vector2(0, 0.5f), new Vector2(50, 8), new Vector2(50, 50));
             var stx = PHUI.Txt(sf, PHLoc.T("share.btn"), 34, PHColors.TeaDark, true, TextAnchor.MiddleLeft);
             PHUI.Place(stx.rectTransform, new Vector2(0, 0.5f), new Vector2(86, 8), new Vector2(140, 56), new Vector2(0, 0.5f));
-            stx.resizeTextForBestFit = true; stx.resizeTextMinSize = 22; stx.resizeTextMaxSize = 34;
+            stx.resizeTextForBestFit = true; stx.resizeTextMinSize = 20; stx.resizeTextMaxSize = 34; stx.verticalOverflow = VerticalWrapMode.Truncate;
             share.onClick.AddListener(() => PHApp.I.StartCoroutine(PHShare.ShareScreen(text)));
             StartCoroutine(CountUp(baseReward + bonus));
             AdDouble(-420, baseReward + bonus);
@@ -843,7 +845,7 @@ namespace PirilHali
 
         public static void Show(int kind, Action done)
         {
-            var m = Spawn<PHIntroCard>("Tanitim");
+            var m = Spawn<PHIntroCard>("Tanitim"); m.Geri = done;
             m.BuildBase(new Vector2(860, 900), false);
             m.Title(PHLoc2.T(Key(kind) + ".t"), -90, 60);
             var pam = PHUsta.Portrait(m.cardBg.transform, PHUsta.Mood.Talk, 140);
@@ -939,7 +941,7 @@ namespace PirilHali
     {
         public static void Show(LevelDef d, Action done)
         {
-            var m = Spawn<PHStoryCard>("HikayeKarti");
+            var m = Spawn<PHStoryCard>("HikayeKarti"); m.Geri = done;
             m.Build(d, done);
             PHAudio.Play("sfx_door", 0.75f, 0f);
         }
