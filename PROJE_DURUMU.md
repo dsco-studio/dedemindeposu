@@ -101,12 +101,13 @@ Halı yıkama oyunu: 10 bölüm × 25 halı (250 halı), sonra sonsuz mod. Hikâ
 
 ## Değişiklik günlüğü
 
-### 25 Ara 2026, 15:45 — bulut oturumu — 3.0 mağazalara yüklendi, App Store'a gönderilmedi
+### 25 Ara 2026, 15:45 — bulut oturumu — 3.0 mağazalara yüklendi, App Store incelemesinde
 - **"Su bitti" kartı iki kez açılıyordu:** su biterken parmak ekranda kalırsa ikinci kart çıkıyordu. Su bitince sürtme kendiliğinden biter, ikinci kart beklemez (`PHBoard.RanOutSoon`). Web 106'da ve sanal telefonda (Android 15) denendi: tek kart.
 - **Google Play:** 3.0.0 (15) kapalı teste yüklendi (15:18), mağaza sayfası 9 dilde 3.0 metin + görselleriyle yenilendi, tanıtım videosu 3.0 oldu. Üretim izni 10:23'te istendi, cevap bekleniyor; ilk herkese açık sürüm 3.0 olacak (AEA + BK hariç).
-- **App Store:** 3.0.0 taslağı hazır; iPhone 39 derlemesi bitince bağlanacak. **Serkan'ın onayı gelince `yayin.sh pirilhali gonder`.**
+- **App Store:** Serkan 16:12'de "Gönder" dedi → **3.0.0 (39) 16:20'de incelemeye gönderildi** (metin 9 dil, görsel 8 dil × iPhone/iPad, önizleme tr/en, kademeli yayın).
+- **Yayına girince yapılacaklar:** YouTube videoları "herkese açık" (5OIclnwElgE, F2YaX_HxBkc); site deposunda `sayfa30` dalı → `main` (iki oyunun 3.0 sayfası ve ana sayfa kartları hazır); bu depoda `v3` → `main`.
 - **YouTube (liste dışı, yatay 1920×1080):** tr 5OIclnwElgE, en F2YaX_HxBkc. 3.0 mağazada yayına girince "herkese açık" yapılacak. Kurgu Çay deposunda `tools/magaza3/yatay.py`.
-- **Android'de renk güvencesi:** sahne artık her zaman ara dokuya çiziliyor (`renderScale` .94, gözle ayırt edilmez). Sanal telefonun Vulkan sürücüsü, sahne doğrudan ekrana çizildiğinde bütün renkleri koyu gösteriyordu; ara dokuyla doğru çıkıyor. iPhone ve web değişmedi. (`PHAkici.Tam`) → Android 3.0.0 (16) derleniyor.
+- **Android'de renk güvencesi:** sahne artık her zaman ara dokuya çiziliyor (`renderScale` .94, gözle ayırt edilmez). Sanal telefonun Vulkan sürücüsü, sahne doğrudan ekrana çizildiğinde bütün renkleri koyu gösteriyordu; ara dokuyla doğru çıkıyor. iPhone ve web değişmedi. (`PHAkici.Tam`) → sanal telefonda renkler ilk kareden doğru; **Android 3.0.0 (16) kapalı teste yüklendi (16:21).**
 - **25 Ara 2026 13:25 (bulut, dal `v3`)** — **3.0 yayına hazırlanıyor.** Serkan 10:36 "çay ocağının da halının da 3.0'ını onaylıyorum". Sıra: Android paketi deneme telefonunda oynanır → Play kapalı teste → App Store 3.0.0 hazırlanır → **göndermeden önce son hâli Serkan'a gösterilir**. Üretim izni gelince Play'in ilk herkese açık sürümü 3.0 olacak (AEA + BK hariç).
   - **Android açılışı:** motor açılana kadar duran resim (`Marka/acilis_android.png`, `PHSplashSetup.AndroidResmi`), motor açılınca aynı resim (`PHApp.OnAcilis`, en az 8 kare ve 0,25 sn), oyun ondan sonra kurulur; Unity'nin boş açılışı kapalı. `hazir` bayrağı: oyun kurulmadan gelen duraklatma kaydı ezmez. `ACILIS|adım|sn` satırları cihaz günlüğünde süreleri gösterir.
   - **Yavaş telefon:** `PHAkici` art arda 6 kare 4 kare/sn'nin altına düşerse doğrudan en hafif görüntüye iner.
