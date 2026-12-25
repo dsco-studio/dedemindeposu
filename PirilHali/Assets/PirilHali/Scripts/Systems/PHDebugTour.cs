@@ -210,49 +210,41 @@ namespace PirilHali
 
             Debug.Log("VIDEO_BASLA"); int kare0 = Time.frameCount;
             void Isaret(string ad) => Debug.Log("VSAHNE|" + ad + "|" + ((Time.frameCount - kare0) / 30f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));   // kurgu bu saniyeleri kullanir
-            // A: kisa bolum super firca ile bastan sona (en tatmin edici sahne) + kazandin karti
-            Clean(); app.PlayLevel(3);
-            yield return new WaitForSeconds(0.5f);
-            app.Board.AddSuperStrokes(30);
-            yield return app.Board.VideoPlay(8, 0.02f);
+            // 3.0 | A: kirli hali tek S ile yikanir -> kopuk -> durulama -> ipe asilir
+            Isaret("yika"); Clean(); app.PlayLevel(3); app.Board.AddSuperStrokes(60);
+            yield return new WaitForSeconds(0.3f);
+            yield return app.Board.VideoSerpme(4.8f, 7, .06f, .94f, .04f, .96f);
             if (!app.Board.Won) app.Board.DebugWin();
             Isaret("bitti");
-            yield return new WaitForSeconds(5.4f);        // yildizlar dolsun
-            // B: sakiz kazima + rulo
-            Isaret("sakiz"); ClearModals(); yield return null; Clean(); app.PlayLevel(45);
+            yield return new WaitForSeconds(5.7f);
+            // B: camur + hortum
+            Isaret("camur"); ClearModals(); yield return null; Clean(); app.PlayLevel(12); app.Board.SetTool(Tool.Hose);
+            yield return new WaitForSeconds(0.3f);
+            yield return app.Board.VideoSerpme(3.0f, 4, .08f, .92f, .50f, .95f);
+            // C: sakiz kazima
+            Isaret("sakiz"); ClearModals(); yield return null; Clean(); app.PlayLevel(45); app.Board.DebugShowcase(0.45f); app.Board.SetTool(Tool.Scraper);
             yield return new WaitForSeconds(0.5f);
-            yield return app.Board.VideoPlay(4, 0.05f);
-            // C: kayip esyalar: yari temiz hali + miknatis
-            Isaret("hazine"); ClearModals(); yield return null; Clean(); app.PlayLevel(101);
-            app.Board.DebugShowcase(0.45f);
-            yield return new WaitForSeconds(1.0f);
+            yield return app.Board.VideoKazi(4, 0.42f);
+            yield return new WaitForSeconds(0.35f);
+            // D: kayip esyalar: yari temiz hali + miknatis
+            Isaret("hazine"); ClearModals(); yield return null; Clean(); app.PlayLevel(101); app.Board.DebugShowcase(0.45f);
+            yield return new WaitForSeconds(1.1f);
             app.Board.UseMagnet();
-            yield return new WaitForSeconds(3.0f);
-            // D: Hikayeli Hali: musteri karti + kirli hali
-            Isaret("hikaye"); ClearModals(); yield return null; Clean(); app.PlayLevel(172);
-            app.Board.DebugShowcase(0.40f); ClearModals(); PHStoryCard.Show(PHLevels.Get(172), null);
-            yield return new WaitForSeconds(2.4f);
-            Isaret("hikaye2"); ClearModals();
-            yield return new WaitForSeconds(2.0f);
-            // E: yolculuk haritasi
-            Isaret("defter"); ClearModals(); yield return null;
-            app.ShowHome();
-            yield return null;
-            ClearModals(); yield return null;
-            PHJourneyMap.Show();
-            yield return new WaitForSeconds(2.2f);
-            // F: dukkan
-            Isaret("dukkan"); ClearModals(); yield return null;
-            app.OpenCollection();
-            yield return new WaitForSeconds(2.2f);
+            yield return new WaitForSeconds(1.9f);
+            // E: Hikayeli Hali: musteri karti
+            Isaret("hikaye"); ClearModals(); yield return null; Clean(); app.PlayLevel(172); app.Board.DebugShowcase(0.40f); ClearModals(); PHStoryCard.Show(PHLevels.Get(172), null);
+            yield return new WaitForSeconds(2.5f);
+            // F: avluyu dose
+            Isaret("avlu"); ClearModals(); yield return null; Showcase(); PHSave.level = 560; PHSave.coins = 4200; PHSave.decor = 0x00DFFFFF; app.ShowHome(); yield return null; app.OpenCollection();
+            yield return new WaitForSeconds(2.3f);
             // G: ana sayfa
-            Isaret("ana"); ClearModals(); yield return null;
-            yield return new WaitForSeconds(1.8f);
+            PHSave.level = 130; app.RefreshHome(); Isaret("ana"); ClearModals(); yield return null;
+            yield return new WaitForSeconds(2.4f);
             Debug.Log("VIDEO_BITTI");
         }
 
         // magaza gorselleri icin ilerlemis oyuncu gorunumu (yalniz CI turunda; kayit tarayicida kalir)
-        static void Showcase()
+        public static void Showcase()
         {
             PHSave.level = Mathf.Max(PHSave.level, 196); PHSave.coins = 2450; PHSave.decor = 0x1FFF; PHSave.album = 0x2F7B;
             if (PHSave.stars.Length < 195) { var sb = new System.Text.StringBuilder(); for (int i = 0; i < 195; i++) sb.Append(i % 5 == 3 ? '2' : '3'); PHSave.stars = sb.ToString(); }

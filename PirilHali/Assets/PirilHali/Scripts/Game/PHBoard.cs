@@ -535,6 +535,23 @@ namespace PirilHali
             }
         }
 
+        // tanitim videosu: eldeki aletle halinin (x0..x1, y0..y1 oranlari) uzerinden yukaridan asagi S cizerek tek hamlede gecer
+        public IEnumerator VideoSerpme(float sure, int sira, float x0 = 0, float x1 = 1, float y0 = 0, float y1 = 1)
+        {
+            while (!acik) yield return null;
+            Vector2 P(float u) { float q = Mathf.Clamp01(u) * sira; int j = Mathf.Min(sira - 1, (int)q); float f = Mathf.SmoothStep(0, 1, q - j); if (j % 2 == 1) f = 1 - f; float d = (j + Mathf.Clamp01((q - j - .8f) / .2f)) / Mathf.Max(1, sira - 1); return new Vector2(Mathf.Lerp(x0, x1, f) * Carpet.GW, Mathf.Lerp(y1, y0, Mathf.Clamp01(d)) * Carpet.GH); }
+            var last = P(0); izMes = 9;
+            for (float t = 0; t < sure && !Won; t += Time.deltaTime) { var c = P(t / sure); toolWorld = CellToWorld(c.x, c.y); kalkan += StrokeSegment(last, c); last = c; oto = aletTut = aletCalis = true; yield return null; }
+            Strokes++; C.Stroke++; Changed?.Invoke();
+        }
+
+        // tanitim videosu: sakizlari sirayla kazir
+        public IEnumerator VideoKazi(int n, float ara)
+        {
+            while (!acik) yield return null; int k = 0;
+            for (int i = 0; i < C.objs.Count && k < n; i++) { var o = C.objs[i]; if (o.done || o.kind != ObjKind.Gum) continue; k++; for (int v = 0; v < 6 && !o.done; v++) { toolWorld = CellToWorld(o.x, o.y); alet.Birak(toolWorld); DoTap(new Vector2(o.x, o.y)); yield return new WaitForSeconds(ara / 3f); } yield return new WaitForSeconds(ara / 2f); }
+        }
+
         bool IsTapTarget(float x, float y)
         {
             foreach (var o in C.objs) if (!o.done && (o.kind == ObjKind.Gum || o.kind == ObjKind.Stone) && Mathf.Abs(o.x - x) < 0.01f && Mathf.Abs(o.y - y) < 0.01f) return true;

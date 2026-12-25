@@ -18,6 +18,8 @@ namespace PirilHali
                 {
                     case "temiz": PHSave.tutorialDone = 0x7FFFFFFF; PHSave.bStartWater = PHSave.bStartWide = 0; Kapat(); break;
                     case "kapat": Kapat(); break;
+                    case "vitrinkur": PHDebugTour.Showcase(); break;
+                    case "panel": Kapat(); Panel(s, p.Length > 2 ? int.Parse(p[2]) : 0); break;
                     case "seviye": PHSave.level = n; a.RefreshHome(); break;
                     case "jeton": PHSave.coins = n; a.RefreshHome(); a.Hud.Refresh(); break;
                     case "ev": Kapat(); a.ShowHome(); break;
@@ -39,6 +41,21 @@ namespace PirilHali
                 }
             }
             catch (Exception e) { Debug.Log("KOMUT_HATA|" + k + "|" + e); }
+        }
+        // magaza kareleri: pencereyi ornek icerikle acar
+        static void Panel(string ad, int n)
+        {
+            var a = PHApp.I; switch (ad)
+            {
+                case "dev": PHWeekRug.DebugSet(24, 24); PHWeekPanel.Show(); break;
+                case "avlu": PHSave.level = 560; PHSave.coins = 4200; PHSave.decor = 0x00DFFFFF; a.OpenCollection(); break;
+                case "album": PHBookPanel.Show(); break;
+                case "defter": PHJourneyMap.Show(); break;
+                case "hikaye": PHStoryCard.Show(PHLevels.Get(n), null); break;
+                case "hediye": PHSave.giftDay = 12; PHGift.Show(); break;
+                case "kazan": PHWin.Show(Mathf.Max(1, n), false, 35, 14, 6, 3, null); break;
+                default: Debug.Log("KOMUT?|panel " + ad); break;
+            }
         }
         static void Kapat() { foreach (Transform c in PHApp.I.ModalRoot) Destroy(c.gameObject); PHApp.I.Board.InputLocked = PHApp.I.HomeOpen; }
     }
