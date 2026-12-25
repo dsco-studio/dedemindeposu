@@ -348,6 +348,7 @@ namespace PirilHali
             { "story.14.b", new[] { "Pintura, cola, chicle y un roto. ¿Tirarla? ¡No, la lavamos!", "Peinture, colle, chewing-gum et une déchirure. Le jeter ? Non, on le lave !", "Vernice, colla, gomma e uno strappo. Buttarlo? No, lo laviamo!", "Tinta, cola, chiclete e um rasgo. Jogar fora? Não, a gente lava!" } },
             { "story.15.t", new[] { "La alfombra perdida del palacio", "Le tapis perdu du palais", "Il tappeto perduto del palazzo", "O tapete perdido do palácio" } },
             { "story.15.b", new[] { "Apareció cien años después. Moho, un roto, flecos: hace falta paciencia.", "Retrouvé après cent ans. Moisissure, déchirure, franges : il faut de la patience.", "Ritrovato dopo cent'anni. Muffa, strappo, frange: ci vuole pazienza.", "Encontrado após cem anos. Mofo, rasgo, franjas: é preciso paciência." } },
+            { "back.again", new[] { "Pulsa atrás otra vez para salir", "Appuie encore sur Retour pour quitter", "Premi ancora Indietro per uscire", "Toque em Voltar de novo para sair" } },
         };
     }
 }

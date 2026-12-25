@@ -346,6 +346,8 @@ T = {
 "push.b3": ["{0}. bölümdeki halı seni bekliyor.", "The rug on level {0} is waiting for you.", "Der Teppich in Level {0} wartet auf dich.", "{0}-ci bölmədəki xalça səni gözləyir."],
 "push.rug": ["Dev halının bitmesine {0} yıldız kaldı.", "{0} more stars to finish the giant rug.", "Noch {0} Sterne bis zum sauberen Riesenteppich.", "Nəhəng xalçanın bitməsinə {0} ulduz qaldı."],
 "push.order": ["{0} siparişini bekliyor: {1} halı kaldı.", "{0} is waiting: {1} rugs to go.", "{0} wartet: noch {1} Teppiche.", "{0} sifarişini gözləyir: {1} xalça qaldı."],
+# Android geri tusu ana sayfada bir kez daha sorar (kapali test geri bildirimi, 25 Ara 2026)
+"back.again": ["Çıkmak için bir kez daha bas", "Press back again to exit", "Zum Beenden nochmal Zurück", "Çıxmaq üçün bir də bas"],
 }
 
 def cs_escape(s): return s.replace('\\', '\\\\').replace('"', '\\"')
