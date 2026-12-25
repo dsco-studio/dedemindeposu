@@ -39,11 +39,39 @@ namespace PirilHali
             var go = new GameObject("PirilHali");
             DontDestroyOnLoad(go);
             I = go.AddComponent<PHApp>();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            I.StartCoroutine(I.OnAcilis());
+#else
             I.Init();
+#endif
         }
+
+        bool hazir;          // oyun kuruldu mu (Android'de once acilis resmi cizilir)
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Android: motor acilir acilmaz yalniz acilis resmi cizilir (sistemin duragan resmiyle ayni kare, bkz. PHSplashSetup.AndroidResmi), oyun ondan sonra kurulur:
+        // yukleme ve ilk golgelendirici derlemesi surerken ekranda bos/siyah kare kalmaz.
+        System.Collections.IEnumerator OnAcilis()
+        {
+            var k = Camera.main; if (k != null) k.cullingMask = 0;
+            var spr = Resources.Load<Sprite>("Art/Acilis/acilis_tam"); GameObject g = null;
+            if (spr != null)
+            {
+                g = new GameObject("OnAcilis", typeof(Canvas)); g.transform.SetParent(transform, false); var c = g.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 30000;
+                var r = new GameObject("Resim", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>(); r.transform.SetParent(g.transform, false); r.raycastTarget = false; r.texture = spr.texture;
+                var rt = r.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+                float a = Screen.width / (float)Mathf.Max(1, Screen.height), ta = spr.texture.width / (float)spr.texture.height;
+                r.uvRect = a < ta ? new Rect(.5f - a / ta * .5f, 0, a / ta, 1) : new Rect(0, .5f - ta / a * .5f, 1, ta / a);
+            }
+            for (int i = 0; i < 3; i++) yield return null;
+            Init();
+            for (int i = 0; i < 6; i++) yield return null;      // oyunun kendi acilis kapagi yerine otursun
+            if (g != null) Destroy(g);
+        }
+#endif
 
         void Init()
         {
+            hazir = true;
             Application.targetFrameRate = PHDebugTour.ShotDir != null ? 20 : 60;
             if (PHDebugTour.VideoMode) { Application.targetFrameRate = -1; Time.captureFramerate = 30; }   // v2.0 tanitim videosu: sabit 30 kare/sn, rAF ile
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -211,6 +239,7 @@ namespace PirilHali
 
         void Update()
         {
+            if (!hazir) return;
             PowerTick();
 #if UNITY_ANDROID && !UNITY_EDITOR
             // Android geri tusu: acik pencere varsa kapat, oyundaysan ana sayfa, ana sayfadaysan uygulamayi arka plana al
@@ -598,6 +627,7 @@ namespace PirilHali
 
         void OnApplicationPause(bool paused)
         {
+            if (!hazir) return;                        // kayit daha okunmadi: uzerine yazma
             AudioListener.pause = paused;              // arka planda ses tamamen durur
             if (!paused) { Wake(); return; }
             PHSave.Save();
@@ -607,6 +637,7 @@ namespace PirilHali
 
         void OnApplicationQuit()
         {
+            if (!hazir) return;
             PHSave.Save();
             PHSave.PushCloud();
             PHPush.Reschedule();
