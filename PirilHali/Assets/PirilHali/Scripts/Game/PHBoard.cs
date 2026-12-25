@@ -202,7 +202,7 @@ namespace PirilHali
                         Vector2 cell = WorldToCell(w); if ((cell - downCell).magnitude > 0.45f) strokeMoved = true; if (!PHRules.TapTool(CurrentTool) && !BombArmed && strokeMoved) kalkan += StrokeSegment(lastCell, cell);
                         lastCell = cell; toolWorld = w + new Vector3(0, 0, Dokunmatik(p) ? .22f : 0); aletTut = true; aletCalis = strokeMoved && !PHRules.TapTool(CurrentTool) && !BombArmed;
                     }
-                    if (stroking && !pressed) EndStroke();
+                    if (stroking && (!pressed || strokeMoved && !Won && C.Water <= .001f)) EndStroke();      // su bitince parmak kalkmasa da kart gelsin
                 }
                 else if (stroking) EndStroke();
             }
@@ -283,6 +283,7 @@ namespace PirilHali
             if (ranOutPending) yield break;
             ranOutPending = true;
             yield return new WaitForSeconds(0.5f);
+            while (PHApp.I.ModalCount() > 0) yield return null;      // kart acilirken surtmeye devam eden parmak kalkinca ikinci bir "su bitti" karti acilmasin
             ranOutPending = false;
             if (!Won && C.Water <= 0.001f) { PHAudio.Fail(); MovesRanOut?.Invoke(); }
         }
