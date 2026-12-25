@@ -71,10 +71,10 @@ namespace PirilHali
                 PHUI.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(52, 52));
                 var v = PHUI.Txt(tile.transform, items[i].value, 46, PHColors.Ink, true, TextAnchor.MiddleLeft);
                 PHUI.Place(v.rectTransform, new Vector2(0, 0.5f), new Vector2(96, 20), new Vector2(tw - 112, 60), new Vector2(0, 0.5f));
-                v.resizeTextForBestFit = true; v.resizeTextMinSize = 28; v.resizeTextMaxSize = 46;
+                v.resizeTextForBestFit = true; v.resizeTextMinSize = 28; v.resizeTextMaxSize = 46; v.verticalOverflow = VerticalWrapMode.Truncate;
                 var l = PHUI.Fit(PHUI.Txt(tile.transform, items[i].label, 26, PHColors.InkSoft, false, TextAnchor.MiddleLeft), 18);
                 PHUI.Place(l.rectTransform, new Vector2(0, 0.5f), new Vector2(96, -30), new Vector2(tw - 112, 44), new Vector2(0, 0.5f));
-                l.resizeTextForBestFit = true; l.resizeTextMinSize = 18; l.resizeTextMaxSize = 26;
+                l.resizeTextForBestFit = true; l.resizeTextMinSize = 18; l.resizeTextMaxSize = 26; l.verticalOverflow = VerticalWrapMode.Truncate;
                 // kutucuklar sirayla belirir
                 if (!PHSave.reduceMotion) StartCoroutine(PHAnim.Pop(tile.transform, 0.28f + i * 0.025f, 0.75f));
             }

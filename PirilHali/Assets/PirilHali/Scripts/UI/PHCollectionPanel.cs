@@ -42,7 +42,7 @@ namespace PirilHali
             var close = PHUI.RoundButton(cardBg.transform, "Kapat", "close", 92, PHColors.CreamDark, PHColors.Ink, () => Close());
             PHUI.Place((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-60, -60), new Vector2(92, 92));
             var t = Title(PHLoc2.T("shopd.title"), -54, 56);
-            PHUI.Ribbon(cardBg.transform, t, false);
+            PHUI.Ribbon(cardBg.transform, t, false, 712);      // uzun dillerde kurdelenin ucu kapat dugmesine degmesin
 
             var pill = PHUI.Img(cardBg.transform, "Jeton", PHArt.Pill, PHColors.CreamDark);
             PHUI.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(150, -165), new Vector2(200, 80));

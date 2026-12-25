@@ -109,7 +109,7 @@ namespace PirilHali
             var b = PHUI.RoundButton(inner, name, icon, d, PHColors.Cream, PHColors.TeaDark, a);
             PHUI.Place((RectTransform)b.transform, anchor, pos, new Vector2(d, d));
             label = PHUI.Txt(b.transform, "", 30, PHColors.Cream, true);
-            PHUI.Place(label.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -27), new Vector2(190, 46));
+            PHUI.Place(label.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -27), new Vector2(172, 46));      // arkasindaki koyu zemin de ekran kenarina degmesin
             PHUI.Fit(label, 18);
             var o = label.gameObject.AddComponent<Outline>();
             o.effectColor = new Color(0.03f, 0.13f, 0.18f, 0.85f);

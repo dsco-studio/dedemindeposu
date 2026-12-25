@@ -383,7 +383,7 @@ namespace PirilHali
             { "shop.y_wringer", new[] { "Antika halı sıkacağı", "Antique rug wringer", "Antike Teppichmangel", "Antik xalça sıxacağı" } },
             { "wr.title", new[] { "Haftanın Dev Halısı", "Giant Rug of the Week", "Riesenteppich der Woche", "Həftənin Nəhəng Xalçası" } },
             { "wr.btn", new[] { "Dev Halı", "Giant Rug", "Riesenteppich", "Nəhəng Xalça" } },
-            { "wr.body", new[] { "Kazandığın her yıldız dev halının bir parçasını temizler.", "Every star you earn washes one patch of the giant rug.", "Jeder Stern wäscht ein Stück des Riesenteppichs sauber.", "Qazandığın hər ulduz nəhəng xalçanın bir parçasını təmizləyir." } },
+            { "wr.body", new[] { "Kazandığın her yıldız dev halının bir parçasını temizler.", "Every star you earn washes one patch of the giant rug.", "Jeder Stern reinigt ein Stück des Riesenteppichs.", "Qazandığın hər ulduz nəhəng xalçanın bir parçasını təmizləyir." } },
             { "wr.left", new[] { "Yeni halıya {0} gün", "New rug in {0} days", "Neuer Teppich in {0} Tagen", "Yeni xalçaya {0} gün" } },
             { "wr.last", new[] { "Son gün! Yarın yeni halı gelir", "Last day! A new rug comes tomorrow", "Letzter Tag! Morgen kommt ein neuer", "Son gün! Sabah yeni xalça gəlir" } },
             { "wr.done", new[] { "Dev halı pırıl pırıl!", "The giant rug is spotless!", "Der Riesenteppich ist blitzsauber!", "Nəhəng xalça tərtəmizdir!" } },

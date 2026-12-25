@@ -172,14 +172,14 @@ namespace PirilHali
         }
 
         // basligin arkasina serit (kirmizi/yesil); yazinin genisligine gore uzar
-        public static Image Ribbon(Transform parent, Text title, bool green = false)
+        public static Image Ribbon(Transform parent, Text title, bool green = false, float enCok = 820f)
         {
             var r = Img(parent, "Serit", green ? PHArt.RibbonGreen : PHArt.RibbonRed, Color.white);
             r.preserveAspect = false;
             var trt = title.rectTransform;
             r.rectTransform.anchorMin = trt.anchorMin; r.rectTransform.anchorMax = trt.anchorMax;
             r.rectTransform.pivot = trt.pivot;
-            float w = Mathf.Clamp(title.preferredWidth + 260, 520, 820);
+            float w = Mathf.Clamp(title.preferredWidth + 260, 520, enCok);
             r.rectTransform.sizeDelta = new Vector2(w, Mathf.Min(w * 0.27f, 150f));
             trt.sizeDelta = new Vector2(w * 0.68f, trt.sizeDelta.y); Fit(title, 28);   // yazi seridin duz bandindan tasmasin (uclar kuyruk)
             // seridin kumas bandinin merkezi gorsel merkezinin biraz ustunde (gorselden olculdu): yazi bandin ortasina gelsin
