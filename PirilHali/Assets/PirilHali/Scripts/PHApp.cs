@@ -93,7 +93,8 @@ namespace PirilHali
             var img = kat.gameObject.AddComponent<RawImage>(); img.texture = tex.texture; img.raycastTarget = true;      // gecis bitene kadar dokunma yok
             var grp = kat.gameObject.AddComponent<CanvasGroup>(); kok.SetAsLastSibling();
             void Kirp() { float a = canvasRt.rect.width / Mathf.Max(1f, canvasRt.rect.height), ta = (float)tex.texture.width / tex.texture.height; img.uvRect = a < ta ? new Rect(0.5f - a / ta * 0.5f, 0, a / ta, 1) : new Rect(0, 0.5f - ta / a * 0.5f, 1, ta / a); }
-            Kirp(); yield return null; Kirp(); yield return null; Kirp();            // ilk karede de dogru oranda; tuval olcegi ilk karelerde yerine oturdugu icin olculer her karede yeniden okunur
+            int maske = cam.cullingMask; cam.cullingMask = 0;                                                               // ilk iki kare yalniz bu resim: 3B avlunun golgelendiricileri ilk kez derlenirken (Android) ekranda resim durur
+            Kirp(); yield return null; Kirp(); yield return null; Kirp(); cam.cullingMask = maske; yield return null; Kirp();            // ilk karede de dogru oranda; tuval olcegi ilk karelerde yerine oturdugu icin olculer her karede yeniden okunur
             // logo oyunun dilinde (acilis gorselinin kendisinde yazi yok)
             var b = home.Baslik; var lo = PHUI.Img(kok, "Logo", PHArt.Get(PHLoc.Idx == 0 ? "logo_tr" : "logo_en"), Color.white); lo.preserveAspect = true; lo.raycastTarget = false;
             var lr = lo.rectTransform; PHUI.Place(lr, new Vector2(0.5f, 0.5f), Vector2.zero, b.rect.size); lr.localScale = Vector3.zero;
